@@ -1,0 +1,9 @@
+# Shared environment for analysis/ and demo/ (Python 3.10).
+# common/, data/scripts/ and eval/ use only the standard library (Python 3.7) and need nothing from here.
+# Model environments are separate: see models/<m>/SETUP.md.
+numpy==1.26.4
+pandas==2.2.3
+matplotlib==3.9.2
+streamlit==1.39.0
+PyYAML==6.0.2
+pytest==8.3.3
