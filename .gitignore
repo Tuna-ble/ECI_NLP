@@ -1,0 +1,22 @@
+# Raw data (download with data/scripts/download_esc.py)
+data/raw/
+
+# Model checkpoints and large binaries (keep on Google Drive)
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+
+# API cache, logs, secrets
+api_cache/
+logs/
+*.log
+.env
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
