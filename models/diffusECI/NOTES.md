@@ -65,6 +65,7 @@ Hàm `cat_xml_reader`, kết quả là `relation_dict` khoá `"(head, tail)"`:
 - Test = mọi tài liệu có `'37/'` hoặc `'41/'` trong `doc_id` (`:140-141`), **giống nhau cho mọi fold**.
 - 20 topic còn lại: `random.shuffle` (`:145`) rồi `KFold(n_splits=5)` (không shuffle) **theo tài liệu** (`:147-151`) → fold *k* có `train` (4/5) và `dev` (1/5). Tài liệu cùng topic có thể nằm ở cả train và dev.
 - Seed cứng `seed_everything(1741)` ở `main.py:29`, gọi một lần đầu `run()`.
+- **Đã sửa (P3, `CHANGES.md`):** thứ tự tài liệu trước khi xáo lấy theo `os.listdir`, khác giữa các máy → cùng seed mà mỗi máy Colab chia khác nhau (smoke test: 6.161 vs 6.086 bước/epoch). Nay sắp xếp trước khi xáo; mỗi lần chạy in `dev_md5` từng fold (bảng trong `SETUP.md`). Cách chia vẫn khác máy tác giả (không tái lập được).
 - [CẦN KIỂM] Mỗi fold gọi lại `load()` (`data_modules.py:112`, khi cache `datasets` chưa có) nên `random.shuffle` chạy lại với trạng thái RNG đã khác (sau khi train fold trước) → 5 fold có thể **không** phải 5 phần rời nhau của cùng một cách xáo. Kiểm bằng cách in danh sách doc_id dev của từng fold.
 - Cache dữ liệu đã token hoá theo fold: `<--cache>/ESL_intra_<b>_inter_<b>_fold_<k>` (`data_modules.py:106`). Đổi phiên bản dữ liệu/mô hình nền thì **phải xoá cache này** và cache JSON ở mục 1.
 
