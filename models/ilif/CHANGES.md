@@ -15,3 +15,11 @@ Các phần tự viết/soạn trong lần bàn giao này có hỗ trợ AI; TV2
 Giữ nguyên Python 3.7, torch 1.13.1, scatter 2.0.9, PyG 2.1.0.post1 và các phiên bản đã ghim trong requirements gốc. Bổ sung pin `torch_sparse==0.6.15` (gốc không ghim), `tokenizers==0.10.3`, `huggingface-hub==0.10.1` để giới hạn phụ thuộc của stack cũ; setuptools/wheel/pip ghim trong script. Đây chưa phải lockfile toàn bộ phụ thuộc bắc cầu. Sau khi cài thành công, lưu `pip freeze` cùng log trên Drive.
 
 Wrapper không sửa phép tính loss, mô hình, nhãn hoặc metric của upstream. Tham số beta lấy từ lệnh README (`beta_intra=0.3`, `beta_inter=0.7`), khác mặc định parser. KFold vẫn là KFold theo **tài liệu** gốc; chỉ thực thi fold được yêu cầu. Khi chỉ có một fold, dòng tổng kết upstream vẫn mang nhãn “5-Fold Avg”; NOTES.md giải thích không được dùng nó như kết quả năm fold.
+
+## Sửa bootstrap Colab theo log người dùng
+
+Notebook chuyển sang upload ZIP cho repo private, tái dùng mã trong cùng phiên; script hỗ trợ clone offline Miniconda qua ILIF_CONDA_BASE, fallback Python 3.7.16, cài pip 23.1.2 bằng pip. Bổ sung nvidia-cusparse-cu11==11.7.5.86 và LD_LIBRARY_PATH cho kiểm tra import/tiến trình huấn luyện. Giữ bốn ô code, không lưu output. Người dùng xác nhận cách khắc phục hết lỗi import; chưa có xác nhận chạy hết epoch. Các sửa đổi này được ghi trong commit sửa bootstrap Colab và log trực tiếp (xem git log).
+
+## Log trực tiếp của notebook
+
+Tự viết `scripts/stream_command.py`: stream stdout/stderr theo chunk, flush ra notebook và file Drive; thông báo elapsed mỗi 30 giây, ghi exit code, truyền lỗi và dừng nhóm tiến trình khi ngắt. Notebook dùng helper cho các lệnh cài/chạy, giữ bốn ô code. Không sửa upstream. Thuộc commit sửa bootstrap Colab và log trực tiếp (xem git log).

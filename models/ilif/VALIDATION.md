@@ -29,3 +29,7 @@ Không đưa dữ liệu test hỏng, log tạm hoặc run card thất bại và
 - Push, PR, approve và merge. Đã có commit vendor riêng và commit phần tự viết trong repo Git cục bộ; chưa fetch được lịch sử main của nhóm.
 
 Nguồn hướng dẫn cài đã tra chính thức trên PyTorch/PyG; tên installer Miniconda trong notebook có trong [archive chính thức](https://repo.anaconda.com/miniconda/). Bằng chứng nguồn không thay cho việc cài và chạy thực tế.
+
+## Kiểm tra bổ sung: streaming log
+
+Đã chạy subprocess thử nghiệm để xác nhận output chưa xuống dòng xuất hiện trước khi tiến trình kết thúc, carriage return được giữ, thông báo liveness xuất hiện, log lưu được với đường dẫn chứa khoảng trắng. Đã kiểm tra stderr/exit code 7 được giữ và báo lỗi; giả lập KeyboardInterrupt xác nhận tiến trình con bị dừng và thu hồi. Notebook qua nbformat.validate, mọi code cell parse được và không có output lưu sẵn; helper qua kiểm cú pháp Python 3.7. Đây là kiểm tra cơ chế log cục bộ, không thay cho chạy huấn luyện thực trên Colab.
