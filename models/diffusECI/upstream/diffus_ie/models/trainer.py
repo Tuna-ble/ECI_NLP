@@ -238,6 +238,15 @@ class DiffusIEModel(pl.LightningModule):
         self.val_labels.append(label.tolist())
         self.log('hp_metric/val_loss', val_task_loss, prog_bar=True, sync_dist=True)
     
+    # patch P4: val_result (best dev P/R/F1) is a plain attribute; keep it across resumed sessions
+    def on_save_checkpoint(self, checkpoint) -> None:
+        if hasattr(self, 'val_result'):
+            checkpoint['diffusECI_val_result'] = tuple(self.val_result)
+
+    def on_load_checkpoint(self, checkpoint) -> None:
+        if 'diffusECI_val_result' in checkpoint:
+            self.val_result = tuple(checkpoint['diffusECI_val_result'])
+
     def on_validation_epoch_end(self) -> None:
         if len(self.val_labels) > 5:
             predicts = []

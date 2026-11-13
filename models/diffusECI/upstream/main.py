@@ -11,7 +11,9 @@ from pytorch_lightning import Trainer, seed_everything
 import torch
 import torch.nn as nn
 import os
-from pytorch_lightning.callbacks import LearningRateMonitor, ModelCheckpoint
+import sys
+import time
+from pytorch_lightning.callbacks import Callback, LearningRateMonitor, ModelCheckpoint
 from pytorch_lightning import loggers as pl_loggers
 
 from arguments import create_argument_parser
@@ -25,6 +27,33 @@ os.environ["TOKENIZERS_PARALLELISM"] = "false"
 """
 TODO: Add EMA to stablize the training process
 """
+
+
+class EpochTimeBudget(Callback):
+    """patch P4: stop at an epoch boundary when the next epoch would not fit in the time budget.
+
+    Budget (minutes) from env DIFFUSECI_TIME_BUDGET_MIN, counted from process start.
+    The full-state last.ckpt of the finished epoch is saved, so rerunning continues from there.
+    """
+    def __init__(self, budget_min: float):
+        self.budget_s = budget_min * 60
+        self.t_epoch = None
+        self.stopped = False
+
+    def on_train_epoch_start(self, trainer, pl_module):
+        self.t_epoch = time.time()
+
+    def on_train_epoch_end(self, trainer, pl_module):
+        last = time.time() - self.t_epoch          # includes the validation of this epoch
+        used = time.time() - _T0
+        if trainer.current_epoch + 1 < trainer.max_epochs and used + 1.1 * last > self.budget_s:
+            trainer.should_stop = True
+            self.stopped = True
+            print(f"[resume] time budget: used {used/60:.0f} min, last epoch {last/60:.0f} min "
+                  f"-> stop after epoch {trainer.current_epoch}")
+
+
+_T0 = time.time()
 
 def run(trial: optuna.trial.Trial = None, args = None):
     seed_everything(1741, workers=True)
@@ -100,6 +129,10 @@ def run(trial: optuna.trial.Trial = None, args = None):
                                     filename='{epoch}-{hp_metric:.2f}', # this cannot contain slashes
                                     save_weights_only=True,  # patch P2: no optimizer state (RAM/Drive)
                                     )
+        # patch P4: full-state checkpoint (optimizer, scheduler, epoch) after every epoch for resuming
+        last_callback = ModelCheckpoint(dirpath=checkpoint_save_dir, save_last=True, save_top_k=0)
+        budget_min = os.environ.get('DIFFUSECI_TIME_BUDGET_MIN')
+        budget_callback = EpochTimeBudget(float(budget_min)) if budget_min else None
         lr_logger = LearningRateMonitor(logging_interval='step')
         tb_logger = pl_loggers.TensorBoardLogger(save_dir=checkpoint_save_dir)
 
@@ -107,7 +140,9 @@ def run(trial: optuna.trial.Trial = None, args = None):
             optuna_callback = PyTorchLightningPruningCallback(trial, monitor="hp_metric/f1_val")
             callbacks = [lr_logger, checkpoint_callback, optuna_callback,]
         else:
-            callbacks = [lr_logger, checkpoint_callback,]
+            callbacks = [lr_logger, checkpoint_callback, last_callback,]
+            if budget_callback is not None:
+                callbacks.append(budget_callback)
 
         if args.tuning or args.training:
             trainer = Trainer(
@@ -124,7 +159,16 @@ def run(trial: optuna.trial.Trial = None, args = None):
             )
 
             print("Training....")
-            trainer.fit(model, datamodule=dm)
+            # patch P4: continue from last.ckpt of this run dir if it exists
+            last_ckpt = checkpoint_save_dir / 'last.ckpt'
+            resume_from = str(last_ckpt) if last_ckpt.exists() else None
+            if resume_from:
+                print(f"[resume] continuing from {resume_from}")
+            trainer.fit(model, datamodule=dm, ckpt_path=resume_from)
+            if budget_callback is not None and budget_callback.stopped:
+                print(f"[resume] PAUSED at epoch {trainer.current_epoch}/{trainer.max_epochs}: "
+                      f"rerun the same command (same run dir) to continue")
+                sys.exit(3)
             p, r, f1 = model.val_result
 
             if args.testing:
