@@ -1,19 +1,45 @@
 from itertools import combinations
 import json
+import os
 import pdb
 import bs4
 import xml.etree.ElementTree as ET
 from collections import defaultdict
 from bs4 import BeautifulSoup as Soup
 import csv
-from trankit import Pipeline
 from diffus_ie.utils.reader_utils import find_m_id, find_sent_id, get_mention_span, id_lookup, sent_id_lookup, span_SENT_to_DOC, tokenized_to_origin_span
 
-p = Pipeline('english', cache_dir='/home/daclai/DiffusECI/cache')
-p.add('danish')
-p.add('spanish')
-p.add('turkish')
-p.add('urdu')
+# patch(diffusECI): trankit is created lazily, only for the languages actually used,
+# with cache dir from TRANKIT_CACHE. DIFFUSECI_SKIP_TRANKIT=1 skips POS/dependency
+# parsing for ESL/Causal-TB (those fields are never read downstream).
+# See models/diffusECI/CHANGES.md.
+_SKIP_TRANKIT = os.environ.get('DIFFUSECI_SKIP_TRANKIT', '0') == '1'
+_pipeline = None
+_pipeline_langs = set()
+
+
+def _get_pipeline(lang='english'):
+    global _pipeline
+    if _pipeline is None:
+        from trankit import Pipeline
+        _pipeline = Pipeline(lang, cache_dir=os.environ.get('TRANKIT_CACHE', './cache/trankit'))
+        _pipeline_langs.add(lang)
+    elif lang not in _pipeline_langs:
+        _pipeline.add(lang)
+        _pipeline_langs.add(lang)
+    _pipeline.set_active(lang)
+    return _pipeline
+
+
+def _posdep_tokens(tokens):
+    if _SKIP_TRANKIT:
+        return [{'text': t, 'upos': '_', 'head': 0, 'deprel': '_'} for t in tokens]
+    return _get_pipeline('english').posdep(tokens, is_sent=True)['tokens']
+
+
+def _esc_dir():
+    path = os.environ.get('ESC_DIR', '/home/daclai/DiffusECI/data/EventStoryLine/annotated_data/v1.5/')
+    return path if path.endswith('/') else path + '/'
 
 
 # =========================
@@ -77,10 +103,10 @@ def cat_xml_reader(dir_name, file_name, intra=True, inter=False):
         sent_dict['idx_char_heads'] = []
         sent_dict['text_heads'] = []
         sent_dict['pos'] = []
-        parsed_tokens = p.posdep(sent_dict['tokens'], is_sent=True)['tokens']
+        parsed_tokens = _posdep_tokens(sent_dict['tokens'])
         for token in parsed_tokens:
             sent_dict['pos'].append(token['upos'])
-            head = token['head'] - 1 
+            head = token['head'] - 1
             sent_dict['heads'].append(head)
             if head != -1:
                 text_heads = parsed_tokens[head]['text']
@@ -88,7 +114,7 @@ def cat_xml_reader(dir_name, file_name, intra=True, inter=False):
             else:
                 sent_dict['text_heads'].append('ROOT')
             sent_dict['deps'].append(token['deprel'])
-        
+
         sent_dict["token_span_SENT"] = tokenized_to_origin_span(sent_dict["content"], sent_dict["tokens"])
         sent_dict["token_span_DOC"] = span_SENT_to_DOC(sent_dict["token_span_SENT"], sent_dict["sent_start_char"])
         my_dict["sentences"].append(sent_dict)
@@ -96,7 +122,7 @@ def cat_xml_reader(dir_name, file_name, intra=True, inter=False):
     if xml_dom.find('markables') == None:
         print(f"This doc {my_dict['doc_id']} was not annotated!")
         return None
-    
+
     for item in xml_dom.find('markables').children:
         if type(item)== bs4.element.Tag and 'action' in item.name:
             eid = int(item.attrs['m_id'])
@@ -151,7 +177,7 @@ def cat_xml_reader(dir_name, file_name, intra=True, inter=False):
                 
     event_pairs = list(combinations(my_dict['event_dict'].keys(), 2))
     if inter==True:
-        dir_name = '/home/daclai/DiffusECI/data/EventStoryLine/annotated_data/v1.5/'
+        dir_name = _esc_dir()
         inter_dir_name = dir_name.replace('annotated_data', 'evaluation_format/full_corpus') + 'event_mentions_extended/'
         file_name = file_name.replace('.xml.xml', '.tab')
         lines = []
@@ -243,7 +269,7 @@ def ctb_cat_reader(dir_name, file_name):
         sent_dict['idx_char_heads'] = []
         sent_dict['text_heads'] = []
         sent_dict['pos'] = []
-        parsed_tokens = p.posdep(sent_dict['tokens'], is_sent=True)['tokens']
+        parsed_tokens = _posdep_tokens(sent_dict['tokens'])
         for token in parsed_tokens:
             sent_dict['pos'].append(token['upos'])
             head = token['head'] - 1 
@@ -315,16 +341,18 @@ def ctb_cat_reader(dir_name, file_name):
 #     MECI Reader
 # =========================
 def meci_tsvx_reader(dir_name, file_name):
+    lang = 'english'
     if 'causal-da' in dir_name:
-        p.set_active('danish')
+        lang = 'danish'
     elif 'causal-en' in dir_name:
-        p.set_active('english')
+        lang = 'english'
     elif 'causal-es' in dir_name:
-        p.set_active('spanish')
+        lang = 'spanish'
     elif 'causal-tr' in dir_name:
-        p.set_active('turkish')
+        lang = 'turkish'
     elif 'causal-ur' in dir_name:
-        p.set_active('urdu')
+        lang = 'urdu'
+    p = _get_pipeline(lang)
     my_dict = {}
     my_dict["doc_id"] = file_name.replace(".ann.tsvx", "") # e.g., article-10901.tsvx
     my_dict["event_dict"] = {}

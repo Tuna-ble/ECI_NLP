@@ -9,7 +9,7 @@ import tqdm
 import datasets
 from datasets import DatasetDict, Dataset
 
-from diffus_ie.data_modules.data_reader import cat_xml_reader, ctb_cat_reader, meci_tsvx_reader
+from diffus_ie.data_modules.data_reader import cat_xml_reader, ctb_cat_reader, meci_tsvx_reader, _esc_dir
 
 
 class Preprocessor(object):
@@ -128,7 +128,7 @@ def load(dataset: str, load_fold: int=0, intra=True, inter=True):
         kfold = KFold(n_splits=5)
         print(f"Loading ESL intra {intra}, inter {inter}")
         processor = Preprocessor(dataset, intra=intra, inter=inter)
-        corpus_dir = '/home/daclai/DiffusECI/data/EventStoryLine/annotated_data/v1.5/'
+        corpus_dir = _esc_dir()  # patch(diffusECI): was hard-coded .../annotated_data/v1.5/
         corpus = processor.load_dataset(corpus_dir)
 
         _train, test = [], []
