@@ -92,6 +92,19 @@ N_FOLD=1 RUN_TAG=smoke_bs8 bash run_esl.sh intra_inter --num_epochs 1 --encoder_
 
 **Ước lượng:** intra_inter đầy đủ 35 epoch ≈ **35–38 giờ/fold** trên T4, vượt giới hạn một phiên Colab (≤ 12 giờ). Cần resume (W2) và chốt nguồn GPU với nhóm.
 
+## Chạy nhiều phiên (resume, patch P4)
+
+Một fold đầy đủ dài hơn một phiên (≤ 12 giờ), nên chạy theo phiên:
+
+```bash
+RUN_TAG=fold0 DIFFUSECI_TIME_BUDGET_MIN=600 bash run_esl.sh intra_inter --batch_size 8 --gradient_accumulation_steps 2
+```
+- Hết ngân sách → dừng sau epoch đang chạy, `exit_status: 3`, in `PAUSED`. Phiên sau chạy **đúng lệnh đó, cùng `RUN_TAG`** → tiếp từ `last.ckpt`. Đủ epoch → tự test.
+- `DIFFUSECI_TIME_BUDGET_MIN`: để dư cho chuẩn bị dữ liệu (~5 phút), test (~15 phút) và một epoch (~66 phút). Với phiên 12 giờ: 600.
+- Mỗi phiên thêm một khối `=== session N ===` vào `run_meta.txt`, nối tiếp `train.log`, ghi `gpu_mem_sN.csv` / `ram_mem_sN.csv` riêng.
+- Kiểm tra dòng `[ESL split] fold 0 ... dev_md5` giống nhau ở mọi phiên.
+- `last.ckpt` khoảng 5 GB; mang sang máy/tài khoản khác thì chép cả thư mục run.
+
 ## Chỉ test từ checkpoint có sẵn
 
 ```bash

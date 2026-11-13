@@ -16,6 +16,8 @@
 #   CACHE_ROOT     tokenized-data cache (local is faster)(default: /content/cache)
 #   DIFFUSECI_SKIP_TRANKIT  1 = skip trankit POS/dep (unused fields; see CHANGES.md P1)  (default: 1)
 #   HF_CACHE       HuggingFace model cache, local disk  (default: /content/hf_cache)
+#   DIFFUSECI_TIME_BUDGET_MIN  stop at an epoch boundary before this many minutes, exit 3
+#                  (rerun with the same RUN_TAG continues from last.ckpt)    (default: no limit)
 #   LOAD_CKPT      test only: evaluate this .ckpt on the test topics, no training (default: unset)
 set -euo pipefail
 
@@ -70,21 +72,25 @@ n_fold = $N_FOLD
 num_labels = $NUM_LABELS
 EOF
 
-# Run metadata for the run card
+# Run metadata for the run card. Rerunning the same RUN_TAG resumes training (patch P4):
+# every session appends its own block to run_meta.txt / train.log and has its own memory logs.
+SESSION=$(( $(grep -c '^=== session' "$RUN_DIR/run_meta.txt" 2>/dev/null || true) + 1 ))
 {
+  echo "=== session $SESSION ==="
   echo "mode: $MODE"; echo "data: $DATA_TAG ($ESC_DIR)"; echo "model: $MODEL"; echo "n_fold: $N_FOLD"
   echo "repo_commit: $(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "start: $(date -Is)"
   echo "extra_args: $*"
   nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || true
-} > "$RUN_DIR/run_meta.txt"
+  echo "time_budget_min: ${DIFFUSECI_TIME_BUDGET_MIN:-none}"
+} >> "$RUN_DIR/run_meta.txt"
 { uv pip freeze --python "$PYTHON" 2>/dev/null || "$PYTHON" -m pip freeze 2>/dev/null || true; } > "$RUN_DIR/pip_freeze.txt"
 
 # Peak-VRAM log (every 10 s) for the run card
-GPU_LOG="$RUN_DIR/gpu_mem.csv"
+GPU_LOG="$RUN_DIR/gpu_mem_s$SESSION.csv"
 ( nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader -l 10 > "$GPU_LOG" 2>/dev/null ) &
 GPU_PID=$!
-RAM_LOG="$RUN_DIR/ram_mem.csv"   # host RAM used (MiB) every 10 s: Colab kills at ~12.7 GB (exit 137)
+RAM_LOG="$RUN_DIR/ram_mem_s$SESSION.csv"   # host RAM used (MiB) every 10 s: Colab kills at ~12.7 GB (exit 137)
 ( while true; do echo "$(date +%T), $(free -m | awk 'NR==2 {print $3}')"; sleep 10; done > "$RAM_LOG" ) &
 RAM_PID=$!
 trap 'kill $GPU_PID $RAM_PID 2>/dev/null || true' EXIT
@@ -106,7 +112,7 @@ set +e   # keep going on failure so run_meta.txt still gets exit status / VRAM
   --output_dir "$RUN_DIR/experiments" \
   --hf_cache "$HF_CACHE" \
   --cache "$CACHE" \
-  "$@" 2>&1 | tee "$RUN_DIR/train.log"
+  "$@" 2>&1 | tee -a "$RUN_DIR/train.log"
 STATUS=${PIPESTATUS[0]}
 set -e
 
@@ -121,4 +127,7 @@ set -e
 } >> "$RUN_DIR/run_meta.txt"
 sync   # flush Drive writes before the cell (or the VM) ends
 echo "[run_esl] run dir: $RUN_DIR"
+if [ "$STATUS" = 3 ]; then
+  echo "[run_esl] PAUSED by time budget: run again with the same RUN_TAG to continue"
+fi
 exit "$STATUS"
