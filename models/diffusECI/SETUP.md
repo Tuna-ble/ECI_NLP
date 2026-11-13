@@ -69,13 +69,30 @@ N_FOLD=1 RUN_TAG=smoke_bs8 bash run_esl.sh intra_inter --num_epochs 1 --encoder_
 - In `TRAINING AND TESTING IN FOLD 0`, thanh tiến độ train, confusion matrix dev, rồi `Testing`, `RESULT IN FOLD 0`.
 - `run_meta.txt` có `exit_status: 0`, `wall_time_min`, `peak_vram_mib`.
 
-**Cần ghi lại từ smoke test** (để ước lượng GPU cho cả nhóm): thời gian 1 epoch train, thời gian val, peak VRAM.
+**Kết quả smoke test 2026-11-13** (`v0.9_intra_inter_smoke_bs8`, T4, commit `b73dbfe`):
+
+| | Giá trị |
+|---|---|
+| 1 epoch (train 6.161 bước + val 1.480 batch) | khoảng 66 phút (val DDIM 100 bước chiếm khoảng 13 phút) |
+| Peak VRAM | 13.165 MiB / 15.360 MiB |
+| F1 dev lớp causal sau 1 epoch | 0,53 (dev 11.837 cặp, 916 causal) |
+| Kết thúc | `exit_status 137`: hết RAM khi chuyển sang test → sửa bằng patch P2 (`CHANGES.md`) |
+
+**Ước lượng:** intra_inter đầy đủ 35 epoch ≈ **35–38 giờ/fold** trên T4, vượt giới hạn một phiên Colab (≤ 12 giờ). Cần resume (W2) và chốt nguồn GPU với nhóm.
+
+## Chỉ test từ checkpoint có sẵn
+
+```bash
+LOAD_CKPT=/content/drive/MyDrive/ECI_NLP/diffusECI/runs/<run>/experiments/<...>/fold_0/<file>.ckpt RUN_TAG=<run>_test bash run_esl.sh intra_inter --batch_size 8
+```
+Không train; chạy `main.py --testing --load_checkpoint` trên topic 37/41. Dùng khi lần chạy train xong nhưng hỏng ở bước test.
 
 ## Sự cố thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
 | `CUDA out of memory` | thêm `--batch_size 8 --gradient_accumulation_steps 2` (giữ batch hiệu dụng 16), ghi vào run card |
+| `exit_status: 137` (bị kill, hết RAM thường) | đã sửa cho bước test (P2); nếu checkpoint đã có thì chạy chỉ test bằng `LOAD_CKPT` |
 | Colab ngắt giữa chừng | `main.py` không hỗ trợ resume; checkpoint tốt nhất vẫn còn trên Drive. Cơ chế resume sẽ thêm ở W2 (wrapper ngoài upstream) |
 | Đổi `ESC_DIR` (v0.9 ↔ v1.5) hoặc `MODEL` | cache tự tách theo `<data>_<model>`; cache JSON nằm trong `ESC_DIR/cache/` nên cũng tách theo phiên bản |
 | Sửa code đọc dữ liệu | xoá `/content/cache/diffusECI/` và `/content/EventStoryLine/annotated_data/<ver>/cache/` |

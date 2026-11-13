@@ -15,6 +15,7 @@
 #   RUN_TAG        suffix of the run folder              (default: date-time)
 #   CACHE_ROOT     tokenized-data cache (local is faster)(default: /content/cache)
 #   DIFFUSECI_SKIP_TRANKIT  1 = skip trankit POS/dep (unused fields; see CHANGES.md P1)  (default: 1)
+#   LOAD_CKPT      test only: evaluate this .ckpt on the test topics, no training (default: unset)
 set -euo pipefail
 
 MODE=${1:?"mode: intra_inter | intra | inter"}; shift
@@ -82,11 +83,17 @@ GPU_LOG="$RUN_DIR/gpu_mem.csv"
 GPU_PID=$!
 trap 'kill $GPU_PID 2>/dev/null || true' EXIT
 
+if [ -n "${LOAD_CKPT:-}" ]; then
+  RUN_FLAGS="--testing --load_checkpoint $LOAD_CKPT"; echo "load_ckpt: $LOAD_CKPT" >> "$RUN_DIR/run_meta.txt"
+else
+  RUN_FLAGS="--training --testing"
+fi
+
 cd "$RUN_DIR"   # main.py writes result_*.log into the current directory
 START=$(date +%s)
 set +e   # keep going on failure so run_meta.txt still gets exit status / VRAM
 # shellcheck disable=SC2086
-"$PYTHON" "$UPSTREAM/main.py" --data_name ESL $FLAGS --training --testing \
+"$PYTHON" "$UPSTREAM/main.py" --data_name ESL $FLAGS $RUN_FLAGS \
   --model_name "$MODEL" --batch_size 16 --label_max_len 16 --devices 0 \
   $HP \
   --config_file "$RUN_DIR/config.ini" \
