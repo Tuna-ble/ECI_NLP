@@ -109,6 +109,9 @@ set -e
   echo "exit_status: $STATUS"
   echo "wall_time_min: $(( ($(date +%s) - START) / 60 ))"
   echo "peak_vram_mib: $(awk -F', ' '{gsub(/ MiB/,"",$2); if ($2+0>m) m=$2+0} END {print m+0}' "$GPU_LOG")"
+  echo "checkpoints:"; find "$RUN_DIR/experiments" -name '*.ckpt' -printf '  %p %s bytes\n' 2>/dev/null || true
+  echo "disk_free: $(df -h "$ECI_DRIVE_DIR" 2>/dev/null | awk 'NR==2 {print $4 " of " $2}')"
 } >> "$RUN_DIR/run_meta.txt"
+sync   # flush Drive writes before the cell (or the VM) ends
 echo "[run_esl] run dir: $RUN_DIR"
 exit "$STATUS"
