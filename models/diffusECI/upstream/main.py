@@ -1,5 +1,6 @@
 import argparse
 import configparser
+import gc
 import glob
 from pathlib import Path
 import random
@@ -96,7 +97,8 @@ def run(trial: optuna.trial.Trial = None, args = None):
                                     save_top_k=1,
                                     monitor='hp_metric',
                                     mode='max',
-                                    filename='{epoch}-{hp_metric:.2f}', # this cannot contain slashes 
+                                    filename='{epoch}-{hp_metric:.2f}', # this cannot contain slashes
+                                    save_weights_only=True,  # patch P2: no optimizer state (RAM/Drive)
                                     )
         lr_logger = LearningRateMonitor(logging_interval='step')
         tb_logger = pl_loggers.TensorBoardLogger(save_dir=checkpoint_save_dir)
@@ -127,7 +129,19 @@ def run(trial: optuna.trial.Trial = None, args = None):
 
             if args.testing:
                 best_checkpoint_path = checkpoint_callback.best_model_path
+                # patch P2: after fit Lightning moves the model and Adam state to CPU RAM;
+                # free them before loading the best checkpoint (Colab 12.7 GB RAM, exit 137)
+                del trainer, model
+                gc.collect()
+                torch.cuda.empty_cache()
                 model = DiffusIEModel.load_from_checkpoint(best_checkpoint_path, map_location=torch.device('cpu'))
+                trainer = Trainer(
+                    logger=tb_logger,
+                    accelerator="auto" if torch.cuda.is_available() else "cpu",
+                    devices=args.devices,
+                    precision='16-mixed',
+                    callbacks=[lr_logger,],
+                )
                 trainer.test(model, datamodule=dm)
                 p, r, f1 = model.result
 

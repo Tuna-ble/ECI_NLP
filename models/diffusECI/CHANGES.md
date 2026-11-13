@@ -26,3 +26,16 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 | `--inter` | 61.995 | 1.763 | 3.839 | 56.393 |
 
 **Lưu ý:** cache JSON (`<ESC_DIR>/cache/{inter}_{intra}/`) tạo ra khi bỏ trankit sẽ có POS/dep giả. Không trộn cache này với cache tạo bằng trankit thật (không ảnh hưởng huấn luyện, chỉ để file nhất quán).
+
+## P2 — Giải phóng RAM trước khi test
+
+**File:** `main.py` (nhánh `--training --testing`)
+
+| Trước | Sau |
+|---|---|
+| `ModelCheckpoint` lưu cả trạng thái optimizer (khoảng 5 GB/file) | `save_weights_only=True` (chỉ trọng số) |
+| Sau `trainer.fit`, nạp ngay checkpoint tốt nhất lên CPU rồi test bằng `trainer` cũ | `del trainer, model` + `gc.collect()` + `torch.cuda.empty_cache()`, rồi nạp checkpoint và test bằng một `Trainer` mới (cùng `devices`, `precision`, logger) |
+
+**Lý do:** smoke test 2026-11-13 (Colab T4, RAM 12,7 GB) train xong epoch 0 nhưng bị kill (`exit_status 137`) ngay khi chuyển sang test. Hết `fit`, Lightning chuyển mô hình (433M tham số) và trạng thái Adam về RAM CPU; nạp thêm checkpoint đầy đủ và dựng mô hình mới thì vượt RAM.
+
+**Ảnh hưởng tới kết quả:** không có. Vẫn test đúng checkpoint có F1 dev tốt nhất, cùng dữ liệu và cùng cách tính metric. Checkpoint không còn trạng thái optimizer nên không dùng để train tiếp được (resume sẽ dùng file riêng).
