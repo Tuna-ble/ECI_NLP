@@ -10,12 +10,12 @@ Ký hiệu: **[ĐÃ KIỂM]** = đã xác nhận bằng chạy thử/đếm; **[
 ## 0. Tóm tắt những điểm ảnh hưởng tới cả nhóm
 
 1. **Code mặc định đọc ESC v1.5, không phải v0.9** — đường dẫn cứng `.../annotated_data/v1.5/` ở `diffus_ie/data_modules/data_preparer.py:131` và `diffus_ie/data_modules/data_reader.py:154`. Muốn reproduce v0.9 phải đổi 2 chỗ này. Cần đối chiếu với mục thí nghiệm trong paper xem tác giả báo cáo trên bản nào.
-2. **Chia dữ liệu không theo giao thức chuẩn ESC.** Topic 37 và 41 là *test cố định*; 20 topic còn lại trộn ngẫu nhiên **theo tài liệu** (không theo topic) rồi KFold 5 → train/dev (`data_preparer.py:128-152`). Giao thức chuẩn thường dùng là: 2 topic cuối làm dev, 20 topic còn lại 5-fold CV theo topic.
+2. **Chia dữ liệu không theo giao thức chuẩn ESC.** Topic 37 và 41 là *test cố định*; 20 topic còn lại trộn ngẫu nhiên **theo tài liệu** (không theo topic) rồi KFold 5 → train/dev (`data_preparer.py:128-152`). Giao thức chuẩn thường dùng là: 2 topic cuối làm dev, 20 topic còn lại 5-fold CV theo topic. Chính tác giả ghi TODO về việc này ở `data_preparer.py:127`. Nhóm vẫn reproduce đúng mã (mục 11.2).
 3. **Số in ra mặc định là F1 tốt nhất trên dev qua các epoch**, không phải test: `main.py:126` lấy `model.val_result`, mà `val_result` giữ max F1 qua mọi epoch (`diffus_ie/models/trainer.py:252-256`). Chỉ khi thêm `--testing` mới chạy test trên topic 37/41 (`main.py:128-132`).
 4. **Cờ `--use_diffusion` không có tác dụng**: `trainer.py:27` đọc cờ nhưng `trainer.py:33` ghi đè `self.use_diff = True`. Baseline RoBERTa **không** làm được bằng cách bỏ cờ (xem mục 9).
 5. **Lúc test luôn đi nhánh diffusion**: `load_from_checkpoint` gọi lại `__init__` → `use_diff=True` (`trainer.py:33`), trong khi checkpoint tốt nhất có thể rơi vào epoch warm-up (khi đó val chạy nhánh không diffusion). [CẦN KIỂM] xem epoch của checkpoint tốt nhất.
 6. **`config.ini` ghi đè tham số dòng lệnh**: `main.py:62-71` `args.update(job_config)`. `n_fold` không có trên CLI, chỉ lấy từ `config.ini` → mặc định ESL chỉ chạy **1 fold** (`config.ini`: `n_fold = 1`), trong khi `params.log` ghi `n_fold=5`. Cách xử lý: dùng `config.ini` riêng của nhóm qua `--config_file` (không sửa upstream).
-7. Mô hình nền mặc định `roberta-large` (`arguments.py:24`); khối ESL Inter trong `params.log:13` cũng ghi `roberta-large`. Hai khối ESL còn lại (`params.log:22`, `params.log:31`) là kết quả **tuning bằng optuna** (dạng `dict_items` của `trial.params`, xem `main.py:174`), không ghi model_name, n_fold hay có `--testing` hay không.
+7. Mô hình nền mặc định `roberta-large` (`arguments.py:24`); khối ESL Inter trong `params.log:13` cũng ghi `roberta-large`. Nhóm đã chốt dùng large (mục 11.1). Hai khối ESL còn lại (`params.log:22`, `params.log:31`) là kết quả **tuning bằng optuna** (dạng `dict_items` của `trial.params`, xem `main.py:174`), không ghi model_name, n_fold hay có `--testing` hay không.
 
 ---
 
@@ -161,9 +161,28 @@ Không sửa upstream thì không đổi được, vì đường dẫn bị vi�
 
 Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`data_reader.py:156`), tag `PLOT_LINK`/`source`/`target`/`token_anchor`, thuộc tính `t_id`, `sentence`, `m_id`, `relType`. Cả v0.9 và v1.5 đều có cấu trúc này [ĐÃ KIỂM].
 
-## 11. Câu hỏi cần chốt với TV4
+## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
-1. Mô hình nền: `roberta-base` (tài liệu nhóm) hay `roberta-large` (code, params.log)?
-2. Reproduce: chạy theo đúng code (test = topic 37/41, dev = random doc) hay theo giao thức chuẩn? Đề xuất: **reproduce đúng code gốc** (để so với số paper), còn benchmark v1.5 theo manifest chung.
-3. Báo số reproduce: F1 dev tốt nhất (như repo in ra) hay F1 test trên topic 37/41 (`--testing`)? Đề xuất báo cả hai, ghi rõ.
-4. Manifest có tính các cặp cùng câu chỉ có trong `.tab` (do mở rộng đồng tham chiếu) không? Có xử lý 55 cặp mâu thuẫn hai chiều không?
+**1. Backbone: `roberta-large`** (theo `arguments.py:24` và `params.log:13`). Chữ “base” trong tài liệu nhóm là chép từ mô tả đề tài, chưa ai kiểm.
+- [CẦN KIỂM] TV1 đọc mục implementation details của paper để xác nhận. Trang AAAI chặn tải tự động → cần tải PDF thủ công.
+- Baseline “RoBERTa” (bỏ diffusion) dùng **cùng backbone large** thì ablation mới có ý nghĩa.
+- Bảng tài nguyên ghi rõ: DiffusECI dùng large, iLIF dùng BERT-base.
+- [CẦN KIỂM] VRAM T4 16GB có đủ cho large + batch 16 + fp16 không. Nếu không đủ: giảm `--batch_size` và tăng `--gradient_accumulation_steps` để giữ batch hiệu dụng 16, ghi vào run card.
+
+**2. Reproduce theo đúng mã gốc**: test = topic 37/41, dev = KFold(5) trên tài liệu còn lại, seed 1741. Benchmark v1.5 chạy theo manifest.
+- Chính tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`) → số trong paper có thể đến từ cách chia khác với mã. Đây là một nguồn chênh lệch, đưa vào mục giải thích chênh lệch (D7).
+- `config.ini` để `n_fold = 1`, `params.log` dùng `n_fold=5`. **Bắt buộc: n_fold=1 (fold 0). Còn GPU thì chạy đủ 5.**
+- Siêu tham số lấy từ `params.log`, không lấy từ `config.ini` (config riêng của nhóm chỉ đặt `datasets/seed/n_fold/num_labels`).
+
+**3. Báo cả F1 dev và F1 test, ghi nhãn rõ.**
+- Repo mặc định in **trung bình F1 dev tốt nhất** qua các fold. Số Inter 60.8 trong `params.log:13-14` là F1 dev với `testing=False` → đặt số dev của nhóm cạnh số này để kiểm tra chạy đúng.
+- F1 test trên topic 37/41 chỉ có khi chạy `--testing`.
+- Intra và Inter là **hai lần chạy riêng** (`--intra` / `--inter`), không tách từ một lần chạy. Mỗi cột trong bảng ghi rõ đến từ lần chạy nào (3 cấu hình: Intra-only, Inter-only, Intra+Inter, mỗi cấu hình một khối siêu tham số trong `params.log`).
+  - Lưu ý khi đọc số: theo mục 2, lần chạy “Intra-only” có 655 cặp dương khác câu và lần chạy “Inter-only” có 1.763 cặp dương cùng câu (v0.9). Ghi điều này cạnh bảng reproduce.
+- Metric của repo cộng thêm 1 (+1 smoothing, `trainer.py:127-129`). Số trên bảng so sánh chính tính bằng `eval/eval.py` chung, không lấy số repo tự in.
+
+**4. Cặp chỉ có trong `.tab` và 55 cặp hai chiều** (quyết định cuối cùng tại G1, W2-TV4-03):
+- Ý kiến TV4: **nên tính** các cặp chỉ có trong `.tab` (gồm cả cặp cùng câu), nếu G1 xác nhận các repo đều dùng `.tab` (DiffusECI có dùng; iLIF thì TV2 kiểm). Manifest v0.1 thiếu nhiều cặp inter so với paper (655 so với 3.855); giả thuyết là phần thiếu là phần mở rộng theo đồng tham chiếu.
+  - **Bằng chứng từ mục 8 (v0.9):** PLOT_LINK khác câu trong XML = **655**, đúng bằng số của manifest v0.1; cặp dương khác câu trong `.tab` = **3.839**. Như vậy phần chênh 655 → khoảng 3.855 đến từ `.tab` (đồng tham chiếu đã mở rộng). Tương tự cặp cùng câu: XML 1.588, `.tab` 1.763.
+- 55 cặp hai chiều: manifest (thiết lập existence) gộp A→B và B→A thành một cặp, nhãn = 1 nếu chiều nào có quan hệ nhân quả (`build_manifest.py` đã làm vậy). **Khi reproduce không sửa mã gốc**: mã tạo hai mẫu riêng, mỗi chiều một mẫu.
+  - Ảnh hưởng (v0.9, Intra+Inter): 55 cặp xuất hiện hai lần trên 70.634 mẫu (0,08%); trong đó 50 cặp có một chiều `NoRel`, một chiều nhân quả → nhãn mâu thuẫn, đều là cặp dương bị nhân đôi thành 1 dương + 1 âm. Ảnh hưởng tới F1 không đáng kể (tối đa khoảng 50 FP/FN trên toàn tập), nhưng giải thích vì sao số cặp của mã lớn hơn manifest đúng 55. v1.5: 57 cặp, 45 mâu thuẫn.
