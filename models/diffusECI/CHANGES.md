@@ -39,3 +39,18 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 **Lý do:** smoke test 2026-11-13 (Colab T4, RAM 12,7 GB) train xong epoch 0 nhưng bị kill (`exit_status 137`) ngay khi chuyển sang test. Hết `fit`, Lightning chuyển mô hình (433M tham số) và trạng thái Adam về RAM CPU; nạp thêm checkpoint đầy đủ và dựng mô hình mới thì vượt RAM.
 
 **Ảnh hưởng tới kết quả:** không có. Vẫn test đúng checkpoint có F1 dev tốt nhất, cùng dữ liệu và cùng cách tính metric. Checkpoint không còn trạng thái optimizer nên không dùng để train tiếp được (resume sẽ dùng file riêng).
+
+## P3 — Chia fold cố định trên mọi máy
+
+**File:** `diffus_ie/data_modules/data_preparer.py`
+
+| Trước | Sau |
+|---|---|
+| Thứ tự tài liệu = thứ tự `os.listdir` (topic, rồi file) | `sorted(...)` cho cả hai |
+| Không in gì về cách chia | In `[ESL split] fold k: train N docs, dev M docs, dev_md5 ...` (md5 của danh sách doc_id dev) |
+
+**Lý do:** `random.shuffle(_train)` + `KFold` chạy trên danh sách theo thứ tự `os.listdir`. Thứ tự này không cố định (ext4 trả theo hash, khác giữa các máy). Hai lần smoke test trên hai máy Colab, cùng seed 1741, cho 6.161 và 6.086 bước/epoch, tức tập train khác nhau. Không sửa thì resume qua phiên, chạy 5 fold trên nhiều tài khoản, hay so sánh giữa các lần chạy đều sai.
+
+**Ảnh hưởng tới kết quả:** cách chia fold khác cách chia trên máy tác giả, nhưng cách chia đó vốn không tái lập được. Tập test (topic 37/41), số fold, seed, quy tắc chia không đổi. Ghi trong run card và phần giải thích chênh lệch.
+
+**Kiểm tra:** mọi lần chạy cùng phiên bản ESC phải in cùng `dev_md5` cho cùng fold. Cache token hoá đổi tên thành `<data>_<model>_splitP3` để không dùng lại cache của cách chia cũ.

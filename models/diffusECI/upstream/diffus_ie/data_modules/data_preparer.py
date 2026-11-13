@@ -2,6 +2,7 @@ from collections import defaultdict
 import json
 import os
 import pathlib
+import hashlib
 import random
 import re
 from sklearn.model_selection import KFold
@@ -33,10 +34,10 @@ class Preprocessor(object):
     def load_dataset(self, dir_name):
         corpus = []
         if self.dataset == 'ESL':
-            topic_folders = [t for t in os.listdir(dir_name) if os.path.isdir(os.path.join(dir_name, t))]
+            topic_folders = sorted(t for t in os.listdir(dir_name) if os.path.isdir(os.path.join(dir_name, t)))  # patch P3: listdir order differs per machine
             for topic in tqdm.tqdm(topic_folders):
                 topic_folder = os.path.join(dir_name, topic)
-                onlyfiles = [f for f in os.listdir(topic_folder) if os.path.isfile(os.path.join(topic_folder, f))]
+                onlyfiles = sorted(f for f in os.listdir(topic_folder) if os.path.isfile(os.path.join(topic_folder, f)))  # patch P3
                 for file_name in onlyfiles:
                     file_name = os.path.join(topic, file_name)
                     if file_name.endswith('.xml'):
@@ -149,6 +150,10 @@ def load(dataset: str, load_fold: int=0, intra=True, inter=True):
             validate = [_train[id] for id in valid_ids]
             folds[str(fold)] = {'train': train,
                            'dev': validate}
+            # patch P3: fingerprint of the split, to check that runs/machines use the same folds
+            dev_ids = ','.join(sorted(d['doc_id'] for d in validate))
+            print(f"[ESL split] fold {fold}: train {len(train)} docs, dev {len(validate)} docs, "
+                  f"dev_md5 {hashlib.md5(dev_ids.encode()).hexdigest()[:10]}")
         folds['test'] = test
                 
         return folds
