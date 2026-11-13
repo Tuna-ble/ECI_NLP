@@ -38,6 +38,8 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 
 **Lý do:** smoke test 2026-11-13 (Colab T4, RAM 12,7 GB) train xong epoch 0 nhưng bị kill (`exit_status 137`) ngay khi chuyển sang test. Hết `fit`, Lightning chuyển mô hình (433M tham số) và trạng thái Adam về RAM CPU; nạp thêm checkpoint đầy đủ và dựng mô hình mới thì vượt RAM.
 
+**Bản sửa lần 2 (sau smoke test thứ hai, vẫn `Killed`):** `del` không giải phóng gì vì `dm.trainer` vẫn trỏ tới trainer (và trainer giữ mô hình + optimizer). Thêm: xoá `opt.state` của mọi optimizer, đặt `dm.trainer = None`, `model.cpu()`, rồi mới `del`. `run_esl.sh` ghi RAM mỗi 10 giây (`ram_mem.csv`, `peak_ram_mib`) để kiểm tra.
+
 **Ảnh hưởng tới kết quả:** không có. Vẫn test đúng checkpoint có F1 dev tốt nhất, cùng dữ liệu và cùng cách tính metric. Checkpoint không còn trạng thái optimizer nên không dùng để train tiếp được (resume sẽ dùng file riêng).
 
 ## P3 — Chia fold cố định trên mọi máy

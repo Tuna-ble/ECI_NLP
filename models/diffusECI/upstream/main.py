@@ -130,7 +130,13 @@ def run(trial: optuna.trial.Trial = None, args = None):
             if args.testing:
                 best_checkpoint_path = checkpoint_callback.best_model_path
                 # patch P2: after fit Lightning moves the model and Adam state to CPU RAM;
-                # free them before loading the best checkpoint (Colab 12.7 GB RAM, exit 137)
+                # free them before loading the best checkpoint (Colab 12.7 GB RAM, exit 137).
+                # dm.trainer still points to the trainer, so `del` alone frees nothing:
+                # clear the optimizer state and drop that reference first.
+                for opt in trainer.optimizers:
+                    opt.state.clear()
+                dm.trainer = None
+                model.cpu()
                 del trainer, model
                 gc.collect()
                 torch.cuda.empty_cache()
