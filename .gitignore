@@ -20,3 +20,10 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+*.py[cod]
+.venv*/
+.ilif-env/
+
+# Author training pickles over 5 MB (download separately)
+models/ilif/upstream/data/database/*train_features.pkl
+models/ilif/upstream/data/database/exist/*train_features.pkl

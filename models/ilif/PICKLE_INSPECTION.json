@@ -1,0 +1,376 @@
+[
+  {
+    "file": "iLIF/data/database/EventStoryLine_bert_intra_and_inter_train_features.pkl",
+    "sha256": "792bd3f26b3565cfea427df3c1a3ad83c8a1a2ec0dba1feab101b5a9cee5e08f",
+    "mode": "metadata_only_no_tensor_values",
+    "documents": 233,
+    "topics": [
+      "1",
+      "12",
+      "13",
+      "14",
+      "16",
+      "18",
+      "19",
+      "20",
+      "22",
+      "23",
+      "24",
+      "3",
+      "30",
+      "32",
+      "33",
+      "35",
+      "4",
+      "5",
+      "7",
+      "8"
+    ],
+    "events": 4668,
+    "labels": {
+      "1": 2259,
+      "0": 56132,
+      "2": 2674
+    },
+    "pair_types": {
+      "0": 8999,
+      "1": 52066
+    },
+    "all_unordered_pairs_minus_stored": 0,
+    "positive_pair_types": {
+      "0": 1575,
+      "1": 3358
+    },
+    "duplicate_pairs": 0,
+    "pairs_with_first_index_ge_second": 0,
+    "fields": {
+      "topic_id": "str",
+      "doc_id": "str",
+      "enc_text": "str",
+      "enc_tokens": "list",
+      "sentences": "list",
+      "enc_input_ids": "TensorMetadata",
+      "enc_mask_ids": "TensorMetadata",
+      "node_event": "list",
+      "t1_pos": "list",
+      "t2_pos": "list",
+      "target": "list",
+      "rel_type": "list",
+      "event_pairs": "list"
+    },
+    "first": {
+      "topic_id": "1",
+      "doc_id": "1_1",
+      "input_shape": [
+        8,
+        105
+      ],
+      "mask_shape": [
+        8,
+        105
+      ],
+      "events": 32,
+      "pairs": 496,
+      "sample_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "sample_labels": [
+        1,
+        0,
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "file": "iLIF/data/database/EventStoryLine_bert_intra_and_inter_dev_features.pkl",
+    "sha256": "0c1392087b00d9bdda0d8fc3c04ac8856eb5af8ef71d94431f7a98f2b7621d4c",
+    "mode": "metadata_only_no_tensor_values",
+    "documents": 25,
+    "topics": [
+      "37",
+      "41"
+    ],
+    "events": 666,
+    "labels": {
+      "0": 8969,
+      "2": 193,
+      "1": 352
+    },
+    "pair_types": {
+      "0": 1348,
+      "1": 8166
+    },
+    "all_unordered_pairs_minus_stored": 0,
+    "positive_pair_types": {
+      "0": 176,
+      "1": 369
+    },
+    "duplicate_pairs": 0,
+    "pairs_with_first_index_ge_second": 0,
+    "fields": {
+      "topic_id": "str",
+      "doc_id": "str",
+      "enc_text": "str",
+      "enc_tokens": "list",
+      "sentences": "list",
+      "enc_input_ids": "TensorMetadata",
+      "enc_mask_ids": "TensorMetadata",
+      "node_event": "list",
+      "t1_pos": "list",
+      "t2_pos": "list",
+      "target": "list",
+      "rel_type": "list",
+      "event_pairs": "list"
+    },
+    "first": {
+      "topic_id": "37",
+      "doc_id": "37_1",
+      "input_shape": [
+        27,
+        105
+      ],
+      "mask_shape": [
+        27,
+        105
+      ],
+      "events": 38,
+      "pairs": 703,
+      "sample_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "sample_labels": [
+        0,
+        2,
+        2,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "file": "iLIF/data/database/exist/EventStoryLine_bert_intra_and_inter_train_features.pkl",
+    "sha256": "728c00c43f74c34a95883984c02e7a78d553be5186f9e83df8c954ed71a18999",
+    "mode": "metadata_only_no_tensor_values",
+    "documents": 233,
+    "topics": [
+      "1",
+      "12",
+      "13",
+      "14",
+      "16",
+      "18",
+      "19",
+      "20",
+      "22",
+      "23",
+      "24",
+      "3",
+      "30",
+      "32",
+      "33",
+      "35",
+      "4",
+      "5",
+      "7",
+      "8"
+    ],
+    "events": 4668,
+    "labels": {
+      "1": 4933,
+      "0": 56132
+    },
+    "pair_types": {
+      "0": 8999,
+      "1": 52066
+    },
+    "all_unordered_pairs_minus_stored": 0,
+    "positive_pair_types": {
+      "0": 1575,
+      "1": 3358
+    },
+    "duplicate_pairs": 0,
+    "pairs_with_first_index_ge_second": 2674,
+    "fields": {
+      "topic_id": "str",
+      "doc_id": "str",
+      "enc_text": "str",
+      "enc_tokens": "list",
+      "sentences": "list",
+      "enc_input_ids": "TensorMetadata",
+      "enc_mask_ids": "TensorMetadata",
+      "node_event": "list",
+      "t1_pos": "list",
+      "t2_pos": "list",
+      "target": "list",
+      "rel_type": "list",
+      "event_pairs": "list"
+    },
+    "first": {
+      "topic_id": "1",
+      "doc_id": "1_1",
+      "input_shape": [
+        8,
+        105
+      ],
+      "mask_shape": [
+        8,
+        105
+      ],
+      "events": 32,
+      "pairs": 496,
+      "sample_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "sample_labels": [
+        1,
+        0,
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "file": "iLIF/data/database/exist/EventStoryLine_bert_intra_and_inter_dev_features.pkl",
+    "sha256": "c128c11485793ba8095d1cf2b56abb665cb57c7cc60c0a0305b1672940eb057f",
+    "mode": "metadata_only_no_tensor_values",
+    "documents": 25,
+    "topics": [
+      "37",
+      "41"
+    ],
+    "events": 666,
+    "labels": {
+      "0": 8969,
+      "1": 545
+    },
+    "pair_types": {
+      "0": 1348,
+      "1": 8166
+    },
+    "all_unordered_pairs_minus_stored": 0,
+    "positive_pair_types": {
+      "0": 176,
+      "1": 369
+    },
+    "duplicate_pairs": 0,
+    "pairs_with_first_index_ge_second": 193,
+    "fields": {
+      "topic_id": "str",
+      "doc_id": "str",
+      "enc_text": "str",
+      "enc_tokens": "list",
+      "sentences": "list",
+      "enc_input_ids": "TensorMetadata",
+      "enc_mask_ids": "TensorMetadata",
+      "node_event": "list",
+      "t1_pos": "list",
+      "t2_pos": "list",
+      "target": "list",
+      "rel_type": "list",
+      "event_pairs": "list"
+    },
+    "first": {
+      "topic_id": "37",
+      "doc_id": "37_1",
+      "input_shape": [
+        27,
+        105
+      ],
+      "mask_shape": [
+        27,
+        105
+      ],
+      "events": 38,
+      "pairs": 703,
+      "sample_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "sample_labels": [
+        0,
+        1,
+        1,
+        0,
+        0
+      ]
+    }
+  }
+]
