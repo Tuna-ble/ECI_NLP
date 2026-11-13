@@ -17,9 +17,12 @@ Mục tiêu: người khác làm theo file này là chạy được DiffusECI tr
 
 1. Mở `models/diffusECI/scripts/colab_run.ipynb` trên Colab (File → Upload notebook, hoặc mở từ GitHub).
 2. Runtime → Change runtime type → **T4 GPU**.
-3. **Một lần duy nhất:** tạo GitHub token chỉ đọc cho repo nhóm (repo private):
-   GitHub → Settings → Developer settings → Fine-grained tokens → Repository access: `Tuna-ble/ECI_NLP` → Permissions: *Contents: Read-only*.
-   Trong Colab: biểu tượng 🔑 Secrets → thêm `GITHUB_TOKEN`, bật *Notebook access*.
+3. **Một lần duy nhất:** tạo GitHub token để clone repo nhóm (repo private).
+   - Token tạo trong cài đặt **tài khoản cá nhân**, không phải trang Settings của repo (chỉ chủ repo vào được).
+   - Repo thuộc tài khoản cá nhân `Tuna-ble`, thành viên khác là collaborator → token *fine-grained* thường không chọn được repo này → dùng token **classic**:
+     https://github.com/settings/tokens → *Generate new token (classic)* → Note `colab-eci`, Expiration 60 days, scope chỉ tick **`repo`** → copy `ghp_...` (chỉ hiện một lần).
+   - Trong Colab: biểu tượng 🔑 Secrets → thêm `GITHUB_TOKEN`, bật *Notebook access*.
+   - Token classic `repo` truy cập mọi repo của bạn: chỉ để trong Colab Secrets, xoá token khi hết môn.
    Notebook không in token ra; sau khi clone, remote được đặt lại về URL không có token.
 4. Chạy lần lượt các ô 1 → 6. Ô 5 mặc định là smoke test (xem dưới).
 
