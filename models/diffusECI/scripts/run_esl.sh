@@ -15,6 +15,7 @@
 #   RUN_TAG        suffix of the run folder              (default: date-time)
 #   CACHE_ROOT     tokenized-data cache (local is faster)(default: /content/cache)
 #   DIFFUSECI_SKIP_TRANKIT  1 = skip trankit POS/dep (unused fields; see CHANGES.md P1)  (default: 1)
+#   HF_CACHE       HuggingFace model cache, local disk  (default: /content/hf_cache)
 #   LOAD_CKPT      test only: evaluate this .ckpt on the test topics, no training (default: unset)
 set -euo pipefail
 
@@ -29,6 +30,8 @@ RUN_TAG=${RUN_TAG:-$(date +%Y%m%d-%H%M)}
 CACHE_ROOT=${CACHE_ROOT:-/content/cache}
 export DIFFUSECI_SKIP_TRANKIT=${DIFFUSECI_SKIP_TRANKIT:-1}
 export ESC_DIR
+# HF hub cache uses symlinks, which Google Drive does not support -> keep it on local disk
+HF_CACHE=${HF_CACHE:-/content/hf_cache}
 export TRANKIT_CACHE=${TRANKIT_CACHE:-$ECI_DRIVE_DIR/trankit_cache}
 
 # Hyper-parameters: params.log blocks (line numbers in upstream/params.log).
@@ -81,7 +84,10 @@ EOF
 GPU_LOG="$RUN_DIR/gpu_mem.csv"
 ( nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader -l 10 > "$GPU_LOG" 2>/dev/null ) &
 GPU_PID=$!
-trap 'kill $GPU_PID 2>/dev/null || true' EXIT
+RAM_LOG="$RUN_DIR/ram_mem.csv"   # host RAM used (MiB) every 10 s: Colab kills at ~12.7 GB (exit 137)
+( while true; do echo "$(date +%T), $(free -m | awk 'NR==2 {print $3}')"; sleep 10; done > "$RAM_LOG" ) &
+RAM_PID=$!
+trap 'kill $GPU_PID $RAM_PID 2>/dev/null || true' EXIT
 
 if [ -n "${LOAD_CKPT:-}" ]; then
   RUN_FLAGS="--testing --load_checkpoint $LOAD_CKPT"; echo "load_ckpt: $LOAD_CKPT" >> "$RUN_DIR/run_meta.txt"
@@ -98,7 +104,7 @@ set +e   # keep going on failure so run_meta.txt still gets exit status / VRAM
   $HP \
   --config_file "$RUN_DIR/config.ini" \
   --output_dir "$RUN_DIR/experiments" \
-  --hf_cache "$ECI_DRIVE_DIR/hf_cache" \
+  --hf_cache "$HF_CACHE" \
   --cache "$CACHE" \
   "$@" 2>&1 | tee "$RUN_DIR/train.log"
 STATUS=${PIPESTATUS[0]}
@@ -109,6 +115,7 @@ set -e
   echo "exit_status: $STATUS"
   echo "wall_time_min: $(( ($(date +%s) - START) / 60 ))"
   echo "peak_vram_mib: $(awk -F', ' '{gsub(/ MiB/,"",$2); if ($2+0>m) m=$2+0} END {print m+0}' "$GPU_LOG")"
+  echo "peak_ram_mib: $(awk -F', ' '{if ($2+0>m) m=$2+0} END {print m+0}' "$RAM_LOG")"
   echo "checkpoints:"; find "$RUN_DIR/experiments" -name '*.ckpt' -printf '  %p %s bytes\n' 2>/dev/null || true
   echo "disk_free: $(df -h "$ECI_DRIVE_DIR" 2>/dev/null | awk 'NR==2 {print $4 " of " $2}')"
 } >> "$RUN_DIR/run_meta.txt"
