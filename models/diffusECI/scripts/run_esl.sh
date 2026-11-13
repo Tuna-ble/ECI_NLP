@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Run upstream DiffusECI on ESC with the author's hyper-parameters from upstream/params.log.
+#
+# Usage:  bash run_esl.sh <intra_inter|intra|inter> [extra main.py args ...]
+#   Extra args are appended last, so they override the defaults (argparse: last wins).
+#   Smoke test (1 epoch with diffusion):  bash run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0
+#
+# Required env:
+#   ESC_DIR        .../EventStoryLine/annotated_data/v0.9   (or v1.5)
+#   ECI_DRIVE_DIR  persistent root (Google Drive), e.g. /content/drive/MyDrive/ECI_NLP
+# Optional env:
+#   PYTHON         python of the env from setup_env.sh   (default: python)
+#   N_FOLD         folds to run, 1..5                    (default: 1 = fold 0 only)
+#   MODEL          backbone                              (default: roberta-large)
+#   RUN_TAG        suffix of the run folder              (default: date-time)
+#   CACHE_ROOT     tokenized-data cache (local is faster)(default: /content/cache)
+#   DIFFUSECI_SKIP_TRANKIT  1 = skip trankit POS/dep (unused fields; see CHANGES.md P1)  (default: 1)
+set -euo pipefail
+
+MODE=${1:?"mode: intra_inter | intra | inter"}; shift
+HERE=$(cd "$(dirname "$0")" && pwd)
+UPSTREAM=$(cd "$HERE/../upstream" && pwd)
+: "${ESC_DIR:?set ESC_DIR}" "${ECI_DRIVE_DIR:?set ECI_DRIVE_DIR}"
+PYTHON=${PYTHON:-python}
+N_FOLD=${N_FOLD:-1}
+MODEL=${MODEL:-roberta-large}
+RUN_TAG=${RUN_TAG:-$(date +%Y%m%d-%H%M)}
+CACHE_ROOT=${CACHE_ROOT:-/content/cache}
+export DIFFUSECI_SKIP_TRANKIT=${DIFFUSECI_SKIP_TRANKIT:-1}
+export ESC_DIR
+export TRANKIT_CACHE=${TRANKIT_CACHE:-$ECI_DRIVE_DIR/trankit_cache}
+
+# Hyper-parameters: params.log blocks (line numbers in upstream/params.log).
+# num_labels: config.ini says 2; only the Inter block (params.log:13) records 3.
+case "$MODE" in
+  intra_inter)  # params.log:28-35, F1 0.6357
+    FLAGS="--intra --inter"; NUM_LABELS=2
+    HP="--num_epochs 30 --encoder_warm_up 5 --block_type in-context --diff_depth 2
+        --diff_lr 5e-5 --encoder_lr 3e-6 --head_lr 5e-5
+        --diffusion_train_step 1000 --diffusion_inference_step 100" ;;
+  intra)        # params.log:19-26, F1 0.7141
+    FLAGS="--intra"; NUM_LABELS=2
+    HP="--num_epochs 50 --encoder_warm_up 1 --block_type adaLN-Zero --diff_depth 4
+        --diff_lr 8e-5 --encoder_lr 8e-6 --head_lr 1e-4
+        --diffusion_train_step 1000 --diffusion_inference_step 200" ;;
+  inter)        # params.log:10-17, F1 0.6079
+    FLAGS="--inter"; NUM_LABELS=3
+    HP="--num_epochs 20 --encoder_warm_up 5 --block_type in-context --diff_depth 6
+        --diff_lr 8e-5 --encoder_lr 3e-6 --head_lr 1e-5
+        --diffusion_train_step 1000 --diffusion_inference_step 100" ;;
+  *) echo "unknown mode: $MODE"; exit 1 ;;
+esac
+
+DATA_TAG=$(basename "$ESC_DIR")                     # v0.9 / v1.5
+RUN_DIR="$ECI_DRIVE_DIR/diffusECI/runs/${DATA_TAG}_${MODE}_${RUN_TAG}"
+# upstream cache key is only "<data>_intra_<b>_inter_<b>_fold_<k>": keep versions/models apart
+CACHE="$CACHE_ROOT/diffusECI/${DATA_TAG}_${MODEL}"
+mkdir -p "$RUN_DIR" "$CACHE"
+
+# Own config.ini (config values override CLI in main.py:62-71)
+cat > "$RUN_DIR/config.ini" <<EOF
+[ESL]
+datasets = ESL
+seed = 1741
+n_fold = $N_FOLD
+num_labels = $NUM_LABELS
+EOF
+
+# Run metadata for the run card
+{
+  echo "mode: $MODE"; echo "data: $DATA_TAG ($ESC_DIR)"; echo "model: $MODEL"; echo "n_fold: $N_FOLD"
+  echo "repo_commit: $(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"
+  echo "start: $(date -Is)"
+  echo "extra_args: $*"
+  nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || true
+} > "$RUN_DIR/run_meta.txt"
+{ uv pip freeze --python "$PYTHON" 2>/dev/null || "$PYTHON" -m pip freeze 2>/dev/null || true; } > "$RUN_DIR/pip_freeze.txt"
+
+# Peak-VRAM log (every 10 s) for the run card
+GPU_LOG="$RUN_DIR/gpu_mem.csv"
+( nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader -l 10 > "$GPU_LOG" 2>/dev/null ) &
+GPU_PID=$!
+trap 'kill $GPU_PID 2>/dev/null || true' EXIT
+
+cd "$RUN_DIR"   # main.py writes result_*.log into the current directory
+START=$(date +%s)
+set +e   # keep going on failure so run_meta.txt still gets exit status / VRAM
+# shellcheck disable=SC2086
+"$PYTHON" "$UPSTREAM/main.py" --data_name ESL $FLAGS --training --testing \
+  --model_name "$MODEL" --batch_size 16 --label_max_len 16 --devices 0 \
+  $HP \
+  --config_file "$RUN_DIR/config.ini" \
+  --output_dir "$RUN_DIR/experiments" \
+  --hf_cache "$ECI_DRIVE_DIR/hf_cache" \
+  --cache "$CACHE" \
+  "$@" 2>&1 | tee "$RUN_DIR/train.log"
+STATUS=${PIPESTATUS[0]}
+set -e
+
+{
+  echo "end: $(date -Is)"
+  echo "exit_status: $STATUS"
+  echo "wall_time_min: $(( ($(date +%s) - START) / 60 ))"
+  echo "peak_vram_mib: $(awk -F', ' '{gsub(/ MiB/,"",$2); if ($2+0>m) m=$2+0} END {print m+0}' "$GPU_LOG")"
+} >> "$RUN_DIR/run_meta.txt"
+echo "[run_esl] run dir: $RUN_DIR"
+exit "$STATUS"

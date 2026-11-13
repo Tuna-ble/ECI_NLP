@@ -1,0 +1,91 @@
+# DiffusECI — dựng môi trường và chạy (W1-TV1-02)
+
+Mục tiêu: người khác làm theo file này là chạy được DiffusECI trên Colab T4, không cần hỏi lại.
+
+## Tóm tắt
+
+| Thành phần | Giá trị |
+|---|---|
+| Notebook | `scripts/colab_run.ipynb` (mount Drive → clone → cài env → gọi script) |
+| Cài env | `scripts/setup_env.sh` → Python 3.10 tại `/content/ie_env` |
+| Thư viện | `scripts/requirements-colab.txt` = phần pip của `upstream/env.yaml`, đúng phiên bản (torch 2.0.1, transformers 4.30.2, pytorch-lightning 2.0.4, diffusers 0.18.2, datasets 2.13.1) |
+| Chạy | `scripts/run_esl.sh <intra_inter\|intra\|inter> [tham số thêm]` |
+| Dữ liệu | `tommasoc80/EventStoryLine@46edefe`, clone vào `/content/EventStoryLine` |
+| Lưu trữ lâu dài | Google Drive `MyDrive/ECI_NLP/` (checkpoint, log, cache HuggingFace) |
+
+## Các bước trên Colab
+
+1. Mở `models/diffusECI/scripts/colab_run.ipynb` trên Colab (File → Upload notebook, hoặc mở từ GitHub).
+2. Runtime → Change runtime type → **T4 GPU**.
+3. **Một lần duy nhất:** tạo GitHub token chỉ đọc cho repo nhóm (repo private):
+   GitHub → Settings → Developer settings → Fine-grained tokens → Repository access: `Tuna-ble/ECI_NLP` → Permissions: *Contents: Read-only*.
+   Trong Colab: biểu tượng 🔑 Secrets → thêm `GITHUB_TOKEN`, bật *Notebook access*.
+   Notebook không in token ra; sau khi clone, remote được đặt lại về URL không có token.
+4. Chạy lần lượt các ô 1 → 6. Ô 5 mặc định là smoke test (xem dưới).
+
+## Biến môi trường của `run_esl.sh`
+
+| Biến | Bắt buộc | Mặc định | Ý nghĩa |
+|---|---|---|---|
+| `ESC_DIR` | ✔ | | `.../EventStoryLine/annotated_data/v0.9` (hoặc `v1.5`) |
+| `ECI_DRIVE_DIR` | ✔ | | thư mục lưu lâu dài, vd. `/content/drive/MyDrive/ECI_NLP` |
+| `PYTHON` | | `python` | python của env: `/content/ie_env/bin/python` |
+| `N_FOLD` | | `1` | số fold chạy (1 = fold 0, mức bắt buộc; 5 = đủ) |
+| `MODEL` | | `roberta-large` | backbone (nhóm đã chốt large, NOTES mục 11.1) |
+| `RUN_TAG` | | ngày-giờ | hậu tố tên thư mục run |
+| `CACHE_ROOT` | | `/content/cache` | cache dữ liệu đã token hoá (để local cho nhanh, tự tạo lại được) |
+| `DIFFUSECI_SKIP_TRANKIT` | | `1` | bỏ trankit (POS/dep không được dùng; `CHANGES.md` P1) |
+
+Siêu tham số mỗi chế độ lấy từ `upstream/params.log` (ghi rõ dòng trong `run_esl.sh`). Tham số thêm ở cuối lệnh sẽ ghi đè.
+
+## Kết quả của một lần chạy
+
+`$ECI_DRIVE_DIR/diffusECI/runs/<v0.9|v1.5>_<mode>_<RUN_TAG>/`
+
+| File | Nội dung |
+|---|---|
+| `train.log` | toàn bộ output (confusion matrix, F1 dev mỗi epoch, kết quả test) |
+| `run_meta.txt` | mode, dữ liệu, commit repo, GPU, thời gian chạy, **peak VRAM**, exit status → dùng cho run card |
+| `gpu_mem.csv` | VRAM mỗi 10 giây |
+| `pip_freeze.txt` | phiên bản thư viện thực tế |
+| `config.ini` | config đã dùng (`n_fold`, `num_labels`) |
+| `result_ESL_intra_*_inter_*.log` | dòng tổng kết của `main.py` (F1 trung bình qua fold) |
+| `experiments/.../fold_<k>/*.ckpt` | checkpoint tốt nhất theo F1 dev |
+
+Đọc số: dòng `Best result is updated to (P, R, F1)` = F1 **dev** tốt nhất; `RESULT IN FOLD k` ngay sau `Testing`/`f1_test` = F1 **test** (topic 37/41) vì script luôn bật `--testing`. Cả hai đều có làm mượt +1 (NOTES mục 6), chỉ dùng để kiểm tra, không đưa vào bảng chính.
+
+## Smoke test (W1-TV1-03)
+
+```bash
+N_FOLD=1 RUN_TAG=smoke bash run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0
+```
+1 epoch **có** diffusion (warm-up 0) → đi qua cả nhánh train diffusion, sampling DDIM lúc val và nhánh test. Kỳ vọng:
+- Lần đầu: tải `roberta-large` (khoảng 1,4 GB) vào Drive, parse 258 tài liệu, token hoá khoảng 70k cặp.
+- In `TRAINING AND TESTING IN FOLD 0`, thanh tiến độ train, confusion matrix dev, rồi `Testing`, `RESULT IN FOLD 0`.
+- `run_meta.txt` có `exit_status: 0`, `wall_time_min`, `peak_vram_mib`.
+
+**Cần ghi lại từ smoke test** (để ước lượng GPU cho cả nhóm): thời gian 1 epoch train, thời gian val, peak VRAM.
+
+## Sự cố thường gặp
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| `CUDA out of memory` | thêm `--batch_size 8 --gradient_accumulation_steps 2` (giữ batch hiệu dụng 16), ghi vào run card |
+| Colab ngắt giữa chừng | `main.py` không hỗ trợ resume; checkpoint tốt nhất vẫn còn trên Drive. Cơ chế resume sẽ thêm ở W2 (wrapper ngoài upstream) |
+| Đổi `ESC_DIR` (v0.9 ↔ v1.5) hoặc `MODEL` | cache tự tách theo `<data>_<model>`; cache JSON nằm trong `ESC_DIR/cache/` nên cũng tách theo phiên bản |
+| Sửa code đọc dữ liệu | xoá `/content/cache/diffusECI/` và `/content/EventStoryLine/annotated_data/<ver>/cache/` |
+| Cảnh báo `num_workers=8` | Colab có 2 CPU; chỉ là cảnh báo |
+| `git failed` ở ô 3 | kiểm tra secret `GITHUB_TOKEN` và quyền đọc repo |
+
+## Vì sao dùng `uv` thay vì `condacolab`
+
+Kế hoạch ban đầu ghi `condacolab`. Phần conda trong `env.yaml` chỉ là thư viện hệ thống của Python 3.10 (libgcc, openssl…); toàn bộ thư viện ML nằm ở phần pip. `uv venv --python 3.10` + cài đúng phần pip với `--no-deps` cho cùng bộ phiên bản, **không cần khởi động lại kernel** (condacolab bắt buộc restart, làm hỏng "Run all") và nhanh hơn. Nếu cần đúng conda: `pip install condacolab; condacolab.install()` → sau restart: `mamba create -n ie_env python=3.10.12` → `/usr/local/envs/ie_env/bin/pip install --no-deps -r requirements-colab.txt`.
+
+## Chạy ngoài Colab (máy có GPU NVIDIA, Linux/WSL)
+
+```bash
+bash scripts/setup_env.sh ~/ie_env
+git clone https://github.com/tommasoc80/EventStoryLine.git ~/EventStoryLine && git -C ~/EventStoryLine checkout 46edefe
+PYTHON=~/ie_env/bin/python ESC_DIR=~/EventStoryLine/annotated_data/v0.9 ECI_DRIVE_DIR=~/eci_runs CACHE_ROOT=~/eci_cache \
+  bash scripts/run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0
+```
