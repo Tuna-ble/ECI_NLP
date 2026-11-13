@@ -55,7 +55,7 @@ esac
 DATA_TAG=$(basename "$ESC_DIR")                     # v0.9 / v1.5
 RUN_DIR="$ECI_DRIVE_DIR/diffusECI/runs/${DATA_TAG}_${MODE}_${RUN_TAG}"
 # upstream cache key is only "<data>_intra_<b>_inter_<b>_fold_<k>": keep versions/models apart
-CACHE="$CACHE_ROOT/diffusECI/${DATA_TAG}_${MODEL}"
+CACHE="$CACHE_ROOT/diffusECI/${DATA_TAG}_${MODEL}_splitP3"   # new name: P3 changed the split
 mkdir -p "$RUN_DIR" "$CACHE"
 
 # Own config.ini (config values override CLI in main.py:62-71)
