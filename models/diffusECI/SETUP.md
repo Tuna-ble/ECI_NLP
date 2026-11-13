@@ -60,8 +60,10 @@ Siêu tham số mỗi chế độ lấy từ `upstream/params.log` (ghi rõ dòn
 ## Smoke test (W1-TV1-03)
 
 ```bash
-N_FOLD=1 RUN_TAG=smoke bash run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0
+N_FOLD=1 RUN_TAG=smoke_bs8 bash run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0 \
+  --batch_size 8 --gradient_accumulation_steps 2
 ```
+**Batch:** lần smoke test đầu (2026-11-13, T4 15 GB, `roberta-large`, batch 16) bị `CUDA out of memory` sau khoảng 2 phút. Từ đó mặc định dùng `--batch_size 8 --gradient_accumulation_steps 2` (batch hiệu dụng 16 như tác giả, số bước optimizer và lịch learning rate giữ nguyên). Ghi điều này vào run card và mục giải thích chênh lệch.
 1 epoch **có** diffusion (warm-up 0) → đi qua cả nhánh train diffusion, sampling DDIM lúc val và nhánh test. Kỳ vọng:
 - Lần đầu: tải `roberta-large` (khoảng 1,4 GB) vào Drive, parse 258 tài liệu, token hoá khoảng 70k cặp.
 - In `TRAINING AND TESTING IN FOLD 0`, thanh tiến độ train, confusion matrix dev, rồi `Testing`, `RESULT IN FOLD 0`.
