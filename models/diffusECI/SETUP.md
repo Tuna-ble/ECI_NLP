@@ -78,6 +78,18 @@ N_FOLD=1 RUN_TAG=smoke_bs8 bash run_esl.sh intra_inter --num_epochs 1 --encoder_
 | F1 dev lớp causal sau 1 epoch | 0,53 (dev 11.837 cặp, 916 causal) |
 | Kết thúc | `exit_status 137`: hết RAM khi chuyển sang test → sửa bằng patch P2 (`CHANGES.md`) |
 
+**Smoke test lần 2** (sau P2, P3 chưa có): train 52 phút (1,94 it/s), val 15 phút; tiến trình train vẫn bị kill khi chuyển sang test (sửa tiếp trong P2), nhưng checkpoint đã lưu. Test riêng bằng `LOAD_CKPT` (`v0.9_intra_inter_smoke_test_only`): 14 phút, 9.514 cặp test (544 causal), **F1 test 0,305** sau 1 epoch. Toàn bộ pipeline train → val → checkpoint → test đã chạy được.
+
+**Dấu vân tay cách chia (sau P3), ESC v0.9:** mọi lần chạy phải in đúng các dòng này.
+
+| Fold | Train | Dev | `dev_md5` |
+|---|---|---|---|
+| 0 | 186 | 47 | `0373a1c920` |
+| 1 | 186 | 47 | `afebff564f` |
+| 2 | 186 | 47 | `85f61273ad` |
+| 3 | 187 | 46 | `eb48e70624` |
+| 4 | 187 | 46 | `3451713c9e` |
+
 **Ước lượng:** intra_inter đầy đủ 35 epoch ≈ **35–38 giờ/fold** trên T4, vượt giới hạn một phiên Colab (≤ 12 giờ). Cần resume (W2) và chốt nguồn GPU với nhóm.
 
 ## Chỉ test từ checkpoint có sẵn
