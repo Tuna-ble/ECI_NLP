@@ -2,7 +2,7 @@
 # Create the DiffusECI Python 3.10 env with the exact pip pins from upstream/env.yaml.
 #
 # Usage:  bash setup_env.sh [ENV_DIR]        (default ENV_DIR=/content/ie_env)
-# Result: $ENV_DIR/bin/python  ->  pass it to run_esl.sh as PYTHON=...
+# Result: $ENV_DIR/bin/python  ->  pass it to run_fold.sh as PYTHON=...
 #
 # Uses uv (no kernel restart on Colab, ~2-4 min). Packages are installed with --no-deps
 # so pip does not pull versions different from the author's frozen env.

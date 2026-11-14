@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Run upstream DiffusECI on ESC with the author's hyper-parameters from upstream/params.log.
 #
-# Usage:  bash run_esl.sh <intra_inter|intra|inter> [extra main.py args ...]
+# Usage:  bash run_fold.sh <intra_inter|intra|inter> [extra main.py args ...]
 #   Extra args are appended last, so they override the defaults (argparse: last wins).
-#   Smoke test (1 epoch with diffusion):  bash run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0
+#   Smoke test (1 epoch with diffusion):  bash run_fold.sh intra_inter --num_epochs 1 --encoder_warm_up 0
 #
 # Required env:
 #   ESC_DIR        .../EventStoryLine/annotated_data/v0.9   (or v1.5)
@@ -120,5 +120,5 @@ set -e
   echo "disk_free: $(df -h "$ECI_DRIVE_DIR" 2>/dev/null | awk 'NR==2 {print $4 " of " $2}')"
 } >> "$RUN_DIR/run_meta.txt"
 sync   # flush Drive writes before the cell (or the VM) ends
-echo "[run_esl] run dir: $RUN_DIR"
+echo "[run_fold] run dir: $RUN_DIR"
 exit "$STATUS"
