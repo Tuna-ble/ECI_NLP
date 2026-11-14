@@ -7,7 +7,7 @@
 
 | Mục | Paper (Man et al., AAAI 2024) | Nhóm reproduce |
 |---|---|---|
-| Dữ liệu | ESC v0.9 | ESC v0.9, `tommasoc80/EventStoryLine@46edefe` |
+| Dữ liệu | ESC v0.9 theo tài liệu nhóm; **mã gốc đọc v1.5** (nguồn 9) | ESC v0.9, `tommasoc80/EventStoryLine@46edefe` (đề xuất của TV1, chờ TV4 xác nhận) |
 | Mã | — | `hieum98/DisfusECI@0330e28` + patch P1–P4 (`models/diffusECI/CHANGES.md`) |
 | Backbone | TODO(verify): đọc mục implementation details của paper | `roberta-large` (`arguments.py:24`, `params.log:13`) |
 | Siêu tham số | — | khối tương ứng trong `params.log` (`scripts/run_fold.sh`) |
@@ -58,7 +58,11 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 8. **Chỉ chạy fold 0.** [bằng chứng]
    Paper báo trung bình 5 fold; nhóm bắt buộc chạy fold 0 (đề bài cho phép chạy một phần khi tài nguyên hạn chế). Độ lệch giữa các fold chưa biết, nên chênh lệch dưới khoảng ±2 F1 chưa đủ để kết luận.
 
+9. **Mã gốc đọc ESC v1.5, nhóm reproduce trên v0.9.** [bằng chứng + giả thuyết]
+   `data_preparer.py:131` và `data_reader.py:154-155` cứng đường dẫn `annotated_data/v1.5/` và `.tab` của v1.5. Số công bố trùng `params.log` (nguồn 1), mà log đó do chính mã này sinh ra, nên nhiều khả năng số công bố được đo trên v1.5 [giả thuyết]. Tuy vậy, thống kê cặp nhân quả trong paper (1.770 / 3.855) khớp v0.9 (mã cho 1.765 / 3.845 trên v0.9; 2.090 / 4.206 trên v1.5). Nhóm reproduce trên v0.9 theo tài liệu; DiffusECI trên v1.5 có trong benchmark manifest. So hai kết quả này sẽ cho thấy phiên bản dữ liệu ảnh hưởng bao nhiêu (lưu ý hai bên còn khác cách chia dữ liệu).
+
 ## 4. Việc còn lại
 - [ ] Điền bảng mục 2 từ `runs/diffusECI_repro_fold1.yaml` và `train.log` của fold 0.
-- [ ] Xác nhận backbone và phần cứng trong paper (cần PDF; trang AAAI chặn tải tự động).
+- [ ] Xác nhận backbone, phần cứng và **phiên bản ESC** trong paper (cần PDF; trang AAAI chặn tải tự động).
+- [ ] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.5).
 - [ ] Nếu chạy thêm fold 1–4: thêm cột trung bình 5 fold, ghi rõ fold 0 so với trung bình.
