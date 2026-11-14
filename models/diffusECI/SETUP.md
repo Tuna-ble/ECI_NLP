@@ -97,7 +97,7 @@ N_FOLD=1 RUN_TAG=smoke_bs8 bash run_fold.sh intra_inter --num_epochs 1 --encoder
 Một fold đầy đủ dài hơn một phiên (≤ 12 giờ), nên chạy theo phiên:
 
 ```bash
-RUN_TAG=fold0 DIFFUSECI_TIME_BUDGET_MIN=600 bash run_esl.sh intra_inter --batch_size 8 --gradient_accumulation_steps 2
+RUN_TAG=fold0 DIFFUSECI_TIME_BUDGET_MIN=600 bash run_fold.sh intra_inter --batch_size 8 --gradient_accumulation_steps 2
 ```
 - Hết ngân sách → dừng sau epoch đang chạy, `exit_status: 3`, in `PAUSED`. Phiên sau chạy **đúng lệnh đó, cùng `RUN_TAG`** → tiếp từ `last.ckpt`. Đủ epoch → tự test.
 - `DIFFUSECI_TIME_BUDGET_MIN`: để dư cho chuẩn bị dữ liệu (~5 phút), test (~15 phút) và một epoch (~66 phút). Với phiên 12 giờ: 600.
@@ -118,7 +118,7 @@ Không train; chạy `main.py --testing --load_checkpoint` trên topic 37/41. D�
 |---|---|
 | `CUDA out of memory` | thêm `--batch_size 8 --gradient_accumulation_steps 2` (giữ batch hiệu dụng 16), ghi vào run card |
 | `exit_status: 137` (bị kill, hết RAM thường) | đã sửa cho bước test (P2); nếu checkpoint đã có thì chạy chỉ test bằng `LOAD_CKPT` |
-| Colab ngắt giữa chừng | `main.py` không hỗ trợ resume; checkpoint tốt nhất vẫn còn trên Drive. Cơ chế resume sẽ thêm ở W2 (wrapper ngoài upstream) |
+| Colab/Kaggle ngắt giữa chừng | chạy lại đúng lệnh, cùng `RUN_TAG` → tiếp từ `last.ckpt` của epoch cuối đã xong (mục *Chạy nhiều phiên*, patch P4) |
 | Đổi `ESC_DIR` (v0.9 ↔ v1.5) hoặc `MODEL` | cache tự tách theo `<data>_<model>`; cache JSON nằm trong `ESC_DIR/cache/` nên cũng tách theo phiên bản |
 | Sửa code đọc dữ liệu | xoá `/content/cache/diffusECI/` và `/content/EventStoryLine/annotated_data/<ver>/cache/` |
 | Cảnh báo `num_workers=8` | Colab có 2 CPU; chỉ là cảnh báo |

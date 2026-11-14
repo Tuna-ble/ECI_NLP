@@ -10,12 +10,14 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 |------|----------------------------|-------|-------|--------|
 | `upstream/diffus_ie/data_modules/data_reader.py` | sửa | P1: đường dẫn ESC và cache trankit đọc từ env, trankit tạo khi cần, có thể bỏ qua | chạy trên Colab/Kaggle, tránh lỗi trankit | `c832ff1` |
 | `upstream/diffus_ie/data_modules/data_preparer.py` | sửa | P1: đường dẫn ESC từ env; P3: `sorted()` danh sách file, in `dev_md5` | P3: fold giống nhau trên mọi máy | `c832ff1`, `4e41131` |
-| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint chỉ lưu trọng số | hết RAM (exit 137) khi chuyển sang test | `24ec37a`, `7dc700c` |
+| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint tốt nhất chỉ lưu trọng số; P4: `last.ckpt` mỗi epoch, tự resume, dừng theo `DIFFUSECI_TIME_BUDGET_MIN` | P2: hết RAM (exit 137) khi chuyển sang test; P4: 1 fold dài hơn một phiên 12 giờ | `24ec37a`, `7dc700c`, `6537e07` |
+| `upstream/diffus_ie/models/trainer.py` | sửa | P4: lưu/nạp `val_result` trong checkpoint | giữ F1 dev tốt nhất qua các phiên | `6537e07` |
 | `SOURCE.md`, `CHANGES.md`, `NOTES.md`, `SETUP.md` | tự viết | nguồn mã, danh sách sửa, ghi chú đọc code, hướng dẫn dựng env | W1-TV1-01/02/04 | `52584bb`, `c832ff1`, `cf60d1f`, `18bae24` |
 | `colab_run.ipynb` | tự viết | notebook: mount Drive, clone, cài env, gọi script | W1-TV1-02 | `18bae24` |
 | `scripts/run_fold.sh` | tự viết | lệnh chạy dựng từ `params.log`, ghi `run_meta.txt`, VRAM/RAM | W1-TV1-03 | `18bae24` |
 | `scripts/setup_env.sh`, `scripts/requirements-colab.txt` | tự viết | dựng env Python 3.10 đúng phiên bản pip của `env.yaml` | W1-TV1-02 | `18bae24` |
 | `scripts/esc_pair_stats.py` | tự viết | mô phỏng độc lập logic tạo cặp để kiểm số cặp | W1-TV1-04, kiểm P1 | `cf60d1f` |
+| `scripts/test_resume_toy.py` | tự viết | chạy `main.py` đã vá với mô hình đồ chơi trên CPU để kiểm resume | kiểm P4 (W2-TV1-02) | `6537e07` |
 
 Chi tiết từng patch ở các mục dưới.
 
