@@ -1,0 +1,99 @@
+{
+  "model": "ilif",
+  "setting": "original",
+  "data": "esc_v0.9",
+  "upstream_commit": "d89b0267051183da52d59ac5bb8d2b3fa775c8eb",
+  "seed": 209,
+  "fold": 1,
+  "epochs": 1,
+  "status": "completed",
+  "started_at": "2026-11-13T16:58:52.847935+00:00",
+  "python": "3.7.16",
+  "output_dir": "/content/drive/MyDrive/ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851",
+  "checkpoint": "/content/drive/MyDrive/ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851/epoch1.pt",
+  "repo_commit": null,
+  "llm": null,
+  "log": "/content/drive/MyDrive/ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851/run.log",
+  "notes": "W1 smoke test; upstream direction-sensitive metric; not existence benchmark. infer_min measures test only, excluding dev. Later isolated folds do not reproduce the RNG state of a sequential five-fold run. Source directory has no readable Git HEAD.",
+  "torch": "1.13.1+cu117",
+  "pyg": "2.1.0",
+  "cuda": "11.7",
+  "scatter": "2.0.9+cu117",
+  "sparse": "0.6.15+pt113cu117",
+  "hyperparameters": {
+    "dataset_type": "EventStoryLine",
+    "cache_path": "/content/drive/MyDrive/ECI_NLP_shared/data/ilif_original",
+    "model_type": "bert",
+    "inter_or_intra": "intra_and_inter",
+    "k_fold": 5,
+    "disable_cuda": false,
+    "use_cache": true,
+    "in_channels": {
+      "event": 768
+    },
+    "metadata": [
+      [
+        "event"
+      ],
+      [
+        [
+          "event",
+          "intra",
+          "event"
+        ],
+        [
+          "event",
+          "inter",
+          "event"
+        ]
+      ]
+    ],
+    "beta_inter": 0.7,
+    "beta_intra": 0.3,
+    "model_name": "bert-base-uncased",
+    "mlp_size": 2304,
+    "mlp_drop": 0.4,
+    "n_last": 768,
+    "threshold": 2,
+    "w": 0.6,
+    "gamma": 2.0,
+    "no_of_classes": 3,
+    "loss_type": "focal",
+    "max_iteration": 9,
+    "min_iteration": 2,
+    "num_heads": 4,
+    "seed": 209,
+    "batch_size": 1,
+    "epoch": 1,
+    "t_lr": 2e-05,
+    "lr": 0.0001,
+    "gradient_accumulation_steps": 1,
+    "weight_decay": 0.01,
+    "rate": 0.0,
+    "adam_epsilon": 1e-08,
+    "max_grad_norm": 1.0,
+    "warm_up_ratio": 0.1,
+    "class_weight": 0.75,
+    "logging_steps": 50,
+    "valid_epoch": 1,
+    "test_epoch": 1,
+    "log": ""
+  },
+  "train_documents": 186,
+  "test_documents": 47,
+  "wall_seconds": 271.488208829,
+  "hardware": {
+    "gpu": "Tesla T4",
+    "platform": "Linux-6.6.159+-x86_64-with-debian-trixie-sid",
+    "ram_gb": 12.671405792236328
+  },
+  "time": {
+    "train_min": 3.0688565519499993,
+    "infer_min": 0.4234895219000009
+  },
+  "params": {
+    "total": 115393539,
+    "trainable": 115393539
+  },
+  "peak_vram_gb": 7.882505416870117
+}

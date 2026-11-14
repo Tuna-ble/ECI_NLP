@@ -28,7 +28,7 @@ Thống kê đo bằng metadata-only unpickler (bỏ qua storage tensor, chỉ g
 | train/test pool | 233 | 20 | 4668 | 8999 | 52066 | 1575 | 3358 |
 | dev | 25 | 2 | 666 | 1348 | 8166 | 176 | 369 |
 
-Tổng 258 tài liệu, 5334 event; số cặp nhân quả là 1751 intra + 3727 inter = 5478. Các số này là của pickle tại commit trên; không ép thành 1770/~3855 trong tài liệu dự án. TV4 cần đối chiếu quy tắc gán nhãn/tiền xử lý Tuần 2. `PICKLE_INSPECTION.json` ghi hash, kiểu, shape và thống kê từng file (cả bộ `exist/`). Chưa xác nhận giá trị/dtype tensor bằng torch thật.
+Tổng 258 tài liệu, 5334 event; số cặp nhân quả là 1751 intra + 3727 inter = 5478. Các số này là của pickle tại commit trên; không ép thành 1770/~3855 trong tài liệu dự án. TV4 cần đối chiếu quy tắc gán nhãn/tiền xử lý Tuần 2. `PICKLE_INSPECTION.json` ghi hash, kiểu, shape và thống kê từng file (cả bộ `exist/`). Log `runs/evidence/ilif_smoke/inspect_data.txt` đã xác nhận load train/dev bằng torch thật (`mode=real_torch`, trường tensor và shape); không suy đoán dtype không được log in ra.
 
 Lệnh tái sinh thống kê, từ root ECI_NLP, sau khi chuẩn bị dữ liệu:
 
@@ -74,3 +74,23 @@ Repo này **không có pipeline hoàn chỉnh ESC XML→pickle**: bước XML→
 Tuần 3 cần adapter **ngoài upstream** nhận documents/pairs/splits manifest v1.5 từ TV4 và tạo đủ 13 trường ở mục a, cùng ánh xạ event_id↔node index để xuất predictions đúng manifest. Chuyển span token gốc 0-based inclusive sang WordPiece exclusive; kiểm tra event vượt 105 token, không im lặng cắt mất trigger; không đồng nhất giới hạn này với 512 token toàn tài liệu vì BERT ở đây chạy từng câu (`upstream/model/model.py:66`).
 
 Phải giữ candidate set, label, train/test/dev đúng manifest, không tái dùng KFold tài liệu của upstream cho benchmark v1.5. Quy tắc truyền nhãn coreference/quan hệ cần được đối chiếu trên v0.9 trước khi đóng băng. Chưa viết adapter v1.5, không sinh dữ liệu hay predictions giả.
+
+## Ghi nhận cho biên bản G1 — review TV1 ngày 14/11/2026
+
+TV4 cần ghi các điểm sau vào biên bản G1 và quyết định giao thức trước benchmark: `transfor3to2` phạt sai chiều; KFold upstream theo tài liệu; pipeline thiếu bước XML → NPY. Dẫn chứng nằm ở mục d/e/f phía trên. Không tự đổi metric, split hay tập cặp để xử lý các khác biệt này.
+
+Đối chiếu số cặp nhân quả do TV1 cung cấp trong review:
+
+| Nguồn | Intra | Inter |
+| --- | ---: | ---: |
+| Pickle iLIF (đã đo metadata tại TV2) | 1751 | 3727 |
+| DiffusECI, XML ∪ .tab, cặp không thứ tự (TV1 báo cáo) | 1764 | 3841 |
+| Số tham chiếu paper trong review TV1 | 1770 | 3855 |
+
+Chênh lệch tổng số giữa DiffusECI và iLIF là 13 intra / 114 inter; TV2 chưa tự tái kiểm số DiffusECI. Chênh lệch tổng số chưa xác định các cặp lệch, chiều lệch hay nguyên nhân. W2-TV4-03 cần so theo từng tài liệu, ID event, tập cặp và nhãn trước khi kết luận quy tắc cho manifest v1.5.
+
+Thay đổi `.gitignore` dùng chung cần TV4 được thông báo khi review; chưa gửi thông báo ngoài repo.
+
+## Smoke test có bằng chứng — W1-TV2-03
+
+Run `smoke_20261113_165851` trên Colab Tesla T4 hoàn thành train/test/dev 1 epoch fold 1, seed 209, BERT-base-uncased, exit code 0. F1 test upstream = 0.2827067669172933; đây là smoke metric nhạy chiều, không phải benchmark existence trong Table 1. Số đo, log và các giới hạn truy vết (repo_commit null do ZIP, checkpoint binary chưa có trong archive) nằm trong `runs/ilif_smoke_summary.md`. Không trộn kết quả từ lần chạy `smoke_20261113_164521` cũng có trong ZIP.

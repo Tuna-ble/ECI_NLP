@@ -1,0 +1,6 @@
+
+[16:58:45] Prepare data: START — log: /content/drive/MyDrive/ECI_NLP_shared/logs/ilif/20261113_165557_401530/prepare_data.log
+Verified /content/drive/MyDrive/ECI_NLP_shared/data/ilif_original/EventStoryLine_bert_intra_and_inter_train_features.pkl
+Verified /content/drive/MyDrive/ECI_NLP_shared/data/ilif_original/EventStoryLine_bert_intra_and_inter_dev_features.pkl
+
+[16:58:48] Prepare data: END — exit code 0, elapsed 3.3s

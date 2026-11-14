@@ -1,0 +1,5 @@
+
+[16:58:43] Check GPU: START — log: /content/drive/MyDrive/ECI_NLP_shared/logs/ilif/20261113_165557_401530/gpu_check.log
+GPU: True
+
+[16:58:45] Check GPU: END — exit code 0, elapsed 2.3s

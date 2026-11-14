@@ -23,4 +23,4 @@ Tài liệu tham khảo môi trường (tra 13/11/2026):
 - https://pytorch.org/get-started/previous-versions/ (PyTorch 1.13.1 CUDA 11.7).
 - https://data.pyg.org/whl/torch-1.13.0+cu117.html (wheel cp37 của scatter 2.0.9 và sparse 0.6.15).
 
-Đã tạo commit vendor cục bộ `dcdefda0e755388ed25fd8465c759982d62a5278`, chỉ chứa `models/ilif/upstream/`. Remote đã trỏ repo nhóm nhưng chưa lấy được lịch sử main do lỗi DNS. Cần ghép các commit lên main thật trước khi push; xem HANDOFF.md.
+Commit vendor trên nhánh PR: `5cce8e6fd009e79eb344582e39f04aadfc79392f`, chỉ chứa `models/ilif/upstream/`. Mã gốc được giữ nguyên sau commit vendor.
