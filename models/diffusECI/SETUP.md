@@ -119,8 +119,27 @@ Kaggle không có Drive. Thư mục lưu là `/kaggle/working/ECI_NLP` (`ECI_DRI
 
 Lưu ý:
 - Hạn mức GPU Kaggle theo tuần, xem ở trang Settings của tài khoản. Một fold intra_inter (35 epoch, khoảng 35–38 giờ) cần nhiều phiên, có thể kéo sang tuần sau.
-- Mang run sang tài khoản khác: tải output về, tạo Kaggle Dataset (private, chia sẻ cho tài khoản kia), Add Input dataset đó. Ô 2 tìm `ECI_NLP/diffusECI/runs/*` ở mọi input.
+- Mang run sang tài khoản khác: xem mục dưới.
 - Output tối đa khoảng 20 GB: một run dùng khoảng 7 GB (`last.ckpt` khoảng 5 GB và checkpoint tốt nhất chỉ có trọng số). Đừng giữ quá hai run trong `/kaggle/working`.
+
+## Chuyển run sang tài khoản TV3 (quyết định của TV4, 2026-11-14)
+
+Khi tài khoản TV1 hết quota GPU tuần, TV3 chạy tiếp **cùng run** bằng tài khoản Kaggle của TV3. Mọi tài khoản Kaggle đều dùng cùng đường dẫn `/kaggle/working/ECI_NLP`, nên `last.ckpt` resume được bình thường.
+
+**Quy tắc:** mỗi lúc chỉ **một** phiên chạy. Phiên mới luôn lấy input là output của **phiên mới nhất**, dù phiên đó do ai chạy. Hai người chạy song song từ cùng một output sẽ tách run thành hai nhánh, và một nhánh phải bỏ.
+
+**TV1 (một lần):** mở notebook `diffuseci-fold0` → **Share** → thêm tài khoản Kaggle của TV3, quyền **Can edit**.
+
+**TV3 (mỗi phiên):**
+1. Tạo GitHub token classic của chính TV3 (scope `repo`; TV3 phải là collaborator của repo). Trên Kaggle: Add-ons → Secrets → `GITHUB_TOKEN`, tick cho notebook. Secret gắn với từng tài khoản, nên token của TV1 không dùng được.
+2. Settings: GPU T4, Internet on.
+3. Add Input → Notebook output → `diffuseci-fold0`, bản output **mới nhất**. Bỏ input của các bản cũ, nếu có.
+4. Không sửa gì trong notebook (`RUN_TAG = fold0`, `ESC_DIR` v0.9) → Save Version → Save & Run All. Phiên này dùng quota của TV3.
+5. Báo nhóm khi bắt đầu và khi kết thúc phiên, kèm số epoch đã xong (dòng `[resume] PAUSED at epoch ...` cuối `train.log`).
+
+**Nếu Add Input không thấy output** (notebook chưa share được): TV1 tải thư mục `ECI_NLP/` từ tab Output về máy → kaggle.com/datasets → New Dataset (Private) → tải lên, **giữ nguyên cấu trúc thư mục** `ECI_NLP/diffusECI/runs/v0.9_intra_inter_fold0/...` → Settings của dataset → Share với TV3. TV3 Add Input dataset đó. Ô 2 tìm `ECI_NLP/diffusECI/runs/*` ở mọi input và lấy bản có nhiều phiên nhất.
+
+**Kiểm tra sau mỗi phiên:** `run_meta.txt` có thêm khối `=== session N ===`; `train.log` có `dev_md5 0373a1c920` và dòng `[resume] continuing from .../last.ckpt`. Run card ghi số phiên của từng tài khoản (tổng thời gian train cộng dồn qua các phiên).
 
 ## Chỉ test từ checkpoint có sẵn
 

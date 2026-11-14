@@ -193,3 +193,8 @@ Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`dat
 - Ba số công bố gần như trùng các dòng F1 trong `params.log` (`:14`, `:23`, `:32`), là log do chính mã này sinh ra, nên [giả thuyết] số công bố được đo trên v1.5. Cần đọc PDF paper để biết tác giả ghi phiên bản nào.
 - Ngược lại, thống kê cặp nhân quả của paper (1.770 intra / 3.855 inter) khớp v0.9 (mã cho 1.765 / 3.845), không khớp v1.5 (2.090 / 4.206).
 - **Đề xuất của TV1:** reproduce fold 0 trên **v0.9**, theo tài liệu nhóm và thống kê dữ liệu của paper; số trên v1.5 có từ benchmark manifest (Tuần 3). Việc mã đọc v1.5 được ghi là một nguồn chênh lệch trong `report/sections/reproduce_diffusECI.md`. Chạy v1.5 theo mã gốc: `ESC_DIR=.../annotated_data/v1.5` (thư mục run và cache tự tách theo phiên bản).
+
+**6. Phạm vi GPU cho reproduce (TV4 chốt 2026-11-14)**
+- Reproduce v0.9 chỉ chạy **một lần** `--intra --inter` cho fold đầu (mã gọi là fold 0, tài liệu gọi fold 1), resume qua nhiều phiên Kaggle. Không chạy hai lần `--intra`, `--inter` riêng; **không chạy fold 2–5 trên v0.9** (W2-TV1-02 bỏ).
+- Hết quota GPU của TV1 thì TV3 chạy tiếp bằng tài khoản Kaggle của TV3 (SETUP.md, mục chuyển run).
+- Số Intra / Inter lấy bằng cách **lọc dự đoán từng cặp theo `pair_type`** trên lần chạy Intra+Inter. Báo cáo phải ghi rõ đây là khác giao thức gốc (paper dùng ba lần chạy riêng, mỗi lần một bộ siêu tham số). Cần script xuất dự đoán từng cặp từ checkpoint tốt nhất (repo không lưu, mục 10.4).
