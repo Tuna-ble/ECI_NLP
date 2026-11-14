@@ -6,7 +6,7 @@ Mục tiêu: người khác làm theo file này là chạy được DiffusECI tr
 
 | Thành phần | Giá trị |
 |---|---|
-| Notebook | `colab_run.ipynb` (mount Drive → clone → cài env → gọi script) |
+| Notebook | `colab_run.ipynb` (thư mục lưu → clone → cài env → gọi script), dùng chung cho Colab và Kaggle |
 | Cài env | `scripts/setup_env.sh` → Python 3.10 tại `/content/ie_env` |
 | Thư viện | `scripts/requirements-colab.txt` = phần pip của `upstream/env.yaml`, đúng phiên bản (torch 2.0.1, transformers 4.30.2, pytorch-lightning 2.0.4, diffusers 0.18.2, datasets 2.13.1) |
 | Chạy | `scripts/run_fold.sh <intra_inter\|intra\|inter> [tham số thêm]` |
@@ -24,7 +24,7 @@ Mục tiêu: người khác làm theo file này là chạy được DiffusECI tr
    - Trong Colab: biểu tượng 🔑 Secrets → thêm `GITHUB_TOKEN`, bật *Notebook access*.
    - Token classic `repo` truy cập mọi repo của bạn: chỉ để trong Colab Secrets, xoá token khi hết môn.
    Notebook không in token ra; sau khi clone, remote được đặt lại về URL không có token.
-4. Chạy lần lượt các ô 1 → 6. Ô 5 mặc định là smoke test (xem dưới).
+4. Chạy lần lượt các ô 1 → 6. Ô 5 mặc định chạy thật fold 0 với ngân sách 600 phút; đặt `SMOKE = True` để chạy thử 1 epoch (xem dưới).
 
 ## Biến môi trường của `run_fold.sh`
 
@@ -104,6 +104,23 @@ RUN_TAG=fold0 DIFFUSECI_TIME_BUDGET_MIN=600 bash run_fold.sh intra_inter --batch
 - Mỗi phiên thêm một khối `=== session N ===` vào `run_meta.txt`, nối tiếp `train.log`, ghi `gpu_mem_sN.csv` / `ram_mem_sN.csv` riêng.
 - Kiểm tra dòng `[ESL split] fold 0 ... dev_md5` giống nhau ở mọi phiên.
 - `last.ckpt` khoảng 5 GB; mang sang máy/tài khoản khác thì chép cả thư mục run.
+- **Không đổi nền tảng giữa chừng một run** (Colab ↔ Kaggle). `last.ckpt` lưu đường dẫn tuyệt đối của checkpoint tốt nhất; đổi thư mục run thì Lightning không khôi phục được việc theo dõi checkpoint tốt nhất, và bước test có thể nạp sai epoch. Trên cùng nền tảng, notebook luôn đặt thư mục run ở cùng một đường dẫn.
+
+## Chạy trên Kaggle (W2-TV1-01)
+
+Kaggle không có Drive. Thư mục lưu là `/kaggle/working/ECI_NLP` (`ECI_DRIVE_DIR`), được giữ lại thành **output** khi commit notebook. Repo, env, dữ liệu và cache để ở `/tmp`.
+
+1. Import `models/diffusECI/colab_run.ipynb` (File → Import Notebook, hoặc link GitHub).
+2. Settings: Accelerator **GPU T4** (không dùng P100), **Internet on** (tài khoản phải xác minh số điện thoại).
+3. Add-ons → Secrets → thêm `GITHUB_TOKEN` (token classic như mục Colab), tick cho notebook này.
+4. **Phiên 1:** Save Version → **Save & Run All (Commit)**. Notebook chạy nền tối đa 12 giờ, không cần mở trình duyệt. Hết 600 phút thì dừng ở ranh giới epoch (`PAUSED`, exit 3). Output gồm `ECI_NLP/diffusECI/runs/v0.9_intra_inter_fold0/` (có `last.ckpt`).
+5. **Phiên k+1:** Add Input → Your Work → chọn notebook này (bản output mới nhất) → Save & Run All. Ô 2 tự chép thư mục run từ `/kaggle/input` về `/kaggle/working/ECI_NLP/...` (đúng đường dẫn cũ), ô 5 chạy tiếp cùng `RUN_TAG = fold0`. Kiểm tra `train.log` có dòng `[resume] continuing from ...` và `dev_md5 0373a1c920` cho fold 0.
+6. Train đủ epoch thì tự test. F1 test nằm ở dòng `RESULT IN FOLD 0` trong `train.log`; `run_meta.txt` có thời gian từng phiên để điền run card `runs/diffusECI_repro_fold1.yaml`.
+
+Lưu ý:
+- Hạn mức GPU Kaggle theo tuần, xem ở trang Settings của tài khoản. Một fold intra_inter (35 epoch, khoảng 35–38 giờ) cần nhiều phiên, có thể kéo sang tuần sau.
+- Mang run sang tài khoản khác: tải output về, tạo Kaggle Dataset (private, chia sẻ cho tài khoản kia), Add Input dataset đó. Ô 2 tìm `ECI_NLP/diffusECI/runs/*` ở mọi input.
+- Output tối đa khoảng 20 GB: một run dùng khoảng 7 GB (`last.ckpt` khoảng 5 GB và checkpoint tốt nhất chỉ có trọng số). Đừng giữ quá hai run trong `/kaggle/working`.
 
 ## Chỉ test từ checkpoint có sẵn
 
