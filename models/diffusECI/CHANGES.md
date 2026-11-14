@@ -2,6 +2,23 @@
 
 Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): ...`. Gốc: `0330e28` (xem `SOURCE.md`).
 
+## Bảng tổng hợp (mẫu Phụ lục B, `dac_ta_cong_viec.docx`)
+
+Đường dẫn tính từ `models/diffusECI/`. Mọi file khác trong `upstream/` là **gốc**, không sửa (commit `7cd9706`).
+
+| File | Loại (tự viết / sửa / gốc) | Mô tả | Lý do | Commit |
+|------|----------------------------|-------|-------|--------|
+| `upstream/diffus_ie/data_modules/data_reader.py` | sửa | P1: đường dẫn ESC và cache trankit đọc từ env, trankit tạo khi cần, có thể bỏ qua | chạy trên Colab/Kaggle, tránh lỗi trankit | `c832ff1` |
+| `upstream/diffus_ie/data_modules/data_preparer.py` | sửa | P1: đường dẫn ESC từ env; P3: `sorted()` danh sách file, in `dev_md5` | P3: fold giống nhau trên mọi máy | `c832ff1`, `4e41131` |
+| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint chỉ lưu trọng số | hết RAM (exit 137) khi chuyển sang test | `24ec37a`, `7dc700c` |
+| `SOURCE.md`, `CHANGES.md`, `NOTES.md`, `SETUP.md` | tự viết | nguồn mã, danh sách sửa, ghi chú đọc code, hướng dẫn dựng env | W1-TV1-01/02/04 | `52584bb`, `c832ff1`, `cf60d1f`, `18bae24` |
+| `colab_run.ipynb` | tự viết | notebook: mount Drive, clone, cài env, gọi script | W1-TV1-02 | `18bae24` |
+| `scripts/run_fold.sh` | tự viết | lệnh chạy dựng từ `params.log`, ghi `run_meta.txt`, VRAM/RAM | W1-TV1-03 | `18bae24` |
+| `scripts/setup_env.sh`, `scripts/requirements-colab.txt` | tự viết | dựng env Python 3.10 đúng phiên bản pip của `env.yaml` | W1-TV1-02 | `18bae24` |
+| `scripts/esc_pair_stats.py` | tự viết | mô phỏng độc lập logic tạo cặp để kiểm số cặp | W1-TV1-04, kiểm P1 | `cf60d1f` |
+
+Chi tiết từng patch ở các mục dưới.
+
 ## P1 — Đường dẫn ESC và trankit lấy từ biến môi trường
 
 **File:** `diffus_ie/data_modules/data_reader.py`, `diffus_ie/data_modules/data_preparer.py`
@@ -38,7 +55,7 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 
 **Lý do:** smoke test 2026-11-13 (Colab T4, RAM 12,7 GB) train xong epoch 0 nhưng bị kill (`exit_status 137`) ngay khi chuyển sang test. Hết `fit`, Lightning chuyển mô hình (433M tham số) và trạng thái Adam về RAM CPU; nạp thêm checkpoint đầy đủ và dựng mô hình mới thì vượt RAM.
 
-**Bản sửa lần 2 (sau smoke test thứ hai, vẫn `Killed`):** `del` không giải phóng gì vì `dm.trainer` vẫn trỏ tới trainer (và trainer giữ mô hình + optimizer). Thêm: xoá `opt.state` của mọi optimizer, đặt `dm.trainer = None`, `model.cpu()`, rồi mới `del`. `run_esl.sh` ghi RAM mỗi 10 giây (`ram_mem.csv`, `peak_ram_mib`) để kiểm tra.
+**Bản sửa lần 2 (sau smoke test thứ hai, vẫn `Killed`):** `del` không giải phóng gì vì `dm.trainer` vẫn trỏ tới trainer (và trainer giữ mô hình + optimizer). Thêm: xoá `opt.state` của mọi optimizer, đặt `dm.trainer = None`, `model.cpu()`, rồi mới `del`. `run_fold.sh` ghi RAM mỗi 10 giây (`ram_mem.csv`, `peak_ram_mib`) để kiểm tra.
 
 **Ảnh hưởng tới kết quả:** không có. Vẫn test đúng checkpoint có F1 dev tốt nhất, cùng dữ liệu và cùng cách tính metric. Checkpoint không còn trạng thái optimizer nên không dùng để train tiếp được (resume sẽ dùng file riêng).
 
