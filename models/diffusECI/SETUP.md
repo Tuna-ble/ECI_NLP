@@ -6,16 +6,16 @@ Mục tiêu: người khác làm theo file này là chạy được DiffusECI tr
 
 | Thành phần | Giá trị |
 |---|---|
-| Notebook | `scripts/colab_run.ipynb` (mount Drive → clone → cài env → gọi script) |
+| Notebook | `colab_run.ipynb` (mount Drive → clone → cài env → gọi script) |
 | Cài env | `scripts/setup_env.sh` → Python 3.10 tại `/content/ie_env` |
 | Thư viện | `scripts/requirements-colab.txt` = phần pip của `upstream/env.yaml`, đúng phiên bản (torch 2.0.1, transformers 4.30.2, pytorch-lightning 2.0.4, diffusers 0.18.2, datasets 2.13.1) |
-| Chạy | `scripts/run_esl.sh <intra_inter\|intra\|inter> [tham số thêm]` |
+| Chạy | `scripts/run_fold.sh <intra_inter\|intra\|inter> [tham số thêm]` |
 | Dữ liệu | `tommasoc80/EventStoryLine@46edefe`, clone vào `/content/EventStoryLine` |
 | Lưu trữ lâu dài | Google Drive `MyDrive/ECI_NLP/` (checkpoint, log, cache HuggingFace) |
 
 ## Các bước trên Colab
 
-1. Mở `models/diffusECI/scripts/colab_run.ipynb` trên Colab (File → Upload notebook, hoặc mở từ GitHub).
+1. Mở `models/diffusECI/colab_run.ipynb` trên Colab (File → Upload notebook, hoặc mở từ GitHub).
 2. Runtime → Change runtime type → **T4 GPU**.
 3. **Một lần duy nhất:** tạo GitHub token để clone repo nhóm (repo private).
    - Token tạo trong cài đặt **tài khoản cá nhân**, không phải trang Settings của repo (chỉ chủ repo vào được).
@@ -26,7 +26,7 @@ Mục tiêu: người khác làm theo file này là chạy được DiffusECI tr
    Notebook không in token ra; sau khi clone, remote được đặt lại về URL không có token.
 4. Chạy lần lượt các ô 1 → 6. Ô 5 mặc định là smoke test (xem dưới).
 
-## Biến môi trường của `run_esl.sh`
+## Biến môi trường của `run_fold.sh`
 
 | Biến | Bắt buộc | Mặc định | Ý nghĩa |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Mục tiêu: người khác làm theo file này là chạy được DiffusECI tr
 | `CACHE_ROOT` | | `/content/cache` | cache dữ liệu đã token hoá (để local cho nhanh, tự tạo lại được) |
 | `DIFFUSECI_SKIP_TRANKIT` | | `1` | bỏ trankit (POS/dep không được dùng; `CHANGES.md` P1) |
 
-Siêu tham số mỗi chế độ lấy từ `upstream/params.log` (ghi rõ dòng trong `run_esl.sh`). Tham số thêm ở cuối lệnh sẽ ghi đè.
+Siêu tham số mỗi chế độ lấy từ `upstream/params.log` (ghi rõ dòng trong `run_fold.sh`). Tham số thêm ở cuối lệnh sẽ ghi đè.
 
 ## Kết quả của một lần chạy
 
@@ -60,7 +60,7 @@ Siêu tham số mỗi chế độ lấy từ `upstream/params.log` (ghi rõ dòn
 ## Smoke test (W1-TV1-03)
 
 ```bash
-N_FOLD=1 RUN_TAG=smoke_bs8 bash run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0 \
+N_FOLD=1 RUN_TAG=smoke_bs8 bash run_fold.sh intra_inter --num_epochs 1 --encoder_warm_up 0 \
   --batch_size 8 --gradient_accumulation_steps 2
 ```
 **Batch:** lần smoke test đầu (2026-11-13, T4 15 GB, `roberta-large`, batch 16) bị `CUDA out of memory` sau khoảng 2 phút. Từ đó mặc định dùng `--batch_size 8 --gradient_accumulation_steps 2` (batch hiệu dụng 16 như tác giả, số bước optimizer và lịch learning rate giữ nguyên). Ghi điều này vào run card và mục giải thích chênh lệch.
@@ -108,7 +108,7 @@ RUN_TAG=fold0 DIFFUSECI_TIME_BUDGET_MIN=600 bash run_esl.sh intra_inter --batch_
 ## Chỉ test từ checkpoint có sẵn
 
 ```bash
-LOAD_CKPT=/content/drive/MyDrive/ECI_NLP/diffusECI/runs/<run>/experiments/<...>/fold_0/<file>.ckpt RUN_TAG=<run>_test bash run_esl.sh intra_inter --batch_size 8
+LOAD_CKPT=/content/drive/MyDrive/ECI_NLP/diffusECI/runs/<run>/experiments/<...>/fold_0/<file>.ckpt RUN_TAG=<run>_test bash run_fold.sh intra_inter --batch_size 8
 ```
 Không train; chạy `main.py --testing --load_checkpoint` trên topic 37/41. Dùng khi lần chạy train xong nhưng hỏng ở bước test.
 
@@ -134,5 +134,5 @@ Kế hoạch ban đầu ghi `condacolab`. Phần conda trong `env.yaml` chỉ l�
 bash scripts/setup_env.sh ~/ie_env
 git clone https://github.com/tommasoc80/EventStoryLine.git ~/EventStoryLine && git -C ~/EventStoryLine checkout 46edefe
 PYTHON=~/ie_env/bin/python ESC_DIR=~/EventStoryLine/annotated_data/v0.9 ECI_DRIVE_DIR=~/eci_runs CACHE_ROOT=~/eci_cache \
-  bash scripts/run_esl.sh intra_inter --num_epochs 1 --encoder_warm_up 0
+  bash scripts/run_fold.sh intra_inter --num_epochs 1 --encoder_warm_up 0
 ```
