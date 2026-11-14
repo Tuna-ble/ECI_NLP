@@ -1,0 +1,189 @@
+# DiffusECI — ghi chú đọc code (W1-TV1-04)
+
+Code tại `models/diffusECI/upstream/`, commit `0330e28` (xem `SOURCE.md`). Mọi đường dẫn file:dòng dưới đây tính từ `upstream/`.
+Số thống kê ở mục 8 do `scripts/esc_pair_stats.py` mô phỏng lại logic của code tính ra (chưa chạy code gốc), dữ liệu ESC repo `tommasoc80/EventStoryLine@46edefe`.
+
+Ký hiệu: **[ĐÃ KIỂM]** = đã xác nhận bằng chạy thử/đếm; **[CẦN KIỂM]** = mới đọc code, chưa chạy.
+
+---
+
+## 0. Tóm tắt những điểm ảnh hưởng tới cả nhóm
+
+1. **Code mặc định đọc ESC v1.5, không phải v0.9** — đường dẫn cứng `.../annotated_data/v1.5/` ở `diffus_ie/data_modules/data_preparer.py:131` và `diffus_ie/data_modules/data_reader.py:154`. Muốn reproduce v0.9 phải đổi 2 chỗ này. Cần đối chiếu với mục thí nghiệm trong paper xem tác giả báo cáo trên bản nào.
+2. **Chia dữ liệu không theo giao thức chuẩn ESC.** Topic 37 và 41 là *test cố định*; 20 topic còn lại trộn ngẫu nhiên **theo tài liệu** (không theo topic) rồi KFold 5 → train/dev (`data_preparer.py:128-152`). Giao thức chuẩn thường dùng là: 2 topic cuối làm dev, 20 topic còn lại 5-fold CV theo topic. Chính tác giả ghi TODO về việc này ở `data_preparer.py:127`. Nhóm vẫn reproduce đúng mã (mục 11.2).
+3. **Số in ra mặc định là F1 tốt nhất trên dev qua các epoch**, không phải test: `main.py:126` lấy `model.val_result`, mà `val_result` giữ max F1 qua mọi epoch (`diffus_ie/models/trainer.py:252-256`). Chỉ khi thêm `--testing` mới chạy test trên topic 37/41 (`main.py:128-132`).
+4. **Cờ `--use_diffusion` không có tác dụng**: `trainer.py:27` đọc cờ nhưng `trainer.py:33` ghi đè `self.use_diff = True`. Baseline RoBERTa **không** làm được bằng cách bỏ cờ (xem mục 9).
+5. **Lúc test luôn đi nhánh diffusion**: `load_from_checkpoint` gọi lại `__init__` → `use_diff=True` (`trainer.py:33`), trong khi checkpoint tốt nhất có thể rơi vào epoch warm-up (khi đó val chạy nhánh không diffusion). [CẦN KIỂM] xem epoch của checkpoint tốt nhất.
+6. **`config.ini` ghi đè tham số dòng lệnh**: `main.py:62-71` `args.update(job_config)`. `n_fold` không có trên CLI, chỉ lấy từ `config.ini` → mặc định ESL chỉ chạy **1 fold** (`config.ini`: `n_fold = 1`), trong khi `params.log` ghi `n_fold=5`. Cách xử lý: dùng `config.ini` riêng của nhóm qua `--config_file` (không sửa upstream).
+7. Mô hình nền mặc định `roberta-large` (`arguments.py:24`); khối ESL Inter trong `params.log:13` cũng ghi `roberta-large`. Nhóm đã chốt dùng large (mục 11.1). Hai khối ESL còn lại (`params.log:22`, `params.log:31`) là kết quả **tuning bằng optuna** (dạng `dict_items` của `trial.params`, xem `main.py:174`), không ghi model_name, n_fold hay có `--testing` hay không.
+
+---
+
+## 1. Code đọc ESC ở đâu, parse thế nào
+
+| Bước | Vị trí | Ghi chú |
+|---|---|---|
+| Điểm vào | `data_preparer.py:125` `load(dataset='ESL', intra, inter)` | gọi từ `data_modules.py:112` |
+| Duyệt topic/file | `data_preparer.py:35-52` | lấy mọi thư mục con của `corpus_dir` làm topic, mọi file `.xml` làm tài liệu |
+| Cache JSON | `data_preparer.py:43` | ghi vào `<corpus_dir>/cache/{inter}_{intra}/<topic>/<file>.json` — **ghi vào trong thư mục dữ liệu**; lưu ý thứ tự `{inter}_{intra}` |
+| Parse XML | `data_reader.py:22` `cat_xml_reader` | BeautifulSoup + `lxml` (tag bị hạ chữ thường) |
+| Token, câu | `data_reader.py:41-57`, `61-94` | `t_id` bắt đầu từ 1, `sentence` bắt đầu từ 0 [ĐÃ KIỂM: cả 258 tài liệu có sent_id nhỏ nhất = 0]. Văn bản tài liệu = token nối bằng 1 dấu cách |
+| Sự kiện | `data_reader.py:100-124` | mọi markable có `'action'` trong tên tag → gồm `ACTION_*` **và** `NEG_ACTION_*`. Mention = token đầu..token cuối của span |
+| Trankit | `data_reader.py:12-16`, `80` | tạo Pipeline tiếng Anh + 4 ngôn ngữ khác ngay khi import, `cache_dir` cứng `/home/daclai/...`. Chỉ dùng để lấy POS/dependency, mà các trường này **không được dùng** ở `data_modules.transfrom`. Liên quan issue #2 |
+| Đồng tham chiếu đi kèm | `data_reader.py:155` | đọc `evaluation_format/full_corpus/<ver>/event_mentions_extended/<topic>/<file>.tab` |
+| Khớp span `.tab` → sự kiện | `utils/reader_utils.py:86-92` `find_m_id` | so khớp **chính xác** danh sách t_id; không khớp thì in ra và bỏ qua (`data_reader.py:172-173`) |
+
+## 2. Cặp ứng viên được tạo ra sao
+
+Hàm `cat_xml_reader`, kết quả là `relation_dict` khoá `"(head, tail)"`:
+
+- **`--intra`** (`data_reader.py:128-150`):
+  - Dương: mọi `PLOT_LINK` trong XML có `relType` khác rỗng, giữ chiều source→target (`:142-143`). **Không lọc theo câu** → gồm cả PLOT_LINK khác câu.
+  - Âm (`NoRel`): mọi cặp `combinations` **cùng câu** chưa có quan hệ theo cả hai chiều (`:146-150`).
+  - Không mở rộng theo đồng tham chiếu.
+- **`--inter`** (`data_reader.py:153-180`):
+  - Dương: mọi dòng trong file `.tab` *event_mentions_extended* có nhãn khác `null` (`:170-171`). File này **đã mở rộng theo đồng tham chiếu** và chứa **cả cặp cùng câu lẫn khác câu**.
+  - Âm: mọi cặp **khác câu** chưa có quan hệ (`:176-180`).
+- **`--intra --inter`**: chạy cả hai khối trên lên cùng một `relation_dict`; khối inter ghi đè/thêm khoá.
+- Không có cửa sổ câu khi tạo cặp: mọi cặp khác câu trong tài liệu đều là ứng viên.
+- Thứ tự e1/e2 của cặp âm theo `itertools.combinations` của `m_id` trong XML; cặp dương giữ chiều chú thích.
+
+**Hệ quả [ĐÃ KIỂM bằng mô phỏng, mục 8]:**
+- Chế độ Intra-only có thêm 655 cặp dương **khác câu** (v0.9) mà không có cặp âm khác câu tương ứng.
+- Chế độ Inter-only có thêm 1.763 cặp dương **cùng câu** (v0.9) mà không có cặp âm cùng câu → mô hình có thể học mẹo “cùng câu ⇒ nhân quả”, làm số Inter khó so sánh.
+- Chế độ Intra+Inter: 55 cặp xuất hiện **hai lần theo hai chiều**, trong đó 50 lần một chiều mang `NoRel` và chiều kia mang nhãn nhân quả (nhãn mâu thuẫn).
+
+## 3. Nhãn
+
+- `diffus_ie/data_modules/constants.py:1-3`: `PRECONDITION → 0`, `FALLING_ACTION → 0`, `NoRel → 1`. Tức là **phân loại 2 lớp, không xét chiều**, lớp 0 là “có nhân quả”.
+- Mỗi nhãn đi kèm một câu mẫu (vd. `"'{e1}' causes '{e2}'"`) dùng làm đích cho diffusion (`data_modules.py:158-159`).
+- `num_labels`: `config.ini` ghi 2; khối ESL Inter trong `params.log:13` ghi 3. Với 3, đầu ra có một lớp thừa không bao giờ có nhãn gold; nếu mô hình có lúc đoán lớp 2 thì hàm F1 tính sai (mục 6).
+
+## 4. Chia fold và chọn dev/test
+
+`data_preparer.py:126-154`:
+- Test = mọi tài liệu có `'37/'` hoặc `'41/'` trong `doc_id` (`:140-141`), **giống nhau cho mọi fold**.
+- 20 topic còn lại: `random.shuffle` (`:145`) rồi `KFold(n_splits=5)` (không shuffle) **theo tài liệu** (`:147-151`) → fold *k* có `train` (4/5) và `dev` (1/5). Tài liệu cùng topic có thể nằm ở cả train và dev.
+- Seed cứng `seed_everything(1741)` ở `main.py:29`, gọi một lần đầu `run()`.
+- **Đã sửa (P3, `CHANGES.md`):** thứ tự tài liệu trước khi xáo lấy theo `os.listdir`, khác giữa các máy → cùng seed mà mỗi máy Colab chia khác nhau (smoke test: 6.161 vs 6.086 bước/epoch). Nay sắp xếp trước khi xáo; mỗi lần chạy in `dev_md5` từng fold (bảng trong `SETUP.md`). Cách chia vẫn khác máy tác giả (không tái lập được).
+- [CẦN KIỂM] Mỗi fold gọi lại `load()` (`data_modules.py:112`, khi cache `datasets` chưa có) nên `random.shuffle` chạy lại với trạng thái RNG đã khác (sau khi train fold trước) → 5 fold có thể **không** phải 5 phần rời nhau của cùng một cách xáo. Kiểm bằng cách in danh sách doc_id dev của từng fold.
+- Cache dữ liệu đã token hoá theo fold: `<--cache>/ESL_intra_<b>_inter_<b>_fold_<k>` (`data_modules.py:106`). Đổi phiên bản dữ liệu/mô hình nền thì **phải xoá cache này** và cache JSON ở mục 1.
+
+## 5. Ngữ cảnh đưa vào encoder và văn bản dài
+
+`data_modules.py:58-79`:
+- Không đưa cả tài liệu. Với mỗi cặp, lấy các câu có id trong `range(sid-2, sid+2)` của **mỗi** sự kiện, tức `sid-2 … sid+1` (lệch: 2 câu trước, 1 câu sau), lấy hợp hai tập, nối bằng dấu cách.
+- Hợp được lưu trong `set` của Python → **thứ tự câu không đảm bảo tăng dần** [ĐÃ KIỂM: ví dụ câu (10, 40) cho thứ tự `[38, 39, 8, 9, 10, 11, 40, 41]`]. Với cặp khác câu ở xa nhau, ngữ cảnh có thể bị đảo thứ tự và bỏ trống phần giữa.
+- Token hoá không có `truncation`/`max_length` (`data_modules.py:96`). Nếu ngữ cảnh > 512 subword thì RoBERTa sẽ lỗi index position embedding [CẦN KIỂM có cặp nào vượt 512 không].
+- Vị trí sự kiện = subword đầu tiên của token đầu của mention (`data_modules.py:77-79`, `98-99`).
+- Biểu diễn cặp = ghép vector của 2 vị trí đó (`trainer.py:93-107`).
+
+⇒ Giả thuyết LONG_DOC trong kế hoạch nên đổi thành: **lỗi do ngữ cảnh chỉ gồm cửa sổ câu quanh hai sự kiện (mất phần giữa, sai thứ tự câu)**, không phải do cắt ở 512.
+
+## 6. Hàm tính F1
+
+`diffus_ie/models/trainer.py:121-136` `metric()`:
+```
+CM = confusion_matrix(labels, predicts)
+tp      = CM[0,0] + 1
+n_preds = CM[0,:-1].sum() + CM[1,:-1].sum() + 1   # = số dự đoán lớp 0 khi CM là 2x2
+t_golds = CM[0].sum() + 1
+```
+- F1 của lớp dương (0) với **làm mượt +1** ở cả tử và mẫu → số hơi cao hơn F1 chuẩn (nhỏ khi tập lớn).
+- Nếu CM không phải 2×2 (có dự đoán lớp 2 khi `num_labels=3`, hoặc thiếu hẳn một lớp) thì công thức sai.
+- Gọi ở `on_validation_epoch_end` (`:241-260`) và `on_test_epoch_end` (`:293-303`). Dừng sớm nếu F1 val < 0.1 (`:257-258`).
+- Không có F1 tách Intra/Inter: mỗi lần chạy chỉ báo một số trên toàn bộ cặp của chế độ đó.
+
+⇒ Bảng của nhóm phải tính bằng `eval/eval.py` chung từ file predictions, **không** dùng số in ra của repo.
+
+## 7. Lệnh chạy (đã đối chiếu `arguments.py`, `main.py`)
+
+Siêu tham số khối ESL Intra+Inter (`params.log:28-35`, F1 0.6357):
+
+```bash
+python main.py --data_name ESL --intra --inter --training --testing \
+  --model_name roberta-large \
+  --num_epochs 30 --encoder_warm_up 5 \
+  --block_type in-context --diff_depth 2 \
+  --diff_lr 5e-5 --encoder_lr 3e-6 --head_lr 5e-5 \
+  --diffusion_train_step 1000 --diffusion_inference_step 100 \
+  --batch_size 16 --devices 0 \
+  --config_file <ECI>/models/diffusECI/scripts/config.ini \
+  --output_dir <DRIVE>/diffusECI/experiments \
+  --hf_cache <DRIVE>/hf_cache --cache <DRIVE>/diffusECI/cache
+```
+- `--use_diffusion` có hay không đều như nhau (mục 0.4).
+- Tổng số epoch thực = `num_epochs + encoder_warm_up` = 35 (`main.py:113`); 5 epoch đầu không dùng diffusion (`trainer.py:138-142`).
+- `precision='16-mixed'` (`main.py:115`), `num_workers=8` (`data_modules.py:186`; Colab chỉ có 2 CPU → cảnh báo, nên giảm nếu chậm).
+- Checkpoint lưu theo `hp_metric` (F1 dev), giữ 1 bản tốt nhất (`main.py:93-100`) tại `<output_dir>/ESL-intra_True-inter_True-block_type_in-context/fold_<k>/`.
+- File kết quả `result_ESL_intra_True_inter_True.log` ghi vào **thư mục hiện tại** (`main.py:169-170`).
+- Các khối khác: Intra-only `params.log:19-26` (50 epoch, warm-up 1, adaLN-Zero, depth 4, inference 200 bước, diff_lr 8e-5, encoder_lr 8e-6, head_lr 1e-4); Inter-only `params.log:10-17` (20 epoch, warm-up 5, in-context, depth 6, diff_lr 8e-5, encoder_lr 3e-6, head_lr 1e-5, num_labels 3, n_fold 5).
+- Lưu ý: không gian tuning trong `main.py:37-45` (vd. `diff_lr` ≤ 1e-5) không chứa các giá trị trong `params.log` (`diff_lr` 5e-5, 8e-5) → code tuning đã bị sửa sau khi chạy.
+
+## 8. Thống kê (mô phỏng logic tạo cặp)
+
+Sinh bằng: `python models/diffusECI/scripts/esc_pair_stats.py <thư_mục_EventStoryLine> v0.9` (đổi `v1.5`). Script không cần trankit/GPU.
+
+| | v0.9 | v1.5 |
+|---|---|---|
+| Tài liệu / topic | 258 / 22 | 258 / 22 |
+| Sự kiện (`*ACTION*`) | 5.334 | 5.188 |
+| Tài liệu thiếu file `.tab` | 5 | 4 |
+| Dòng `.tab` không khớp span sự kiện | 0 | 106 |
+| Cặp dương `.tab` cùng câu (không chiều) | 1.763 | 2.086 |
+| Cặp dương `.tab` khác câu (không chiều) | 3.839 | 4.193 |
+| PLOT_LINK trong XML (tổng / khác câu) | 2.243 / 655 | 2.574 / 666 |
+| Cặp ứng viên cùng câu / khác câu | 10.338 / 60.210 | 9.734 / 56.909 |
+
+Số ví dụ code sinh ra theo chế độ:
+
+| Chế độ | v0.9 | v1.5 |
+|---|---|---|
+| Intra-only | 11.002 (dương cùng câu 1.588, dương khác câu 655, âm 8.759) | 10.402 (1.908 / 666 / 7.828) |
+| Inter-only | 61.995 (dương khác câu 3.839, dương cùng câu 1.763, âm 56.393) | 58.999 (4.193 / 2.086 / 52.720) |
+| Intra+Inter | 70.634 (dương cùng câu 1.765, khác câu 3.845, âm 65.024; 55 cặp trùng hai chiều) | 66.706 (2.090 / 4.206 / 60.410; 57 cặp trùng) |
+
+So với checklist manifest (khoảng 1.770 intra, 3.855 inter trên v0.9): lệch dưới 1%, có thể do 5 tài liệu thiếu `.tab`. TV4 nên đối chiếu khi viết manifest.
+
+## 9. Baseline RoBERTa (W3-TV1-03)
+
+Nhánh không diffusion có sẵn trong code: `predictor(concat(h_e1, h_e2))` (`trainer.py:200-207`, `232-233`, `284-285`) — đúng là “RoBERTa + đầu phân loại MLP”. Nhưng vì mục 0.4 và 0.5, cần một wrapper **bên ngoài upstream** (`models/diffusECI/scripts/`) để:
+1. cố định `use_diff = False` cả lúc train, val, test (vd. lớp con của `DiffusIEModel` ghi đè `on_train_epoch_start` và đặt lại cờ sau `load_from_checkpoint`), hoặc
+2. dùng `--encoder_warm_up` ≥ tổng epoch **và** đặt `use_diff=False` trước khi test.
+Phương án 1 rõ ràng hơn. Lưu ý mô-đun diffusion vẫn được khởi tạo (tốn VRAM, không ảnh hưởng kết quả).
+
+## 10. Chạy trên v0.9 / v1.5 / manifest của nhóm cần gì
+
+Không sửa upstream thì không đổi được, vì đường dẫn bị viết cứng. Đề xuất patch tối thiểu (commit `patch(diffusECI): ...`, ghi vào `CHANGES.md`):
+1. `data_preparer.py:131` và `data_reader.py:154`: đọc gốc dữ liệu từ biến môi trường (vd. `ESC_DIR`, mặc định giữ nguyên).
+2. `data_reader.py:12-16`: bỏ tải 4 ngôn ngữ không dùng, `cache_dir` lấy từ biến môi trường (hoặc bỏ hẳn trankit vì POS/dep không được dùng — [ĐÃ KIỂM bằng grep: `heads/deps/pos` chỉ được tạo ở `data_reader.py` và copy ở `data_preparer.py:63-65`, không nơi nào đọc lại]).
+3. (Cho benchmark v1.5) chia fold theo manifest thay vì `data_preparer.py:126-154` — nên làm trong adapter `from_manifest.py` (sinh trực tiếp list dict tài liệu như `Preprocessor.load_dataset` trả về, rồi cache dưới dạng `datasets`), không sửa upstream.
+4. Xuất dự đoán từng cặp: hiện code chỉ giữ danh sách nhãn dự đoán, không giữ id cặp (`trainer.py:289-290`), và test loader `shuffle=True` (`data_modules.py:209`) → `to_predictions.py` cần tự chạy suy luận với loader không xáo và mang theo id cặp.
+
+Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`data_reader.py:156`), tag `PLOT_LINK`/`source`/`target`/`token_anchor`, thuộc tính `t_id`, `sentence`, `m_id`, `relType`. Cả v0.9 và v1.5 đều có cấu trúc này [ĐÃ KIỂM].
+
+## 11. Quyết định đã chốt với TV4 (2026-11-13)
+
+**1. Backbone: `roberta-large`** (theo `arguments.py:24` và `params.log:13`). Chữ “base” trong tài liệu nhóm là chép từ mô tả đề tài, chưa ai kiểm.
+- [CẦN KIỂM] TV1 đọc mục implementation details của paper để xác nhận. Trang AAAI chặn tải tự động → cần tải PDF thủ công.
+- Baseline “RoBERTa” (bỏ diffusion) dùng **cùng backbone large** thì ablation mới có ý nghĩa.
+- Bảng tài nguyên ghi rõ: DiffusECI dùng large, iLIF dùng BERT-base.
+- [CẦN KIỂM] VRAM T4 16GB có đủ cho large + batch 16 + fp16 không. Nếu không đủ: giảm `--batch_size` và tăng `--gradient_accumulation_steps` để giữ batch hiệu dụng 16, ghi vào run card.
+
+**2. Reproduce theo đúng mã gốc**: test = topic 37/41, dev = KFold(5) trên tài liệu còn lại, seed 1741. Benchmark v1.5 chạy theo manifest.
+- Chính tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`) → số trong paper có thể đến từ cách chia khác với mã. Đây là một nguồn chênh lệch, đưa vào mục giải thích chênh lệch (D7).
+- `config.ini` để `n_fold = 1`, `params.log` dùng `n_fold=5`. **Bắt buộc: n_fold=1 (fold 0). Còn GPU thì chạy đủ 5.**
+- Siêu tham số lấy từ `params.log`, không lấy từ `config.ini` (config riêng của nhóm chỉ đặt `datasets/seed/n_fold/num_labels`).
+
+**3. Báo cả F1 dev và F1 test, ghi nhãn rõ.**
+- Repo mặc định in **trung bình F1 dev tốt nhất** qua các fold. Số Inter 60.8 trong `params.log:13-14` là F1 dev với `testing=False` → đặt số dev của nhóm cạnh số này để kiểm tra chạy đúng.
+- F1 test trên topic 37/41 chỉ có khi chạy `--testing`.
+- Intra và Inter là **hai lần chạy riêng** (`--intra` / `--inter`), không tách từ một lần chạy. Mỗi cột trong bảng ghi rõ đến từ lần chạy nào (3 cấu hình: Intra-only, Inter-only, Intra+Inter, mỗi cấu hình một khối siêu tham số trong `params.log`).
+  - Lưu ý khi đọc số: theo mục 2, lần chạy “Intra-only” có 655 cặp dương khác câu và lần chạy “Inter-only” có 1.763 cặp dương cùng câu (v0.9). Ghi điều này cạnh bảng reproduce.
+- Metric của repo cộng thêm 1 (+1 smoothing, `trainer.py:127-129`). Số trên bảng so sánh chính tính bằng `eval/eval.py` chung, không lấy số repo tự in.
+
+**4. Cặp chỉ có trong `.tab` và 55 cặp hai chiều** (quyết định cuối cùng tại G1, W2-TV4-03):
+- Ý kiến TV4: **nên tính** các cặp chỉ có trong `.tab` (gồm cả cặp cùng câu), nếu G1 xác nhận các repo đều dùng `.tab` (DiffusECI có dùng; iLIF thì TV2 kiểm). Manifest v0.1 thiếu nhiều cặp inter so với paper (655 so với 3.855); giả thuyết là phần thiếu là phần mở rộng theo đồng tham chiếu.
+  - **Bằng chứng từ mục 8 (v0.9):** PLOT_LINK khác câu trong XML = **655**, đúng bằng số của manifest v0.1; cặp dương khác câu trong `.tab` = **3.839**. Như vậy phần chênh 655 → khoảng 3.855 đến từ `.tab` (đồng tham chiếu đã mở rộng). Tương tự cặp cùng câu: XML 1.588, `.tab` 1.763.
+- 55 cặp hai chiều: manifest (thiết lập existence) gộp A→B và B→A thành một cặp, nhãn = 1 nếu chiều nào có quan hệ nhân quả (`build_manifest.py` đã làm vậy). **Khi reproduce không sửa mã gốc**: mã tạo hai mẫu riêng, mỗi chiều một mẫu.
+  - Ảnh hưởng (v0.9, Intra+Inter): 55 cặp xuất hiện hai lần trên 70.634 mẫu (0,08%); trong đó 50 cặp có một chiều `NoRel`, một chiều nhân quả → nhãn mâu thuẫn, đều là cặp dương bị nhân đôi thành 1 dương + 1 âm. Ảnh hưởng tới F1 không đáng kể (tối đa khoảng 50 FP/FN trên toàn tập), nhưng giải thích vì sao số cặp của mã lớn hơn manifest đúng 55. v1.5: 57 cặp, 45 mâu thuẫn.

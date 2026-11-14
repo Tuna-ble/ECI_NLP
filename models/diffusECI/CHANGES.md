@@ -1,0 +1,75 @@
+# Thay đổi so với upstream
+
+Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): ...`. Gốc: `0330e28` (xem `SOURCE.md`).
+
+## Bảng tổng hợp (mẫu Phụ lục B, `dac_ta_cong_viec.docx`)
+
+Đường dẫn tính từ `models/diffusECI/`. Mọi file khác trong `upstream/` là **gốc**, không sửa (commit `7cd9706`).
+
+| File | Loại (tự viết / sửa / gốc) | Mô tả | Lý do | Commit |
+|------|----------------------------|-------|-------|--------|
+| `upstream/diffus_ie/data_modules/data_reader.py` | sửa | P1: đường dẫn ESC và cache trankit đọc từ env, trankit tạo khi cần, có thể bỏ qua | chạy trên Colab/Kaggle, tránh lỗi trankit | `c832ff1` |
+| `upstream/diffus_ie/data_modules/data_preparer.py` | sửa | P1: đường dẫn ESC từ env; P3: `sorted()` danh sách file, in `dev_md5` | P3: fold giống nhau trên mọi máy | `c832ff1`, `4e41131` |
+| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint chỉ lưu trọng số | hết RAM (exit 137) khi chuyển sang test | `24ec37a`, `7dc700c` |
+| `SOURCE.md`, `CHANGES.md`, `NOTES.md`, `SETUP.md` | tự viết | nguồn mã, danh sách sửa, ghi chú đọc code, hướng dẫn dựng env | W1-TV1-01/02/04 | `52584bb`, `c832ff1`, `cf60d1f`, `18bae24` |
+| `colab_run.ipynb` | tự viết | notebook: mount Drive, clone, cài env, gọi script | W1-TV1-02 | `18bae24` |
+| `scripts/run_fold.sh` | tự viết | lệnh chạy dựng từ `params.log`, ghi `run_meta.txt`, VRAM/RAM | W1-TV1-03 | `18bae24` |
+| `scripts/setup_env.sh`, `scripts/requirements-colab.txt` | tự viết | dựng env Python 3.10 đúng phiên bản pip của `env.yaml` | W1-TV1-02 | `18bae24` |
+| `scripts/esc_pair_stats.py` | tự viết | mô phỏng độc lập logic tạo cặp để kiểm số cặp | W1-TV1-04, kiểm P1 | `cf60d1f` |
+
+Chi tiết từng patch ở các mục dưới.
+
+## P1 — Đường dẫn ESC và trankit lấy từ biến môi trường
+
+**File:** `diffus_ie/data_modules/data_reader.py`, `diffus_ie/data_modules/data_preparer.py`
+
+| Trước | Sau |
+|---|---|
+| `corpus_dir` cứng `/home/daclai/.../annotated_data/v1.5/` (`data_preparer.py:131`, `data_reader.py:154`) | `_esc_dir()`: đọc `ESC_DIR`, mặc định giữ đường dẫn cũ, tự thêm `/` cuối |
+| Tạo trankit `Pipeline` khi import, tải 5 ngôn ngữ, `cache_dir` cứng (`data_reader.py:12-16`) | `_get_pipeline(lang)`: tạo khi cần lần đầu, chỉ tải ngôn ngữ được dùng, `cache_dir` = `TRANKIT_CACHE` (mặc định `./cache/trankit`) |
+| `p.posdep(...)` cho ESL và Causal-TB | `_posdep_tokens(...)`: nếu `DIFFUSECI_SKIP_TRANKIT=1` thì trả token giả (`upos='_'`, `head=0`, `deprel='_'`) |
+| MECI: `p.set_active(lang)` | `p = _get_pipeline(lang)` (hành vi như cũ) |
+
+**Lý do:** chạy được trên Colab với ESC v0.9 hoặc v1.5 mà không sửa code; tránh lỗi trankit (issue hieum98/DisfusECI#2) và tránh tải 4 ngôn ngữ không dùng.
+
+**Ảnh hưởng tới kết quả:** không có.
+- `heads/deps/pos` không được đọc ở bất kỳ đâu sau bước parse (grep, xem `NOTES.md` mục 10).
+- Đã kiểm: reader sau patch (`DIFFUSECI_SKIP_TRANKIT=1`) trên ESC v0.9 cho đúng số cặp như script mô phỏng độc lập `scripts/esc_pair_stats.py`, ở cả 3 chế độ:
+
+| Chế độ | Ví dụ | Dương cùng câu | Dương khác câu | Âm |
+|---|---|---|---|---|
+| `--intra --inter` | 70.634 | 1.765 | 3.845 | 65.024 |
+| `--intra` | 11.002 | 1.588 | 655 | 8.759 |
+| `--inter` | 61.995 | 1.763 | 3.839 | 56.393 |
+
+**Lưu ý:** cache JSON (`<ESC_DIR>/cache/{inter}_{intra}/`) tạo ra khi bỏ trankit sẽ có POS/dep giả. Không trộn cache này với cache tạo bằng trankit thật (không ảnh hưởng huấn luyện, chỉ để file nhất quán).
+
+## P2 — Giải phóng RAM trước khi test
+
+**File:** `main.py` (nhánh `--training --testing`)
+
+| Trước | Sau |
+|---|---|
+| `ModelCheckpoint` lưu cả trạng thái optimizer (khoảng 5 GB/file) | `save_weights_only=True` (chỉ trọng số) |
+| Sau `trainer.fit`, nạp ngay checkpoint tốt nhất lên CPU rồi test bằng `trainer` cũ | `del trainer, model` + `gc.collect()` + `torch.cuda.empty_cache()`, rồi nạp checkpoint và test bằng một `Trainer` mới (cùng `devices`, `precision`, logger) |
+
+**Lý do:** smoke test 2026-11-13 (Colab T4, RAM 12,7 GB) train xong epoch 0 nhưng bị kill (`exit_status 137`) ngay khi chuyển sang test. Hết `fit`, Lightning chuyển mô hình (433M tham số) và trạng thái Adam về RAM CPU; nạp thêm checkpoint đầy đủ và dựng mô hình mới thì vượt RAM.
+
+**Bản sửa lần 2 (sau smoke test thứ hai, vẫn `Killed`):** `del` không giải phóng gì vì `dm.trainer` vẫn trỏ tới trainer (và trainer giữ mô hình + optimizer). Thêm: xoá `opt.state` của mọi optimizer, đặt `dm.trainer = None`, `model.cpu()`, rồi mới `del`. `run_fold.sh` ghi RAM mỗi 10 giây (`ram_mem.csv`, `peak_ram_mib`) để kiểm tra.
+
+**Ảnh hưởng tới kết quả:** không có. Vẫn test đúng checkpoint có F1 dev tốt nhất, cùng dữ liệu và cùng cách tính metric. Checkpoint không còn trạng thái optimizer nên không dùng để train tiếp được (resume sẽ dùng file riêng).
+
+## P3 — Chia fold cố định trên mọi máy
+
+**File:** `diffus_ie/data_modules/data_preparer.py`
+
+| Trước | Sau |
+|---|---|
+| Thứ tự tài liệu = thứ tự `os.listdir` (topic, rồi file) | `sorted(...)` cho cả hai |
+| Không in gì về cách chia | In `[ESL split] fold k: train N docs, dev M docs, dev_md5 ...` (md5 của danh sách doc_id dev) |
+
+**Lý do:** `random.shuffle(_train)` + `KFold` chạy trên danh sách theo thứ tự `os.listdir`. Thứ tự này không cố định (ext4 trả theo hash, khác giữa các máy). Hai lần smoke test trên hai máy Colab, cùng seed 1741, cho 6.161 và 6.086 bước/epoch, tức tập train khác nhau. Không sửa thì resume qua phiên, chạy 5 fold trên nhiều tài khoản, hay so sánh giữa các lần chạy đều sai.
+
+**Ảnh hưởng tới kết quả:** cách chia fold khác cách chia trên máy tác giả, nhưng cách chia đó vốn không tái lập được. Tập test (topic 37/41), số fold, seed, quy tắc chia không đổi. Ghi trong run card và phần giải thích chênh lệch.
+
+**Kiểm tra:** mọi lần chạy cùng phiên bản ESC phải in cùng `dev_md5` cho cùng fold. Cache token hoá đổi tên thành `<data>_<model>_splitP3` để không dùng lại cache của cách chia cũ.
