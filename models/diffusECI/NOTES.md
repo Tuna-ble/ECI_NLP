@@ -198,3 +198,9 @@ Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`dat
 - Reproduce v0.9 chỉ chạy **một lần** `--intra --inter` cho fold đầu (mã gọi là fold 0, tài liệu gọi fold 1), resume qua nhiều phiên Kaggle. Không chạy hai lần `--intra`, `--inter` riêng; **không chạy fold 2–5 trên v0.9** (W2-TV1-02 bỏ).
 - Hết quota GPU của TV1 thì TV3 chạy tiếp bằng tài khoản Kaggle của TV3 (SETUP.md, mục chuyển run).
 - Số Intra / Inter lấy bằng cách **lọc dự đoán từng cặp theo `pair_type`** trên lần chạy Intra+Inter. Báo cáo phải ghi rõ đây là khác giao thức gốc (paper dùng ba lần chạy riêng, mỗi lần một bộ siêu tham số). Cần script xuất dự đoán từng cặp từ checkpoint tốt nhất (repo không lưu, mục 10.4).
+
+**7. Xuất dự đoán từng cặp và cờ tắt diffusion (2026-11-15)**
+- `scripts/predict_pairs.py` (`34697e2`) dựng lại mẫu bằng chính mã gốc: cùng `load()` (seed 1741 như `main.py:59`), gọi `EREDataModule.transfrom` cho từng tài liệu, nên mẫu thứ k của tài liệu ứng với khoá quan hệ thứ k. Suy luận lặp lại `test_step` (`trainer.py:271-296`) dưới fp16 autocast, không xáo, giữ xác suất lớp nhân quả. Kiểm tra cách chia: script in `dev_md5`, phải trùng log train (fold 0: `0373a1c920`).
+- **Dự đoán có yếu tố ngẫu nhiên:** DDIM bắt đầu từ `torch.rand` (`trainer.py:114`), nên cùng checkpoint mà khác seed hoặc khác thứ tự batch sẽ cho dự đoán hơi khác. Script đặt seed cố định (mặc định 1741) và ghi vào summary. F1 test do `main.py` in ra (test loader xáo, `data_modules.py:209`) có thể lệch nhẹ so với số của script.
+- **`--use_diffusion False` không có tác dụng:** `trainer.py:27` đọc `params.use_diffusion`, nhưng `trainer.py:33` đặt lại `self.use_diff = True`. Baseline RoBERTa (W3-TV1-03) cần một patch riêng bỏ dòng này (hoặc tương đương), ghi vào CHANGES.md.
+
