@@ -13,20 +13,20 @@
 | Siêu tham số | — | khối tương ứng trong `params.log` (`scripts/run_fold.sh`) |
 | Batch | 16 (`params.log:13`) | 8 × tích luỹ gradient 2 = 16 hiệu dụng (batch 16 hết VRAM trên T4) |
 | Chia dữ liệu | theo mã: test là topic 37/41, dev là KFold(5) theo tài liệu, seed 1741 | như mã, sau P3 (thứ tự file đã sắp xếp) |
-| Số fold | `params.log`: `n_fold=5` | fold 0 (bắt buộc); fold 1–4 chạy khi có GPU |
+| Số fold | `params.log`: `n_fold=5` | chỉ fold 0 (TV4 chốt 2026-11-14: không chạy fold 1–4 trên v0.9) |
 | Phần cứng | TODO(verify) | 1 × T4 16 GB (Kaggle/Colab), fp16 mixed precision |
 | Độ đo | F1 lớp nhân quả | (a) số repo tự in, chỉ để đối chiếu; (b) `eval/eval.py` từ file dự đoán |
 
 ## 2. Kết quả (F1, %)
 
-| Cấu hình | Paper | `params.log` | Nhóm — fold 0, dev | Nhóm — fold 0, test (37/41) | Chênh lệch |
+| Cấu hình | Paper (lần chạy riêng) | `params.log` | Nhóm — fold 0, dev | Nhóm — fold 0, test (37/41) | Chênh lệch |
 |---|---:|---:|---:|---:|---:|
 | Intra | 71.4 | 71.41 (`:23`) | TODO | TODO | TODO |
 | Inter | 60.9 | 60.79 (`:14`) | TODO | TODO | TODO |
 | Intra+Inter | 63.5 | 63.57 (`:32`) | TODO | TODO | TODO |
 
 Ghi chú:
-- Intra, Inter, Intra+Inter là **ba lần chạy riêng** (`--intra`, `--inter`, `--intra --inter`), mỗi lần một khối siêu tham số. Số liệu không tách ra từ một lần chạy. Nếu TV4 chốt chỉ chạy Intra+Inter vì giới hạn GPU, hai dòng còn lại sẽ tính bằng `eval/eval.py` theo `pair_type` trên dự đoán của lần chạy đó, và bảng sẽ ghi rõ điều này.
+- Paper và `params.log` có **ba lần chạy riêng** (`--intra`, `--inter`, `--intra --inter`), mỗi lần một bộ siêu tham số. Vì giới hạn GPU, TV4 chốt nhóm chỉ chạy **một lần Intra+Inter** (bộ siêu tham số `params.log:28-35`). Hai dòng Intra và Inter của nhóm tính bằng cách lọc dự đoán từng cặp của lần chạy đó theo `pair_type`, rồi tính bằng `eval/eval.py`. Đây là **khác giao thức gốc** (nguồn 10).
 - Smoke test 1 epoch (`runs/diffusECI_smoke.yaml`) có F1 test 30,5 (số của repo). Chỉ dùng để kiểm tra pipeline, không đưa vào bảng.
 
 ## 3. Nguồn chênh lệch
@@ -56,13 +56,16 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
    - Resume qua nhiều phiên (P4) giữ đúng optimizer, scheduler và epoch, nhưng Lightning không lưu trạng thái RNG. Vì vậy thứ tự xáo dữ liệu và dropout sau mỗi lần resume khác với khi chạy liền một mạch. Số phiên ghi trong run card.
 
 8. **Chỉ chạy fold 0.** [bằng chứng]
-   Paper báo trung bình 5 fold; nhóm bắt buộc chạy fold 0 (đề bài cho phép chạy một phần khi tài nguyên hạn chế). Độ lệch giữa các fold chưa biết, nên chênh lệch dưới khoảng ±2 F1 chưa đủ để kết luận.
+   Paper báo trung bình 5 fold; nhóm chỉ chạy fold 0 (đề bài cho phép chạy một phần khi tài nguyên hạn chế; TV4 chốt không chạy fold 1–4). Độ lệch giữa các fold chưa biết, nên chênh lệch dưới khoảng ±2 F1 chưa đủ để kết luận.
 
 9. **Mã gốc đọc ESC v1.5, nhóm reproduce trên v0.9.** [bằng chứng + giả thuyết]
    `data_preparer.py:131` và `data_reader.py:154-155` cứng đường dẫn `annotated_data/v1.5/` và `.tab` của v1.5. Số công bố trùng `params.log` (nguồn 1), mà log đó do chính mã này sinh ra, nên nhiều khả năng số công bố được đo trên v1.5 [giả thuyết]. Tuy vậy, thống kê cặp nhân quả trong paper (1.770 / 3.855) khớp v0.9 (mã cho 1.765 / 3.845 trên v0.9; 2.090 / 4.206 trên v1.5). Nhóm reproduce trên v0.9 theo tài liệu; DiffusECI trên v1.5 có trong benchmark manifest. So hai kết quả này sẽ cho thấy phiên bản dữ liệu ảnh hưởng bao nhiêu (lưu ý hai bên còn khác cách chia dữ liệu).
+
+10. **Intra và Inter lấy từ lần chạy Intra+Inter.** [bằng chứng]
+   Lần chạy `--intra` của mã dùng bộ siêu tham số riêng (`params.log:19-26`: 50 epoch, adaLN-Zero, depth 4) và tập mẫu riêng: có 655 cặp dương khác câu, không có cặp âm khác câu (NOTES.md mục 11.3). Lần chạy `--inter` cũng vậy (`params.log:10-17`, `num_labels=3`). Lọc theo `pair_type` từ lần chạy Intra+Inter cho mô hình học trên cả hai loại cặp cùng lúc, với một bộ siêu tham số. Vì vậy số Intra/Inter của nhóm không so trực tiếp được với 71.4 / 60.9.
 
 ## 4. Việc còn lại
 - [ ] Điền bảng mục 2 từ `runs/diffusECI_repro_fold1.yaml` và `train.log` của fold 0.
 - [ ] Xác nhận backbone, phần cứng và **phiên bản ESC** trong paper (cần PDF; trang AAAI chặn tải tự động).
 - [ ] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.5).
-- [ ] Nếu chạy thêm fold 1–4: thêm cột trung bình 5 fold, ghi rõ fold 0 so với trung bình.
+- [ ] Script xuất dự đoán từng cặp (kèm `pair_type`) từ checkpoint tốt nhất, chạy trên test và dev của fold 0.
