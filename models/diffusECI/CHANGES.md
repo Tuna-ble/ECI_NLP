@@ -17,6 +17,7 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 | `scripts/run_fold.sh` | tự viết | lệnh chạy dựng từ `params.log`, ghi `run_meta.txt`, VRAM/RAM | W1-TV1-03 | `18bae24` |
 | `scripts/setup_env.sh`, `scripts/requirements-colab.txt` | tự viết | dựng env Python 3.10 đúng phiên bản pip của `env.yaml` | W1-TV1-02 | `18bae24` |
 | `scripts/esc_pair_stats.py` | tự viết | mô phỏng độc lập logic tạo cặp để kiểm số cặp | W1-TV1-04, kiểm P1 | `cf60d1f` |
+| `scripts/export_pairs.py` | tự viết | xuất tập cặp mà repo dùng trên v0.9 (gọi `load()` gốc), theo định dạng `contracts.md` mục 9 | W2-TV1-04: TV4 so với manifest v0.9 ở G1 | `ff0f577` |
 | `scripts/test_resume_toy.py` | tự viết | chạy `main.py` đã vá với mô hình đồ chơi trên CPU để kiểm resume | kiểm P4 (W2-TV1-02) | `6537e07` |
 
 Chi tiết từng patch ở các mục dưới.
