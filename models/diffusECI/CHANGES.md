@@ -10,12 +10,14 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 |------|----------------------------|-------|-------|--------|
 | `upstream/diffus_ie/data_modules/data_reader.py` | sửa | P1: đường dẫn ESC và cache trankit đọc từ env, trankit tạo khi cần, có thể bỏ qua | chạy trên Colab/Kaggle, tránh lỗi trankit | `c832ff1` |
 | `upstream/diffus_ie/data_modules/data_preparer.py` | sửa | P1: đường dẫn ESC từ env; P3: `sorted()` danh sách file, in `dev_md5` | P3: fold giống nhau trên mọi máy | `c832ff1`, `4e41131` |
-| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint chỉ lưu trọng số | hết RAM (exit 137) khi chuyển sang test | `24ec37a`, `7dc700c` |
+| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint tốt nhất chỉ lưu trọng số; P4: `last.ckpt` mỗi epoch, tự resume, dừng theo `DIFFUSECI_TIME_BUDGET_MIN` | P2: hết RAM (exit 137) khi chuyển sang test; P4: 1 fold dài hơn một phiên 12 giờ | `24ec37a`, `7dc700c`, `6537e07` |
+| `upstream/diffus_ie/models/trainer.py` | sửa | P4: lưu/nạp `val_result` trong checkpoint | giữ F1 dev tốt nhất qua các phiên | `6537e07` |
 | `SOURCE.md`, `CHANGES.md`, `NOTES.md`, `SETUP.md` | tự viết | nguồn mã, danh sách sửa, ghi chú đọc code, hướng dẫn dựng env | W1-TV1-01/02/04 | `52584bb`, `c832ff1`, `cf60d1f`, `18bae24` |
 | `colab_run.ipynb` | tự viết | notebook: mount Drive, clone, cài env, gọi script | W1-TV1-02 | `18bae24` |
 | `scripts/run_fold.sh` | tự viết | lệnh chạy dựng từ `params.log`, ghi `run_meta.txt`, VRAM/RAM | W1-TV1-03 | `18bae24` |
 | `scripts/setup_env.sh`, `scripts/requirements-colab.txt` | tự viết | dựng env Python 3.10 đúng phiên bản pip của `env.yaml` | W1-TV1-02 | `18bae24` |
 | `scripts/esc_pair_stats.py` | tự viết | mô phỏng độc lập logic tạo cặp để kiểm số cặp | W1-TV1-04, kiểm P1 | `cf60d1f` |
+| `scripts/test_resume_toy.py` | tự viết | chạy `main.py` đã vá với mô hình đồ chơi trên CPU để kiểm resume | kiểm P4 (W2-TV1-02) | `6537e07` |
 
 Chi tiết từng patch ở các mục dưới.
 
@@ -73,3 +75,20 @@ Chi tiết từng patch ở các mục dưới.
 **Ảnh hưởng tới kết quả:** cách chia fold khác cách chia trên máy tác giả, nhưng cách chia đó vốn không tái lập được. Tập test (topic 37/41), số fold, seed, quy tắc chia không đổi. Ghi trong run card và phần giải thích chênh lệch.
 
 **Kiểm tra:** mọi lần chạy cùng phiên bản ESC phải in cùng `dev_md5` cho cùng fold. Cache token hoá đổi tên thành `<data>_<model>_splitP3` để không dùng lại cache của cách chia cũ.
+
+## P4 — Resume qua nhiều phiên
+
+**File:** `main.py`, `diffus_ie/models/trainer.py`
+
+| Thêm | Tác dụng |
+|---|---|
+| `ModelCheckpoint(save_last=True, save_top_k=0)` | sau mỗi epoch lưu `fold_<k>/last.ckpt` đầy đủ (trọng số, optimizer, scheduler, epoch) — khoảng 5 GB |
+| `trainer.fit(..., ckpt_path=last.ckpt nếu có)` | chạy lại cùng thư mục run thì train tiếp từ epoch đã xong; nếu đã đủ epoch thì chỉ test |
+| Callback `EpochTimeBudget` + env `DIFFUSECI_TIME_BUDGET_MIN` | dừng ở ranh giới epoch khi epoch kế tiếp không kịp trong ngân sách; bỏ test, thoát mã `3` |
+| `on_save_checkpoint` / `on_load_checkpoint` trong `DiffusIEModel` | giữ `val_result` (P/R/F1 dev tốt nhất) qua các phiên |
+
+**Lý do:** 1 fold intra_inter khoảng 35–38 giờ trên T4; một phiên Colab/Kaggle tối đa 12 giờ.
+
+**Ảnh hưởng tới kết quả:** lịch learning rate, epoch, warm-up, checkpoint tốt nhất được khôi phục đúng. Lightning không lưu trạng thái RNG, nên thứ tự xáo dữ liệu và dropout ở các epoch sau khi resume khác với khi chạy liền một mạch (cùng phân phối, khác mẫu). Ghi số phiên trong run card.
+
+**Kiểm tra:** `scripts/test_resume_toy.py` chạy `main.py` đã vá với mô hình đồ chơi trên Lightning 2.0.4 (CPU): phiên 1 có ngân sách → dừng sau epoch 2, mã 3; phiên 2 → tiếp từ epoch 3, giữ F1 dev tốt nhất 0,9 của epoch 1, test nạp đúng trọng số epoch 1; phiên 3 (đã xong) → chỉ test. Cũng xác nhận đoạn giải phóng RAM của P2 chạy không lỗi.
