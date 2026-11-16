@@ -168,7 +168,12 @@ def llm_subset(rows, manifest_dir):
     """contracts.md section 4: llm_subset.jsonl is cut from fold<llm_subset.fold>.jsonl."""
     with open(Path(manifest_dir) / 'splits.json', encoding='utf-8') as f:
         sub = json.load(f)['llm_subset']
+    if any(tuple(r) != FIELDS for r in rows):
+        raise ValueError('--llm-subset reads a contract fold file (output of this script without --llm-subset), '
+                         'not predict_pairs.py output')
     docs = set(sub['docs'])
+    if not docs:
+        raise ValueError(f'llm_subset.docs is empty in {manifest_dir}/splits.json')
     out = [r for r in rows if r['doc_id'] in docs]
     if {r['doc_id'] for r in out} != docs:
         raise ValueError('input does not contain every llm_subset document')
