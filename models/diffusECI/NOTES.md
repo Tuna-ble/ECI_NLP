@@ -193,6 +193,27 @@ Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`dat
 
 ⇒ Với cùng phiên bản ESC, adapter đưa vào mô hình đúng input như mã gốc. Khác biệt duy nhất là nhãn, và nhãn thuộc về manifest (W2-TV4-03).
 
+### 10.2 Từ checkpoint tới file dự đoán `predictions/diffusECI/fold<k>.jsonl` (Tuần 3, 2026-11-16)
+
+```
+# 1. dự đoán từng cặp (GPU), cùng tài liệu / cặp / chia như lúc train
+python scripts/predict_pairs.py --manifest data/manifest --fold 3 --ckpt <run>/experiments/.../epoch=*.ckpt \
+    --split test --out <run>/predictions/test.jsonl
+# 2. sang giao ước mục 4 (CPU)
+python adapters/to_predictions.py --manifest data/manifest --fold 3 \
+    --input <run>/predictions/test.jsonl --out predictions/diffusECI/fold3.jsonl
+# 3. llm_subset: cắt từ fold1.jsonl, không chạy riêng (contracts.md mục 4)
+python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset \
+    --input predictions/diffusECI/fold1.jsonl --out predictions/diffusECI/llm_subset.jsonl
+```
+
+- `gold` lấy từ manifest. Mỗi cặp manifest của `test_docs` đúng một dòng, e1 đứng trước e2. Thiếu cặp, hoặc có cặp không thuộc manifest, thì script báo lỗi.
+- Cặp mã gốc tạo theo cả hai chiều được gộp: `pred` = 1 nếu một chiều dự đoán nhân quả, `score` = max (cùng quy tắc với nhãn manifest).
+- **Reproduce v0.9 (setting original):** `predict_pairs.py` không có `--manifest` cho `doc_id` dạng `37/37_1ecbplus` và id là `m_id`. `to_predictions.py --cover dev_topics` (cần `ESC_DIR`) đổi sang id của `data/checks/manifest_v0.9` qua span XML.
+  - **Chú ý gold:** trên manifest v0.1, một mô hình đoán đúng 100% nhãn của mã gốc cho topic 37/41 chỉ đạt **F1 0,62** khi chấm bằng nhãn manifest (298 cặp gốc = 1 nhưng manifest = 0). Vì vậy khi chấm reproduce bằng `eval/eval.py` thì dùng `--gold input` (giữ nhãn của mã gốc), cho tới khi manifest đọc `.tab`.
+- Đã kiểm trên CPU (`scripts/test_to_predictions.py`, dự đoán giả): setting manifest 12.977 cặp test fold 1, gộp hai chiều đúng; setting original 9.514 mẫu → 9.514 cặp của topic 37/41 (không có cặp hai chiều nào trong hai topic này). `llm_subset` của manifest v0.1 đang rỗng.
+- **Chưa chạy trên checkpoint thật** (`--manifest` của `predict_pairs.py` cần GPU).
+
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
 **1. Backbone: `roberta-large`** (theo `arguments.py:24` và `params.log:13`). Chữ “base” trong tài liệu nhóm là chép từ mô tả đề tài, chưa ai kiểm.
