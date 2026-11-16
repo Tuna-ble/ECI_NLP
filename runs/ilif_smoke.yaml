@@ -1,0 +1,134 @@
+{
+  "model": "ilif",
+  "setting": "original",
+  "data": "esc_v0.9",
+  "upstream_commit": "d89b0267051183da52d59ac5bb8d2b3fa775c8eb",
+  "repo_commit": null,
+  "fold": 1,
+  "seed": 209,
+  "hardware": {
+    "gpu": "Tesla T4",
+    "platform": "Linux-6.6.159+-x86_64-with-debian-trixie-sid",
+    "ram_gb": 12.671405792236328
+  },
+  "time": {
+    "train_min": 3.0688565519499993,
+    "infer_min": 0.4234895219000009
+  },
+  "params": {
+    "total": 115393539,
+    "trainable": 115393539
+  },
+  "peak_vram_gb": 7.882505416870117,
+  "checkpoint": "/content/drive/MyDrive/ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851/epoch1.pt",
+  "log": "/content/drive/MyDrive/ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851/run.log",
+  "llm": null,
+  "notes": "W1 smoke test; upstream direction-sensitive metric; not existence benchmark. infer_min measures test only, excluding dev. Later isolated folds do not reproduce the RNG state of a sequential five-fold run. Source directory has no readable Git HEAD. Platform: Google Colab. repo_commit remains null because the run used an uploaded ZIP without .git; exact source revision cannot be recovered. Peak VRAM is torch max_memory_allocated in GiB. Checkpoint save completed according to the runner, but the binary is absent from the supplied Drive ZIP. Metrics are original upstream direction-sensitive smoke metrics, not an existence benchmark.",
+  "status": "completed",
+  "epochs": 1,
+  "started_at": "2026-11-13T16:58:52.847935+00:00",
+  "wall_seconds": 271.488208829,
+  "metrics": {
+    "train": {
+      "loss": 0.1684992015737319,
+      "precision": 0.257168458781362,
+      "recall": 0.14058290472691648,
+      "f1": 0.1817893903404592
+    },
+    "test": {
+      "loss": 0.20227263820298175,
+      "precision": 0.39166666666666666,
+      "recall": 0.2211764705882353,
+      "f1": 0.2827067669172933,
+      "intra": {
+        "epoch": 1,
+        "p": 0.5945945945892379,
+        "r": 0.23999999999912727,
+        "f1": 0.34196891150558406
+      },
+      "inter": {
+        "epoch": 1,
+        "p": 0.33062330623216635,
+        "r": 0.21217391304310926,
+        "f1": 0.2584745757944489
+      }
+    },
+    "valid": {
+      "loss": 0.08429051145911216,
+      "precision": 0.18820224719101122,
+      "recall": 0.3688073394495413,
+      "f1": 0.24922504649721017
+    }
+  },
+  "environment": {
+    "python": "3.7.16",
+    "torch": "1.13.1+cu117",
+    "pyg": "2.1.0",
+    "cuda": "11.7",
+    "scatter": "2.0.9+cu117",
+    "sparse": "0.6.15+pt113cu117"
+  },
+  "hyperparameters": {
+    "dataset_type": "EventStoryLine",
+    "cache_path": "/content/drive/MyDrive/ECI_NLP_shared/data/ilif_original",
+    "model_type": "bert",
+    "inter_or_intra": "intra_and_inter",
+    "k_fold": 5,
+    "disable_cuda": false,
+    "use_cache": true,
+    "in_channels": {
+      "event": 768
+    },
+    "metadata": [
+      [
+        "event"
+      ],
+      [
+        [
+          "event",
+          "intra",
+          "event"
+        ],
+        [
+          "event",
+          "inter",
+          "event"
+        ]
+      ]
+    ],
+    "beta_inter": 0.7,
+    "beta_intra": 0.3,
+    "model_name": "bert-base-uncased",
+    "mlp_size": 2304,
+    "mlp_drop": 0.4,
+    "n_last": 768,
+    "threshold": 2,
+    "w": 0.6,
+    "gamma": 2.0,
+    "no_of_classes": 3,
+    "loss_type": "focal",
+    "max_iteration": 9,
+    "min_iteration": 2,
+    "num_heads": 4,
+    "seed": 209,
+    "batch_size": 1,
+    "epoch": 1,
+    "t_lr": 2e-05,
+    "lr": 0.0001,
+    "gradient_accumulation_steps": 1,
+    "weight_decay": 0.01,
+    "rate": 0.0,
+    "adam_epsilon": 1e-08,
+    "max_grad_norm": 1.0,
+    "warm_up_ratio": 0.1,
+    "class_weight": 0.75,
+    "logging_steps": 50,
+    "valid_epoch": 1,
+    "test_epoch": 1,
+    "log": ""
+  },
+  "train_documents": 186,
+  "test_documents": 47,
+  "evidence": "runs/evidence/ilif_smoke/manifest.json",
+  "template_source": "e3c3f29662b29ff75de0ac6448b6b1390137600d:runs/TEMPLATE.yaml"
+}
