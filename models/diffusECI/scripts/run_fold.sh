@@ -11,7 +11,7 @@
 # Optional env:
 #   PYTHON         python of the env from setup_env.sh   (default: python)
 #   N_FOLD         folds to run, 1..5                    (default: 1 = fold 0 only)
-#   MODEL          backbone                              (default: roberta-large)
+#   MODEL          backbone                              (default: roberta-large; roberta-base when BASELINE=roberta)
 #   RUN_TAG        suffix of the run folder              (default: date-time)
 #   CACHE_ROOT     tokenized-data cache (local is faster)(default: /content/cache)
 #   DIFFUSECI_SKIP_TRANKIT  1 = skip trankit POS/dep (unused fields; see CHANGES.md P1)  (default: 1)
@@ -23,7 +23,8 @@
 #                  adapters/from_manifest.py instead of ESC (ESC_DIR not needed)       (default: unset)
 #   MANIFEST_FOLD  manifest fold 1..5, with MANIFEST_DIR; one fold per run (N_FOLD forced to 1)
 #   BASELINE       roberta = RoBERTa baseline without diffusion (models/baselines/roberta_pair/no_diffusion.py);
-#                  same data, hyper-parameters and run layout, run folder prefixed roberta_   (default: unset)
+#                  same data, hyper-parameters and run layout, run folder prefixed roberta_;
+#                  backbone roberta-base (TV4 decision 2026-11-16, NOTES.md 11.1)            (default: unset)
 set -euo pipefail
 
 MODE=${1:?"mode: intra_inter | intra | inter"}; shift
@@ -40,7 +41,8 @@ else
 fi
 case "${BASELINE:-}" in
   '') RUN_PREFIX= ;;
-  roberta) ENTRY=("$HERE/../../baselines/roberta_pair/no_diffusion.py" "${ENTRY[@]}"); RUN_PREFIX=roberta_ ;;
+  roberta) ENTRY=("$HERE/../../baselines/roberta_pair/no_diffusion.py" "${ENTRY[@]}"); RUN_PREFIX=roberta_
+           MODEL=${MODEL:-roberta-base} ;;
   *) echo "unknown BASELINE: $BASELINE"; exit 1 ;;
 esac
 : "${ECI_DRIVE_DIR:?set ECI_DRIVE_DIR}"
