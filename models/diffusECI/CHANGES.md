@@ -23,6 +23,7 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 | `scripts/check_from_manifest.py` | tự viết | so input mô hình (ngữ cảnh, vị trí trigger, nhãn) từ manifest với từ reader gốc, dùng chính `transfrom` của upstream | kiểm adapter trên manifest v0.9 | `db04cb3` |
 | `adapters/to_predictions.py` | tự viết | chuyển đầu ra `predict_pairs.py` sang file dự đoán `contracts.md` mục 4: đổi `m_id` → `event_id` qua span XML, gộp cặp hai chiều, kiểm đủ cặp; cắt `llm_subset.jsonl` | giao ước dự đoán (Tuần 3) | `37e4f52` |
 | `scripts/test_to_predictions.py` | tự viết | test CPU với dự đoán giả cho cả setting manifest và original | kiểm `to_predictions.py` | `82bd9e8` |
+| `../baselines/roberta_pair/no_diffusion.py`, `test_no_diffusion.py` | tự viết | baseline RoBERTa: vá `DiffusIEModel` trong bộ nhớ để `use_diff = False` ở train / val / test; `run_fold.sh` (`BASELINE=roberta`), `predict_pairs.py --no-diffusion`, `to_predictions.py --model-id` | W3-TV1-03; `trainer.py:33` làm `--use_diffusion` vô tác dụng, sửa thẳng thì DiffusECI mặc định thành baseline | `b7d8cf9`, `69cdb84`, `05a1415` |
 
 Chi tiết từng patch ở các mục dưới.
 
