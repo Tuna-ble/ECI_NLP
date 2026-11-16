@@ -1,0 +1,20 @@
+﻿run_id: dreci_20261114_223547_cache_miss
+date: "2026-11-14"
+provider: gemini
+model: gemini-3.5-flash-lite
+samples_per_agent: 5
+api_calls: 25
+cache_hits: 0
+input_tokens: 12280
+output_tokens: 4876
+total_tokens: 17156
+agent_runtime_seconds:
+  explorer: 19.42
+  mediator: 8.06
+  reasoner: 9.49
+pipeline_elapsed_seconds: 171.06
+upstream_commit: d7ac76a9719740228e712bfe07aba04981d87e5b
+cost:
+  actual: null
+  note: "Chưa xác định chi phí thực tế; không dùng giá Standard paid tier để suy ra chi phí của lần chạy Free Tier."
+metrics_note: "API calls và token là tổng ba agent từ CSV. pipeline_elapsed_seconds lấy từ metrics.json; các trường API/token trong metrics.json chỉ phản ánh Reasoner."
