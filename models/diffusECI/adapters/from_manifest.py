@@ -32,7 +32,6 @@ Usage (repo root):
 import argparse
 import collections
 import json
-import os
 import runpy
 import sys
 from pathlib import Path
