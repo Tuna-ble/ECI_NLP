@@ -117,6 +117,14 @@ class ValidatePredictionsTest(unittest.TestCase):
         rows[1]["pred"] = "1"
         self.assertEqual(self.assert_invalid(rows).n_errors, 2)
 
+    def test_identifier_wrong_type_does_not_crash(self):
+        rows = self.good_rows()
+        rows[0]["e1"] = ["e1"]           # unhashable: used to raise TypeError when building the pair key
+        rows[1]["e2"] = {"id": "e3"}
+        rows[2]["doc_id"] = 1
+        rep = self.assert_invalid(rows)
+        self.assertEqual(rep.n_errors, 3)  # one schema error per row, no manifest lookup
+
     def test_score_wrong_type(self):
         rows = self.good_rows()
         rows[0]["score"] = "0.5"

@@ -106,8 +106,9 @@ def validate_file(path, manifest, max_errors=20, model=None, split=None):
         errs = pred_io.check_row(row)
         for e in errs:
             rep.error(where, e)
-        if not isinstance(row, dict) or any(k not in row for k in ("doc_id", "e1", "e2")):
-            continue
+        if not isinstance(row, dict) or not all(isinstance(row.get(k), str) and row[k]
+                                                for k in ("doc_id", "e1", "e2")):
+            continue  # identifier missing or of the wrong type: already reported by check_row, no manifest lookup
         if row.get("model") in pred_io.MODEL_IDS and row["model"] != model:
             rep.error(where, "model %r does not match folder %r" % (row["model"], model))
         if pred_io.is_int(row.get("fold")) and row["fold"] != fold_field:
