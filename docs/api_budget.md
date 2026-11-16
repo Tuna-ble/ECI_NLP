@@ -173,3 +173,79 @@ Ngày tra cứu giá: **16/11/2026**.
 - DeepSeek API pricing: https://api-docs.deepseek.com/quick_start/pricing/
 
 Giá API có thể thay đổi; cần kiểm tra lại trang giá chính thức trước khi nạp ngân sách hoặc chạy trên quy mô lớn.
+## 10. Gemini Free Tier — Rate Limits và Workload Estimation
+
+### 10.1. Hạn mức API
+
+Theo thông tin hiển thị trong Google AI Studio của project đang sử dụng:
+
+| Metric | Free Tier Limit |
+|---|---:|
+| Requests per minute (RPM) | 15 |
+| Requests per day (RPD) | 500 |
+
+Model: `Gemini 3.5 Flash-Lite`.
+
+Lưu ý: Quota được áp dụng theo Google Cloud Project, không phải riêng từng API key.
+
+### 10.2. Tổng workload
+
+Tổng workload dự kiến: **~9.500 API requests**, bao gồm:
+
+- Dr.ECI
+- Vanilla
+- CoT
+
+### 10.3. Ước tính thời gian chạy
+
+**Theo giới hạn RPM:**
+
+\[
+T = \frac{9500}{15} \approx 633.33 \text{ phút}
+\]
+
+Tương đương khoảng **10 giờ 34 phút** nếu gửi request liên tục ở tốc độ tối đa.
+
+**Theo giới hạn RPD:**
+
+\[
+D = \left\lceil\frac{9500}{500}\right\rceil = 19 \text{ ngày}
+\]
+
+RPD là giới hạn quyết định thời gian hoàn thành workload.
+
+### 10.4. Đánh giá deadline
+
+Deadline dự kiến: **30/11/2026**.
+
+Giả sử bắt đầu chạy từ ngày 16/11/2026 và có khoảng 14 ngày:
+
+| Metric | Value |
+|---|---:|
+| Available days | 14 |
+| Free Tier quota | 500 requests/day |
+| Maximum requests | 7.000 |
+| Required requests | 9.500 |
+| Remaining requests | 2.500 |
+| Required daily throughput | ~679 requests/day |
+
+**Kết luận:** Free Tier không đủ để hoàn thành toàn bộ workload trước deadline 30/11/2026 theo lịch chạy dự kiến.
+
+### 10.5. Execution Strategy
+
+1. Chia workload thành các batch nhỏ.
+2. Lưu checkpoint sau mỗi batch để tránh chạy lại những request đã hoàn thành.
+3. Theo dõi số request thành công, thất bại và retry.
+4. Tận dụng Free Tier trong thời gian đầu.
+5. Nếu tiến độ không đáp ứng deadline, xem xét chuyển sang Paid Tier.
+
+### 10.6. Decision
+
+- Current plan: Gemini Free Tier.
+- RPM: 15 requests/minute.
+- RPD: 500 requests/day.
+- Estimated workload: ~9.500 requests.
+- Estimated minimum execution time: 19 days.
+- Deadline: 30/11/2026.
+- Status: Free Tier alone is insufficient under the current schedule.
+
