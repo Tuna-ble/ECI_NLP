@@ -18,12 +18,17 @@
 ## 2. `data/manifest/pairs.jsonl`
 
 ```json
-{"doc_id": "...", "e1": "e3", "e2": "e7", "pair_type": "inter", "sent_dist": 2, "label": 1}
+{"doc_id": "...", "e1": "e3", "e2": "e7", "pair_type": "inter", "sent_dist": 2, "label": 1, "source": "tab"}
+{"doc_id": "...", "e1": "e3", "e2": "e8", "pair_type": "inter", "sent_dist": 3, "label": 0}
 ```
 
 - e1 đứng trước e2 trong văn bản; mỗi cặp không thứ tự đúng một dòng.
 - `pair_type = "intra"` khi hai sự kiện cùng câu; `sent_dist = |sent_id(e2) − sent_id(e1)|`.
-- `label = 1` nếu có quan hệ PRECONDITION hoặc FALLING_ACTION theo bất kỳ chiều nào.
+- `label = 1` nếu có quan hệ PRECONDITION hoặc FALLING_ACTION theo bất kỳ chiều nào, lấy từ PLOT_LINK trong XML
+  **hoặc** từ file `.tab` của `evaluation_format/full_corpus/<v>/event_mentions_extended/` (PLOT_LINK mở rộng theo
+  đồng tham chiếu ECB+), giống reader của DiffusECI. Chi tiết và số liệu: `data/README.md` mục 3–4.
+- `source` (tùy chọn, **chỉ** có ở cặp `label = 1`): `"xml"` nếu có PLOT_LINK trong XML, ngược lại `"tab"`. Dùng cho
+  phân tích lỗi; mô hình không được dùng làm đặc trưng. Code đọc manifest phải chấp nhận trường này.
 - Manifest được sinh từ **ESC v1.5**.
 - **Quy tắc tạo cặp ứng viên và gán nhãn** (có mở rộng theo đồng tham chiếu hay không, inter-sentence lấy những cặp nào)
   phải giống quy tắc tiền xử lý của DiffusECI/iLIF. Cách kiểm tra (Tuần 2): chạy `build_manifest.py` trên **v0.9** rồi so
