@@ -95,9 +95,16 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 
    Baseline RoBERTa của nhóm (Tuần 3) giữ **`roberta-base`** (TV4 chốt 2026-11-16). Nó được trình bày là baseline PLM-base, **không gọi là ablation** của DiffusECI, vì khác backbone với lần chạy DiffusECI (large). Ablation "RoBERTa" 42,2 F1 trong paper (Table 3) nhiều khả năng cũng dùng base, nên là mốc tham khảo gần nhất cho baseline này.
 
+12. **Ngữ cảnh đưa vào mô hình khác mô tả trong paper.** [bằng chứng; ảnh hưởng tới chênh lệch số: không đáng kể]
+   Paper viết đầu vào là "a window of five sentences ... two previous and following sentences" quanh mỗi sự kiện, và "the order of the sentences in the input text D will be preserved". Mã (`EREDataModule.transfrom`, `data_modules.py:36-93`) làm khác ở hai điểm (NOTES.md mục 5):
+   - **Cửa sổ lệch:** lấy câu có id trong `range(sid-2, sid+2)`, tức 2 câu trước và chỉ **1** câu sau mỗi sự kiện (4 câu, không phải 5). Với cặp khác câu ở xa nhau, ngữ cảnh là hợp hai cửa sổ, phần giữa bị bỏ.
+   - **Thứ tự câu không được giữ:** hợp hai cửa sổ lưu trong `set` của Python. Đo trên v0.9 (70.579 cặp): 3.163 cặp (4,5%) có ngữ cảnh sai thứ tự câu; 83 cặp cho ngữ cảnh khác nhau tuỳ chiều cặp (A→B hay B→A). Trên v1.5: 76 cặp phụ thuộc chiều (NOTES.md mục 10.1).
+
+   Số công bố được sinh từ chính mã này (nguồn 1), và nhóm chạy mã nguyên trạng, nên điểm này **không** giải thích chênh lệch giữa số của nhóm và số công bố. Nó chỉ cho thấy mô tả trong paper không khớp với cái mô hình thật sự nhận vào. Adapter manifest (Tuần 3) giữ nguyên hành vi này để số benchmark so được với reproduce. Sửa (giữ thứ tự, cửa sổ ±2) là một thay đổi mô hình, nếu làm thì phải ghi là biến thể riêng.
+
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
 - [ ] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
-- [ ] Chạy `predict_pairs.py` trên test và dev của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter và số `eval/eval.py`.
+- [ ] Chạy `predict_pairs.py` trên test và dev của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter và số `eval/eval.py`. Đã chuẩn bị: notebook `TASK = 'predict'` (mục 7) gọi `scripts/predict_fold.sh`, ra `diffusECI_repro_{test,dev}.jsonl` và P/R/F1 intra / inter / all (nhánh `tv1/w3-predict-notebook`, NOTES.md mục 10.3).
 - [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
