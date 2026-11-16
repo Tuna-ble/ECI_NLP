@@ -20,3 +20,28 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+
+# IDE
+.idea/
+
+# Environment
+.env.*
+!.env.example
+
+# Dr.ECI generated outputs
+output/
+models/dreci/output/
+models/dreci/previous_outputs/
+models/dreci/scripts/result/
+
+# Dr.ECI large datasets (keep locally)
+models/dreci/upstream/Dr.ECI-main_original_ver/data/ESC/intra_sent_causality.json
+models/dreci/upstream/Dr.ECI-main_original_ver/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.train.json
+models/dreci/upstream/Dr.ECI-main_original_ver/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.valid.json
+
+# Experiment runs
+runs/*
+!runs/dreci_smoke.yaml
+
+# Local experiment runner
+/run_experiment.py
