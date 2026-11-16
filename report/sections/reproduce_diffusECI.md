@@ -86,10 +86,14 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
    |---|---|---|
    | Encoder | RoBERTa-**base**, 12 lớp ("d = 728", nhiều khả năng là lỗi in của 768) | `roberta-large` (24 lớp, d = 1024) |
    | Mạng ε_θ | transformer K = 8 lớp, 8 head, 768 chiều | `diff_depth` 2, `block_type` in-context |
-   | Batch | 32 | 16 |
+   | Batch | 32 | 16 (nhóm chạy 8 × tích luỹ gradient 2 = 16 hiệu dụng) |
    | Learning rate | 5e-5 (AdamW) | tách theo nhóm tham số: encoder 3e-6, diffusion 5e-5, head 5e-5 |
 
-   Bảng tuning `params.log` khớp số công bố tới 0,1 F1 (nguồn 1), nên nhóm reproduce theo **mã** (`roberta-large`, NOTES.md mục 11.1). Như vậy cấu hình nhóm chạy là cấu hình trong mã, không phải cấu hình mô tả trong paper. Ablation "RoBERTa" 42,2 F1 trong paper (Table 3) nhiều khả năng dùng bản base, nên khi so với baseline RoBERTa của nhóm (Tuần 3, dùng large) cần ghi rõ khác backbone.
+   Bảng tuning `params.log` khớp số công bố tới 0,1 F1 (nguồn 1), nên nhóm reproduce theo **mã** (NOTES.md mục 11.1). Như vậy cấu hình nhóm chạy là cấu hình trong mã, không phải cấu hình mô tả trong paper. So với paper, lần chạy của nhóm khác **hai điểm chính**:
+   - **Backbone:** base → large (`roberta-large`, 433.267.714 tham số, `runs/diffusECI_repro_fold1.yaml`).
+   - **Batch:** 32 → 16 hiệu dụng (8 × tích luỹ gradient 2, vì batch 16 hết VRAM trên T4).
+
+   Baseline RoBERTa của nhóm (Tuần 3) giữ **`roberta-base`** (TV4 chốt 2026-11-16). Nó được trình bày là baseline PLM-base, **không gọi là ablation** của DiffusECI, vì khác backbone với lần chạy DiffusECI (large). Ablation "RoBERTa" 42,2 F1 trong paper (Table 3) nhiều khả năng cũng dùng base, nên là mốc tham khảo gần nhất cho baseline này.
 
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
