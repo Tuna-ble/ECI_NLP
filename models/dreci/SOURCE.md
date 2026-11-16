@@ -33,5 +33,8 @@ Tất cả các tệp còn lại trong tệp lưu trữ mã nguồn được cun
 
 ## Commit nhập mã nguồn vào dự án này
 
-- **Commit:** `06622a1` — `vendor(dreci): import DMIRLAB-Group/Dr.ECI source snapshot`
-- Đây là commit nhập mã nguồn vào dự án, không phải commit của các tác giả trên kho mã nguồn gốc.
+- Mã nguồn Dr.ECI được đưa vào dự án cùng với code tích hợp, kiểm thử và báo cáo trong một commit tổng hợp của tuần 1, không tách thành commit vendor riêng.
+
+- Do đó, lịch sử Git của dự án không có commit độc lập chỉ chứa mã nguồn upstream. Thông tin về nguồn gốc mã nguồn được ghi nhận tại tài liệu này thông qua repository chính thức và commit upstream tương ứng.
+
+- Hash 06622a1 là thông tin commit được ghi nhận trước khi viết lại lịch sử Git; hash này không còn được xác định trong lịch sử Git hiện tại.

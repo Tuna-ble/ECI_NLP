@@ -7,12 +7,18 @@
 
 ## 1. Kết luận về nhà cung cấp thực nghiệm
 
-**Dr.ECI trong lần chạy thực nghiệm của nhóm đang sử dụng Gemini API, không phải DeepSeek API.** Việc đổi nhà cung cấp đã được nhóm/TV4 chấp thuận.
+**Dr.ECI trong lần chạy thực nghiệm của nhóm đang sử dụng Gemini API, không phải DeepSeek API.** Việc đổi nhà cung cấp đã được nhóm/TV4 chấp thuận ngày 16/11 với các điều kiện trên.  
+**Dr.ECI trong lần chạy thực nghiệm của nhóm đang sử dụng Gemini API, không phải DeepSeek API.** Nhóm lựa chọn Gemini vì hiện tại có thể sử dụng miễn phí trong hạn mức Free Tier. Đây là lựa chọn nhằm hạn chế chi phí trong giai đoạn phát triển và thử nghiệm, chưa phải quyết định sử dụng lâu dài.
+
+Nhóm chưa muốn chuyển sang model trả phí ở thời điểm hiện tại vì việc chạy thử, điều chỉnh prompt và thực nghiệm trên quy mô lớn có thể phát sinh chi phí API đáng kể.
+
 
 Vì vậy:
-- **Gemini** là nhà cung cấp dùng trong thực nghiệm; chi phí Gemini dưới đây là ước tính theo token đo được và đơn giá công khai.
-- **DeepSeek** là phương án đối chiếu giả định theo cùng lượng token, không phải nhà cung cấp đã dùng trong lần chạy thực nghiệm.
+- **Gemini** là nhà cung cấp đang dùng trong thực nghiệm, tận dụng hạn mức Free Tier để hạn chế chi phí.
+- **DeepSeek** là phương án có thể cân nhắc thay thế nếu nhóm cần thay đổi nhà cung cấp hoặc tối ưu chi phí trong các lần chạy tiếp theo.
+- Các ước tính chi phí Gemini trong tài liệu chỉ mang tính tham khảo theo đơn giá công khai, không đồng nghĩa với việc nhóm đã phát sinh khoản chi tương ứng.
 - Không được ghi rằng lần chạy thực nghiệm Dr.ECI đã sử dụng DeepSeek.
+
 
 ## 2. Số liệu đầu vào từ W1-TV3-03
 
@@ -36,7 +42,7 @@ Lần chạy thứ hai:
 
 ### 3.1 Gemini — nhà cung cấp thực nghiệm
 
-Dùng **Gemini 2.5 Flash, Standard paid tier** làm mốc giá tham chiếu:
+Dùng **Gemini 3.5 Flash-Lite, Standard paid tier** làm mốc giá tham chiếu:
 
 | Loại token | Đơn giá / 1 triệu tokens |
 |---|---:|
@@ -45,8 +51,12 @@ Dùng **Gemini 2.5 Flash, Standard paid tier** làm mốc giá tham chiếu:
 
 Nguồn giá chính thức: https://ai.google.dev/gemini-api/docs/pricing
 
-**Lưu ý về model:** bảng giá trên là mốc tham chiếu Gemini 2.5 Flash. Nếu model ID thực tế trong `.env`/log của nhóm khác (ví dụ Flash-Lite hoặc model preview), cần thay đơn giá theo đúng model ID trước khi chốt ngân sách. Không đưa API key vào tài liệu.
-
+**Lưu ý về model:** bảng giá trên là mốc tham chiếu Gemini 3.5 Flash. Nếu model ID thực tế trong `.env`/log của nhóm khác (ví dụ Flash-Lite hoặc model preview), cần thay đơn giá theo đúng model ID trước khi chốt ngân sách. Không đưa API key vào tài liệu.  
+**Lưu ý:** Giá Gemini là giá tham chiếu của Standard paid tier; lần chạy thực tế đang tận dụng Free Tier. Không lấy giá paid tier để khẳng định chi phí thực tế đã phát sinh.  
+Giữ **DeepSeek** trong bảng so sánh như phương án thay thế tiềm năng, nhưng không ghi là provider đã được nhóm sử dụng.
+**Cấu hình Thinking:** Pipeline hiện sử dụng lời gọi Gemini API thông thường thông qua OpenAI-compatible endpoint, chưa thiết lập tham số điều khiển Thinking riêng như `thinking_budget` hoặc `thinking_level`. Nhóm giữ cấu hình mặc định để tránh thay đổi hành vi và mức tiêu thụ token khi chưa có đánh giá thực nghiệm.  
+**Theo dõi token Thinking:** Code hiện lấy `prompt_tokens` và `completion_tokens` từ trường `response.usage`. Chưa xác minh được cách Gemini tính và báo cáo thought tokens qua endpoint tương thích OpenAI. Vì vậy, số liệu token hiện tại được xem là số liệu usage do API trả về, chưa khẳng định đã phản ánh riêng toàn bộ token suy luận nội bộ.   
+**Định hướng tiếp theo:** Nếu nhóm có nhu cầu sử dụng chế độ Thinking, cấu hình Thinking sẽ được bổ sung sau khi thống nhất model, mức độ suy luận và đánh giá tác động đến chất lượng cũng như chi phí API. 
 ### 3.2 DeepSeek — phương án đối chiếu, không phải nhà cung cấp thực nghiệm
 
 Dùng **deepseek-flash**, giá off-peak:
@@ -79,7 +89,7 @@ Trong đó:
 
 Token trung bình mỗi cặp: 2.456 input và 975,2 output.
 
-### 5.1 Gemini 2.5 Flash — ước tính cho cấu hình thực nghiệm
+### 5.1 Gemini 3.5 Flash-Lite — ước tính cho cấu hình thực nghiệm
 
 \[
 C_{Gemini/pair} =
@@ -97,7 +107,7 @@ C_{DeepSeek/pair} =
 
 ### 5.3 Bảng so sánh quy mô
 
-| Số cặp | Gemini 2.5 Flash | DeepSeek Flash off-peak |
+| Số cặp | Gemini 3.5 Flash-Lite | DeepSeek Flash off-peak |
 |---:|---:|---:|
 | 5 (đã chạy) | $0,015874 | $0,004768 |
 | 100 | $0,317480 | $0,095352 |
@@ -124,7 +134,7 @@ Theo yêu cầu W1-TV3-04, Vanilla và CoT được giả định mỗi cặp c�
 
 Với giả định proxy trên:
 
-| Phương pháp | Gemini 2.5 Flash / cặp | DeepSeek Flash off-peak / cặp |
+| Phương pháp | Gemini 3.5 Flash-Lite / cặp | DeepSeek Flash off-peak / cặp |
 |---|---:|---:|
 | Vanilla | $0,00063496 | $0,00019068 |
 | CoT | $0,00063496 | $0,00019068 |
@@ -157,7 +167,7 @@ Tạm thời đề xuất cách lập ngân sách:
 
 ## 9. Ngày tra cứu và nguồn
 
-Ngày tra cứu giá: **14/11/2026**.
+Ngày tra cứu giá: **16/11/2026**.
 
 - Google Gemini API pricing: https://ai.google.dev/gemini-api/docs/pricing
 - DeepSeek API pricing: https://api-docs.deepseek.com/quick_start/pricing/

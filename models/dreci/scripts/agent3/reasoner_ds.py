@@ -27,7 +27,6 @@ UPSTREAM_AGENT3 = (
 INPUT_FILE = PROJECT_ROOT / "output" / "get_mediator.jsonl"
 OUTPUT_FILE = PROJECT_ROOT / "output" / "reasoner_ds.jsonl"
 
-CACHE_DIR = PROJECT_ROOT / "api_cache" / "dreci"
 
 # 0 means process all samples
 SAMPLE_LIMIT = int(os.getenv("REASONER_LIMIT", "5"))
@@ -102,7 +101,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from common.llm_cache import LLMCache
 
-cache = LLMCache(str(CACHE_DIR))
+cache = LLMCache()
 
 
 # ============================================================

@@ -2,13 +2,20 @@ import os
 import json
 import hashlib
 import time
+from pathlib import Path
 
 class LLMCache:
-    def __init__(self, cache_dir = "api_cache"):
-        self.cache_dir = cache_dir
+    def __init__(self, cache_dir=None):
+        if cache_dir is None:
+            drive_dir = os.getenv("ECI_DRIVE_DIR")
+            if not drive_dir:
+                raise ValueError("ECI_DRIVE_DIR environment variable is not set")
 
-        if not os.path.exists(self.cache_dir):
-            os.makedirs(self.cache_dir)
+            cache_dir = Path(drive_dir) / "api_cache" / "dreci"
+
+        self.cache_dir = Path(cache_dir)
+        os.makedirs(self.cache_dir, exist_ok=True)
+
 
     def make_key(self, model, messages, params):
         data = {"model": model, "messages": messages, "params": params}
@@ -30,10 +37,10 @@ class LLMCache:
             return data
 
 
-    def put(self, key, response, input_token = 0, output_token = 0 ):
+    def put(self, key, response, input_tokens = 0, output_tokens = 0 ):
         path = os.path.join(self.cache_dir, key + ".json")
 
-        data = {"response": response, "input_token": input_token, "output_token": output_token, "timestamp": time.time()}
+        data = {"response": response, "input_tokens": input_tokens, "output_tokens": output_tokens, "timestamp": time.time()}
 
         temp_path = path + ".tmp"
 
@@ -47,18 +54,30 @@ class LLMCache:
         cached = self.get(key)
 
         if cached is not None:
-            return cached["response"], True, cached
+            metadata = {
+                "input_tokens": cached.get("input_tokens", 0),
+                "output_tokens": cached.get("output_tokens", 0)
+            }
+            return cached["response"], True, metadata
 
         response = api_call()
 
-        result = {"content": response.choices[0].message.content}
+
+        result = {
+            "content": response.choices[0].message.content,
+            "model": getattr(response, "model", None)
+        }
 
         usage = getattr(response, "usage", None)
 
-        input_token = getattr(usage, "prompt_tokens", 0) or 0
+        input_tokens = getattr(usage, "prompt_tokens", 0) or 0
+        output_tokens = getattr(usage, "completion_tokens", 0) or 0
 
-        output_token = getattr(usage, "completion_tokens", 0) or 0
+        self.put(key, result, input_tokens, output_tokens)
 
-        self.put(key, result, input_token, output_token)
+        metadata = {
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens
+        }
 
-        return result, False, {"input_tokens": input_token, "output_tokens": output_token}
+        return result, False, metadata

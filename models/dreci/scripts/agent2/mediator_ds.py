@@ -1,9 +1,9 @@
-
 import os
 import sys
 import json
 import time
 import importlib.util
+import argparse
 from pathlib import Path
 
 from tqdm import tqdm
@@ -19,7 +19,6 @@ sys.path.insert(0, str(PROJECT_ROOT))
 INPUT_FILE = PROJECT_ROOT / "output" / "explorer_choose.jsonl"
 OUTPUT_FILE = PROJECT_ROOT / "output" / "mediator_ds.jsonl"
 
-CACHE_DIR = PROJECT_ROOT / "api_cache" / "dreci"
 
 UPSTREAM_PROMPT = (
     PROJECT_ROOT
@@ -74,7 +73,7 @@ client = OpenAI(
 
 from common.llm_cache import LLMCache
 
-cache = LLMCache(str(CACHE_DIR))
+cache = LLMCache()
 
 
 

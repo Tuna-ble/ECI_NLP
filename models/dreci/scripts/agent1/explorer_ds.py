@@ -1,15 +1,30 @@
+import argparse
 import os
 import sys
 import json
 import time
 import requests
 from pathlib import Path
-
+import importlib.util
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from tqdm import tqdm
-import prompt
+PROMPT_PATH = (
+    PROJECT_ROOT
+    / "models"
+    / "dreci"
+    / "upstream"
+    / "agent1"
+    / "prompt.py"
+)
+
+spec = importlib.util.spec_from_file_location(
+    "dreci_explorer_prompt",
+    PROMPT_PATH
+)
+prompt = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(prompt)
 from dotenv import load_dotenv
 from openai import OpenAI
 from common.llm_cache import LLMCache
@@ -17,7 +32,7 @@ from common.llm_cache import LLMCache
 load_dotenv()
 
 
-cache = LLMCache("api_cache/dreci")
+cache = LLMCache()
 
 provider = os.getenv("LLM_PROVIDER")
 model_name = os.getenv("LLM_MODEL_NAME")
@@ -129,15 +144,27 @@ def is_connected():
         return False
 
 
-input_file_path = (
-        PROJECT_ROOT
-        / "models"
-        / "dreci"
-        / "upstream"
-        / "data"
-        / "ESC"
-        / "intra_sent_causality.json"
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--input",
+    type=Path,
+    default=None,
+    help="Path to ESC intra-sentence dataset"
 )
+args = parser.parse_args()
+
+drive_dir = os.getenv("ECI_DRIVE_DIR")
+
+if args.input:
+    input_file_path = args.input
+elif drive_dir:
+    input_file_path = Path(drive_dir) / "intra_sent_causality.json"
+else:
+    raise ValueError(
+        "Provide --input or configure ECI_DRIVE_DIR"
+    )
 
 if not input_file_path.exists():
     raise FileNotFoundError(
