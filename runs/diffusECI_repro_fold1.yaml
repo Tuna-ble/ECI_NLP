@@ -1,0 +1,35 @@
+# Reproduce DiffusECI on ESC v0.9, fold 1 (W2-TV1-01). Format: runs/TEMPLATE.yaml (branch tv4/w1-contracts).
+# DRAFT: sessions 1-3 filled; session 4 (TV4, epochs 27-34 + test) still running -> fields marked TODO.
+# Sources: Kaggle notebook diffuseci-fold0, Versions 1-4, cell 6 output (run_meta.txt, tail of train.log).
+model: diffusECI
+setting: original
+data: esc_v0.9                 # tommasoc80/EventStoryLine@46edefe, annotated_data/v0.9
+upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3
+repo_commit: 378d134           # sessions 2-4; session 1 used 28bb078 (only docs / run card changed in between)
+fold: 1                        # plan numbering; = upstream fold 0 (dev_md5 0373a1c920 in every session)
+seed: 1741                     # main.py:59
+hardware: {gpu: "Tesla T4 15360 MiB", ram_gb: 29, platform: "Kaggle"}   # TODO(verify) ram_gb: Kaggle GPU machine RAM
+time: {train_min: TODO, infer_min: TODO}   # sessions 1-3: 589 + 533 + 545 = 1667 min (train + dev val); session 4 TODO
+params: {total: 433270000, trainable: 433270000}   # same model as runs/diffusECI_smoke.yaml
+peak_vram_gb: 14.53            # 14,877 MiB (session 2); session 1 14,687 MiB; session 4 TODO
+checkpoint: "Kaggle output of notebook diffuseci-fold0 (latest version): /kaggle/working/ECI_NLP/diffusECI/runs/v0.9_intra_inter_fold0/experiments/ (best: epoch=17-hp_metric=0.63.ckpt unless session 4 improves)"
+log: "same run dir: train.log, run_meta.txt, gpu_mem_s<N>.csv, ram_mem_s<N>.csv"
+llm: null
+sessions:
+  - {n: 1, version: 1, account: TV1, repo_commit: 28bb078, epochs: "0-9",   minutes: 589, exit: 3, peak_vram_mib: 14687, peak_ram_gb: 10.0}
+  - {n: 2, version: 2, account: TV1, repo_commit: 378d134, epochs: "10-17", minutes: 533, exit: 3, peak_vram_mib: 14877, peak_ram_gb: 19.7}
+  - {n: 3, version: 3, account: TV1, repo_commit: 378d134, epochs: "18-26", minutes: 545, exit: 3, peak_ram_gb: 19.5, budget_min: 570}
+  - {n: 4, version: 4, account: TV4, repo_commit: 378d134, epochs: "27-34 + test", minutes: TODO, exit: TODO, budget_min: 600}
+results:                       # repo metric (+1 smoothing, trainer.py:121-136); report table uses eval/eval.py on per-pair predictions
+  dev_f1_best: 0.6325          # epoch 17, P 0.607, R 0.660 (TODO: update if session 4 finds a better epoch)
+  dev_f1_per_epoch_session1: [0.552, 0.579, 0.599, 0.573, 0.609, 0.603, 0.602, 0.596, 0.607, 0.600]
+  test_f1: TODO                # "RESULT IN FOLD 0" in train.log
+notes: >-
+  mode intra_inter (--intra --inter), roberta-large, hyper-parameters of params.log:28-35 (scripts/run_fold.sh),
+  35 epochs, --batch_size 8 --gradient_accumulation_steps 2 (effective 16; batch 16 OOM on T4), fp16.
+  One run for fold 0 only (TV4 decision 2026-11-14); Intra / Inter are obtained by filtering per-pair predictions
+  by pair_type (scripts/predict_pairs.py), which differs from the original protocol (separate runs).
+  Run split over 4 Kaggle sessions with patch P4 (last.ckpt resume, DIFFUSECI_TIME_BUDGET_MIN -> exit 3 PAUSED);
+  each session restores the output of the previous version; Lightning does not save RNG state, so shuffling and
+  dropout after each resume differ from an uninterrupted run. One epoch ~62-65 min incl. dev validation
+  (6,281 steps). Peak host RAM 19.7 GB rules out Colab free (12.7 GB).
