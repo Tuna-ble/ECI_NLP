@@ -19,19 +19,31 @@
 #   DIFFUSECI_TIME_BUDGET_MIN  stop at an epoch boundary before this many minutes, exit 3
 #                  (rerun with the same RUN_TAG continues from last.ckpt)    (default: no limit)
 #   LOAD_CKPT      test only: evaluate this .ckpt on the test topics, no training (default: unset)
+#   MANIFEST_DIR   setting "manifest": read documents/pairs/splits from this folder through
+#                  adapters/from_manifest.py instead of ESC (ESC_DIR not needed)       (default: unset)
+#   MANIFEST_FOLD  manifest fold 1..5, with MANIFEST_DIR; one fold per run (N_FOLD forced to 1)
 set -euo pipefail
 
 MODE=${1:?"mode: intra_inter | intra | inter"}; shift
 HERE=$(cd "$(dirname "$0")" && pwd)
 UPSTREAM=$(cd "$HERE/../upstream" && pwd)
-: "${ESC_DIR:?set ESC_DIR}" "${ECI_DRIVE_DIR:?set ECI_DRIVE_DIR}"
+if [ -n "${MANIFEST_DIR:-}" ]; then
+  : "${MANIFEST_FOLD:?set MANIFEST_FOLD (1..5)}"
+  MANIFEST_DIR=$(cd "$MANIFEST_DIR" && pwd)
+  N_FOLD=1
+  ENTRY=("$HERE/../adapters/from_manifest.py" --manifest "$MANIFEST_DIR" --fold "$MANIFEST_FOLD" --run --)
+else
+  : "${ESC_DIR:?set ESC_DIR}"
+  ENTRY=("$UPSTREAM/main.py")
+fi
+: "${ECI_DRIVE_DIR:?set ECI_DRIVE_DIR}"
 PYTHON=${PYTHON:-python}
 N_FOLD=${N_FOLD:-1}
 MODEL=${MODEL:-roberta-large}
 RUN_TAG=${RUN_TAG:-$(date +%Y%m%d-%H%M)}
 CACHE_ROOT=${CACHE_ROOT:-/content/cache}
 export DIFFUSECI_SKIP_TRANKIT=${DIFFUSECI_SKIP_TRANKIT:-1}
-export ESC_DIR
+export ESC_DIR=${ESC_DIR:-}
 # HF hub cache uses symlinks, which Google Drive does not support -> keep it on local disk
 HF_CACHE=${HF_CACHE:-/content/hf_cache}
 export TRANKIT_CACHE=${TRANKIT_CACHE:-$ECI_DRIVE_DIR/trankit_cache}
@@ -57,7 +69,11 @@ case "$MODE" in
   *) echo "unknown mode: $MODE"; exit 1 ;;
 esac
 
-DATA_TAG=$(basename "$ESC_DIR")                     # v0.9 / v1.5
+if [ -n "${MANIFEST_DIR:-}" ]; then                 # e.g. manifest1.0_fold3
+  DATA_TAG="manifest$(cat "$MANIFEST_DIR/VERSION" 2>/dev/null | tr -d '[:space:]' || true)_fold$MANIFEST_FOLD"
+else
+  DATA_TAG=$(basename "$ESC_DIR")                   # v0.9 / v1.5
+fi
 RUN_DIR="$ECI_DRIVE_DIR/diffusECI/runs/${DATA_TAG}_${MODE}_${RUN_TAG}"
 # upstream cache key is only "<data>_intra_<b>_inter_<b>_fold_<k>": keep versions/models apart
 CACHE="$CACHE_ROOT/diffusECI/${DATA_TAG}_${MODEL}_splitP3"   # new name: P3 changed the split
@@ -77,7 +93,7 @@ EOF
 SESSION=$(( $(grep -c '^=== session' "$RUN_DIR/run_meta.txt" 2>/dev/null || true) + 1 ))
 {
   echo "=== session $SESSION ==="
-  echo "mode: $MODE"; echo "data: $DATA_TAG ($ESC_DIR)"; echo "model: $MODEL"; echo "n_fold: $N_FOLD"
+  echo "mode: $MODE"; echo "data: $DATA_TAG (${MANIFEST_DIR:-$ESC_DIR})"; echo "model: $MODEL"; echo "n_fold: $N_FOLD"
   echo "repo_commit: $(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "start: $(date -Is)"
   echo "extra_args: $*"
@@ -105,7 +121,7 @@ cd "$RUN_DIR"   # main.py writes result_*.log into the current directory
 START=$(date +%s)
 set +e   # keep going on failure so run_meta.txt still gets exit status / VRAM
 # shellcheck disable=SC2086
-"$PYTHON" "$UPSTREAM/main.py" --data_name ESL $FLAGS $RUN_FLAGS \
+"$PYTHON" "${ENTRY[@]}" --data_name ESL $FLAGS $RUN_FLAGS \
   --model_name "$MODEL" --batch_size 16 --label_max_len 16 --devices 0 \
   $HP \
   --config_file "$RUN_DIR/config.ini" \
