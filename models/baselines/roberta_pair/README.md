@@ -1,6 +1,6 @@
 # Baseline RoBERTa (`roberta_base`, W3-TV1-03)
 
-Baseline này là **DiffusECI bỏ diffusion**, tương ứng ablation "RoBERTa" trong paper (Table 3: P 39.3 / R 45.5 / F1 42.2, Intra+Inter, ESC v0.9). Mô hình lấy vector của hai trigger ở lớp cuối encoder, nối lại, rồi cho qua MLP 2 lớp (`predictor`) như DiffusECI. Nó dùng **chính nhánh không diffusion có sẵn trong mã gốc** (`trainer.py:200-202` train, `231-233` val, `292-294` test). Dữ liệu, cửa sổ ngữ cảnh, siêu tham số và độ đo đều giống DiffusECI, nên chênh lệch giữa hai mô hình chỉ đến từ khối diffusion.
+Baseline này là **DiffusECI bỏ diffusion**, backbone **`roberta-base`** (TV4 chốt 2026-11-16). Báo cáo trình bày nó là **baseline PLM-base, không gọi là ablation** của DiffusECI, vì lần chạy DiffusECI dùng `roberta-large`. Mốc tham khảo gần nhất là ablation "RoBERTa" của paper (Table 3: P 39.3 / R 45.5 / F1 42.2, Intra+Inter, ESC v0.9), nhiều khả năng cũng dùng base. Mô hình lấy vector của hai trigger ở lớp cuối encoder, nối lại, rồi cho qua MLP 2 lớp (`predictor`) như DiffusECI. Nó dùng **chính nhánh không diffusion có sẵn trong mã gốc** (`trainer.py:200-202` train, `231-233` val, `292-294` test). Dữ liệu, cửa sổ ngữ cảnh, siêu tham số và độ đo đều giống DiffusECI; khác biệt là khối diffusion và backbone (base so với large).
 
 ## Vì sao cần wrapper, không sửa upstream
 
@@ -22,7 +22,7 @@ python models/diffusECI/adapters/to_predictions.py --model-id roberta_base --man
     --input ... --out predictions/roberta_base/fold1.jsonl
 ```
 
-Thư mục run có tiền tố `roberta_`. Run card: `runs/roberta_base_fold<k>.yaml`.
+Thư mục run có tiền tố `roberta_`. Khi `BASELINE=roberta`, `run_fold.sh` mặc định `MODEL=roberta-base` (đặt `MODEL` để đổi). Run card: `runs/roberta_base_fold<k>.yaml`.
 
 ## Kiểm tra
 
@@ -35,8 +35,7 @@ Thư mục run có tiền tố `roberta_`. Run card: `runs/roberta_base_fold<k>.
 
 Test này bắt được một lỗi trong bản đầu của wrapper. Lightning lưu tham số khởi tạo theo chữ ký `__init__`, nên `__init__` thay thế phải nhận `params` như bản gốc; nếu không, checkpoint không nạp lại được.
 
-## Cần TV4 xác nhận
+## Tham số và chi phí
 
-- **Backbone:** ID trong giao ước là `roberta_base`, nhưng NOTES.md mục 11.1 chốt baseline dùng **cùng backbone `roberta-large`** với DiffusECI, để ablation có ý nghĩa. Paper ghi encoder là base, còn mã của paper dùng large. Mặc định `run_fold.sh` là `MODEL=roberta-large`; muốn chạy base thì đặt `MODEL=roberta-base`.
-- **Chi phí GPU:** chưa đo. Mỗi bước train bỏ được encoder cho câu nhãn và mạng diffusion, và val/test không còn lấy mẫu DDIM 100 bước (khoảng 13 phút/epoch với DiffusECI). Vì vậy baseline sẽ nhanh hơn DiffusECI (khoảng 62 phút/epoch trên T4), nhưng 35 epoch × 5 fold vẫn là nhiều chục giờ GPU.
-- Mạng diffusion vẫn được khởi tạo, không dùng và không có gradient. Vì vậy tóm tắt tham số của Lightning vẫn tính cả nó; run card ghi số tham số thực dùng.
+- **Số tham số** (đếm bằng cách dựng `DiffusIEModel` với cấu hình `roberta-base`): tổng 168.527.618 (Lightning sẽ báo số này), nhưng **thực dùng 125.827.586** = encoder 124.645.632 + `predictor` 1.181.954. Mạng diffusion (39,2 M) và `proj` (3,5 M) vẫn được khởi tạo nhưng không dùng và không có gradient. Run card ghi số thực dùng và ghi chú số của Lightning.
+- **Chi phí GPU:** chưa đo. Mỗi bước train bỏ được encoder cho câu nhãn và mạng diffusion, và val/test không còn lấy mẫu DDIM 100 bước (khoảng 13 phút/epoch với DiffusECI). Encoder base cũng nhỏ hơn large khoảng 3 lần. Vì vậy baseline sẽ nhanh hơn nhiều so với DiffusECI (khoảng 62 phút/epoch trên T4); cần đo ở lần chạy đầu để TV4 lập ngân sách 5 fold.

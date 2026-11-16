@@ -154,7 +154,7 @@ Nhánh không diffusion có sẵn trong code: `predictor(concat(h_e1, h_e2))` (`
 2. dùng `--encoder_warm_up` ≥ tổng epoch **và** đặt `use_diff=False` trước khi test.
 Phương án 1 rõ ràng hơn. Lưu ý mô-đun diffusion vẫn được khởi tạo (tốn VRAM, không ảnh hưởng kết quả).
 
-**Đã làm (2026-11-16):** `models/baselines/roberta_pair/no_diffusion.py` theo phương án 1 (vá lớp trong bộ nhớ, không sửa upstream), chạy bằng `BASELINE=roberta bash scripts/run_fold.sh ...`; dự đoán bằng `predict_pairs.py --no-diffusion`, model ID `roberta_base`. Test CPU trên `trainer.py` gốc (`test_no_diffusion.py`): mã gốc gọi mạng diffusion 48 lần và `use_diff = True` sau `load_from_checkpoint` (**xác nhận mục 0.5**); có wrapper thì 0 lần. Chi tiết và câu hỏi cho TV4 (backbone base hay large): `models/baselines/roberta_pair/README.md`.
+**Đã làm (2026-11-16):** `models/baselines/roberta_pair/no_diffusion.py` theo phương án 1 (vá lớp trong bộ nhớ, không sửa upstream), chạy bằng `BASELINE=roberta bash scripts/run_fold.sh ...`; dự đoán bằng `predict_pairs.py --no-diffusion`, model ID `roberta_base`. Test CPU trên `trainer.py` gốc (`test_no_diffusion.py`): mã gốc gọi mạng diffusion 48 lần và `use_diff = True` sau `load_from_checkpoint` (**xác nhận mục 0.5**); có wrapper thì 0 lần. Backbone: TV4 chốt 2026-11-16 giữ **`roberta-base`** (baseline PLM-base, không gọi là ablation; mục 11.1), `run_fold.sh` mặc định base khi `BASELINE=roberta`. Chi tiết: `models/baselines/roberta_pair/README.md`.
 
 ## 10. Chạy trên v0.9 / v1.5 / manifest của nhóm cần gì
 
