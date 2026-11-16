@@ -23,6 +23,8 @@ SPLITS_FILE = "splits.json"
 DOCUMENT_FIELDS = ("doc_id", "topic", "sentences", "events")
 EVENT_FIELDS = ("event_id", "sent_id", "token_start", "token_end", "trigger")
 PAIR_FIELDS = ("doc_id", "e1", "e2", "pair_type", "sent_dist", "label")
+PAIR_OPTIONAL_FIELDS = ("source",)  # only on label-1 pairs: where the causal label comes from
+LABEL_SOURCES = ("xml", "tab")
 SPLITS_FIELDS = ("version", "dataset", "dev_topics", "folds", "llm_subset")
 FOLD_FIELDS = ("fold", "train_docs", "test_docs")
 N_FOLDS = 5
@@ -99,13 +101,13 @@ def _is_int(x):
     return isinstance(x, int) and not isinstance(x, bool)
 
 
-def _check_fields(obj, fields, where, errors):
-    # type: (Any, Tuple[str, ...], str, List[str]) -> bool
+def _check_fields(obj, fields, where, errors, optional=()):
+    # type: (Any, Tuple[str, ...], str, List[str], Tuple[str, ...]) -> bool
     if not isinstance(obj, dict):
         errors.append("%s: expected an object, got %s" % (where, type(obj).__name__))
         return False
     missing = [k for k in fields if k not in obj]
-    extra = sorted(k for k in obj if k not in fields)
+    extra = sorted(k for k in obj if k not in fields and k not in optional)
     if missing:
         errors.append("%s: missing fields %s" % (where, missing))
     if extra:
@@ -171,7 +173,7 @@ def validate_pairs(pairs, docs):
     seen = set()
     for i, p in enumerate(pairs):
         where = "pairs[%d]" % i
-        if not _check_fields(p, PAIR_FIELDS, where, errors):
+        if not _check_fields(p, PAIR_FIELDS, where, errors, PAIR_OPTIONAL_FIELDS):
             continue
         ev = events.get(p["doc_id"])
         if ev is None:
@@ -193,6 +195,10 @@ def validate_pairs(pairs, docs):
             errors.append("%s: sent_dist %r, expected %d" % (where, p["sent_dist"], dist))
         if not _is_int(p["label"]) or p["label"] not in (0, 1):
             errors.append("%s: label must be 0 or 1" % where)
+        elif p["label"] == 1 and p.get("source") not in LABEL_SOURCES:
+            errors.append("%s: label-1 pair needs source in %s, got %r" % (where, LABEL_SOURCES, p.get("source")))
+        elif p["label"] == 0 and "source" in p:
+            errors.append("%s: source is only allowed on label-1 pairs" % where)
     return errors
 
 

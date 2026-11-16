@@ -1,10 +1,12 @@
 """Download EventStoryLine (ESC) v1.5 and v0.9 into data/raw/ and verify SHA256 checksums.
 
 The ESC repository (github.com/tommasoc80/EventStoryLine) is fetched with git (partial, sparse clone) at a pinned
-commit; only the CAT-XML folders are copied:
+commit; only these folders are copied:
 
-    annotated_data/v1.5/  ->  data/raw/esc_v1.5/
-    annotated_data/v0.9/  ->  data/raw/esc_v0.9/
+    annotated_data/v1.5/                                         ->  data/raw/esc_v1.5/      (CAT-XML)
+    annotated_data/v0.9/                                         ->  data/raw/esc_v0.9/
+    evaluation_format/full_corpus/v1.5/event_mentions_extended/  ->  data/raw/esc_v1.5_tab/  (.tab: PLOT_LINK
+    evaluation_format/full_corpus/v0.9/event_mentions_extended/  ->  data/raw/esc_v0.9_tab/   extended by ECB+ coref)
 
 Usage (from the ECI_NLP root):
     python -m data.scripts.download_esc --version all
@@ -21,11 +23,17 @@ import stat
 import subprocess
 import sys
 import tempfile
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 ESC_REPO_URL = "https://github.com/tommasoc80/EventStoryLine.git"
 ESC_COMMIT = "46edefee5e82e0917b823abe0a18bf8c7770f15c"  # HEAD of master on 2026-11-08
-VERSIONS = {"v1.5": "annotated_data/v1.5", "v0.9": "annotated_data/v0.9"}
+# version -> [(folder in the ESC repo, folder under data/raw/)]
+VERSIONS = {
+    "v1.5": [("annotated_data/v1.5", "esc_v1.5"),
+             ("evaluation_format/full_corpus/v1.5/event_mentions_extended", "esc_v1.5_tab")],
+    "v0.9": [("annotated_data/v0.9", "esc_v0.9"),
+             ("evaluation_format/full_corpus/v0.9/event_mentions_extended", "esc_v0.9_tab")],
+}  # type: Dict[str, List[Tuple[str, str]]]
 SKIP_NAMES = {".DS_Store"}  # macOS metadata shipped in the ESC repo; not data
 
 log = logging.getLogger("download_esc")
@@ -62,16 +70,16 @@ def fetch_esc(clone_dir, repo_url, commit, versions):
              "--config", "core.autocrlf=false", "--config", "core.eol=lf",
              repo_url, clone_dir])
     run_git(["sparse-checkout", "init", "--cone"], cwd=clone_dir)
-    run_git(["sparse-checkout", "set"] + [VERSIONS[v] for v in versions], cwd=clone_dir)
+    run_git(["sparse-checkout", "set"] + [repo for v in versions for repo, _ in VERSIONS[v]], cwd=clone_dir)
     run_git(["checkout", "--quiet", commit], cwd=clone_dir)
 
 
-def copy_version(clone_dir, version, raw_dir):
-    # type: (str, str, str) -> str
-    src = os.path.join(clone_dir, *VERSIONS[version].split("/"))
+def copy_folder(clone_dir, repo_folder, raw_dir, local_name):
+    # type: (str, str, str, str) -> str
+    src = os.path.join(clone_dir, *repo_folder.split("/"))
     if not os.path.isdir(src):
-        sys.exit("folder %s not found in ESC repo at the pinned commit" % VERSIONS[version])
-    dst = os.path.join(raw_dir, "esc_" + version)
+        sys.exit("folder %s not found in ESC repo at the pinned commit" % repo_folder)
+    dst = os.path.join(raw_dir, local_name)
     remove_tree(dst)
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*SKIP_NAMES))
     return dst
@@ -86,10 +94,10 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def hash_tree(raw_dir, version):
+def hash_tree(raw_dir, local_name):
     # type: (str, str) -> Dict[str, str]
-    """Map 'esc_<version>/<relative path>' (forward slashes) -> sha256 for every file of one version."""
-    base = os.path.join(raw_dir, "esc_" + version)
+    """Map '<local_name>/<relative path>' (forward slashes) -> sha256 for every file of one data/raw/ folder."""
+    base = os.path.join(raw_dir, local_name)
     out = {}  # type: Dict[str, str]
     for root, dirs, files in os.walk(base):
         dirs.sort()
@@ -129,12 +137,12 @@ def write_checksums(path, sums, commit):
             f.write("%s  %s\n" % (sums[rel], rel))
 
 
-def verify(version, actual, expected):
+def verify(local_name, actual, expected):
     # type: (str, Dict[str, str], Dict[str, str]) -> bool
-    prefix = "esc_%s/" % version
+    prefix = local_name + "/"
     exp = {k: v for k, v in expected.items() if k.startswith(prefix)}
     if not exp:
-        log.error("%s: no entries in checksum file; run with --update-checksums first (TV4)", version)
+        log.error("%s: no entries in checksum file; run with --update-checksums first (TV4)", local_name)
         return False
     missing = sorted(set(exp) - set(actual))
     extra = sorted(set(actual) - set(exp))
@@ -145,7 +153,7 @@ def verify(version, actual, expected):
         if len(items) > 10:
             log.error("... and %d more %s files", len(items) - 10, kind)
     ok = not (missing or extra or changed)
-    log.info("%s: %d files, checksum %s", version, len(actual), "OK" if ok else "FAILED")
+    log.info("%s: %d files, checksum %s", local_name, len(actual), "OK" if ok else "FAILED")
     return ok
 
 
@@ -164,6 +172,7 @@ def main(argv=None):
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(levelname)s %(message)s")
 
     versions = ["v1.5", "v0.9"] if args.version == "all" else [args.version]
+    folders = [f for v in versions for f in VERSIONS[v]]
     if not os.path.isdir(args.raw_dir):
         os.makedirs(args.raw_dir)
 
@@ -172,26 +181,26 @@ def main(argv=None):
         clone_dir = os.path.join(tmp, "EventStoryLine")
         log.info("fetching %s @ %s", args.repo_url, args.commit[:10])
         fetch_esc(clone_dir, args.repo_url, args.commit, versions)
-        for v in versions:
-            dst = copy_version(clone_dir, v, args.raw_dir)
-            log.info("%s -> %s", VERSIONS[v], dst)
+        for repo_folder, local_name in folders:
+            dst = copy_folder(clone_dir, repo_folder, args.raw_dir, local_name)
+            log.info("%s -> %s", repo_folder, dst)
     finally:
         remove_tree(tmp)
 
     expected = read_checksums(args.checksums)
-    actual = {}  # type: Dict[str, str]
-    for v in versions:
-        actual[v] = hash_tree(args.raw_dir, v)
+    actual = {}  # type: Dict[str, Dict[str, str]]
+    for _, local_name in folders:
+        actual[local_name] = hash_tree(args.raw_dir, local_name)
 
     if args.update_checksums:
-        merged = {k: h for k, h in expected.items() if not any(k.startswith("esc_%s/" % v) for v in versions)}
-        for v in versions:
-            merged.update(actual[v])
+        merged = {k: h for k, h in expected.items() if not any(k.startswith(n + "/") for _, n in folders)}
+        for _, local_name in folders:
+            merged.update(actual[local_name])
         write_checksums(args.checksums, merged, args.commit)
         log.info("wrote %d entries to %s", len(merged), args.checksums)
         return 0
 
-    ok = all([verify(v, actual[v], expected) for v in versions])
+    ok = all([verify(n, actual[n], expected) for _, n in folders])
     return 0 if ok else 1
 
 

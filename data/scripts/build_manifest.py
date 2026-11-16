@@ -3,14 +3,22 @@
     python -m data.scripts.build_manifest --esc-version v1.5   # -> data/manifest/          (main manifest)
     python -m data.scripts.build_manifest --esc-version v0.9   # -> data/checks/manifest_v0.9/  (pair-rule check only)
 
-Draft rules of manifest v0.1 (pair rule and fold assignment are NOT final, see data/README.md):
+Draft rules of manifest v0.2 (fold assignment is NOT final, see data/README.md):
 - event   = markable ACTION_* / NEG_ACTION_* with at least one token_anchor; span = first..last anchor (inclusive)
-- pairs   = every unordered pair of events in a document (no coreference expansion), e1 before e2
-- label   = 1 iff a PLOT_LINK with relType PRECONDITION or FALLING_ACTION joins the two events (either direction)
+- pairs   = every unordered pair of events in a document, e1 before e2
+- label   = 1 iff the two events are joined (either direction) by a causal link (relType PRECONDITION or
+            FALLING_ACTION) from EITHER source, as in the DiffusECI reader (diffus_ie/data_modules/data_reader.py):
+              xml: PLOT_LINK in the CAT-XML file
+              tab: line of evaluation_format/full_corpus/<v>/event_mentions_extended/<topic>/<doc>.tab, i.e. PLOT_LINK
+                   extended by ECB+ event coreference. A .tab mention is matched to the first event (XML order) whose
+                   token_anchor t_ids (in XML order) are exactly the mention's t_ids; unmatched lines are skipped
+                   and counted.
+- source  = only on label-1 pairs: "xml" if the pair has an XML link, else "tab"
 - splits  = topics sorted numerically; last 2 -> dev; the other 20 -> 5 folds of 4 consecutive topics
             TODO(verify): compare fold assignment with DiffusECI / iLIF code in week 2.
 
-Python 3.7+, standard library only. Reads data/raw/esc_<version>/ (see data/scripts/download_esc.py).
+Python 3.7+, standard library only. Reads data/raw/esc_<version>/ and data/raw/esc_<version>_tab/
+(see data/scripts/download_esc.py). --no-tab gives the XML-only labels of manifest v0.1, for comparison.
 """
 import argparse
 import collections
@@ -26,16 +34,17 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from common import manifest_io
 
-MANIFEST_VERSION = "0.1"
+MANIFEST_VERSION = "0.2"
 CAUSAL_RELTYPES = ("PRECONDITION", "FALLING_ACTION")
 EVENT_TAG_PREFIXES = ("ACTION_", "NEG_ACTION_")
 N_DEV_TOPICS = 2
 N_FOLDS = manifest_io.N_FOLDS
+PAIR_TYPES = manifest_io.PAIR_TYPES
 LLM_SUBSET_FOLD = 1
 LLM_SUBSET_SEED = 42
 DEFAULT_OUT = {"v1.5": os.path.join("data", "manifest"), "v0.9": os.path.join("data", "checks", "manifest_v0.9")}
 DATASET_NAME = {"v1.5": "ESC v1.5", "v0.9": "ESC v0.9"}
-# Numbers reported by the papers for ESC v0.9 (sprint 1, card W1-TV4-03); the inter figure is approximate.
+# Numbers reported by the papers for ESC v0.9 (sprint 1, card W1-TV4-03).
 PAPER_V09 = collections.OrderedDict([("documents", 258), ("topics", 22), ("events", 5334),
                                      ("causal_intra", 1770), ("causal_inter", 3855)])
 
@@ -54,8 +63,8 @@ def doc_sort_key(path):
 
 
 def parse_document(path, topic):
-    # type: (str, str) -> Tuple[Dict[str, Any], List[Dict[str, Any]], Dict[str, Any]]
-    """Return (document row, causal links, per-document counters)."""
+    # type: (str, str) -> Tuple[Dict[str, Any], List[Dict[str, Any]], Dict[str, Any], Dict[Tuple[int, ...], str]]
+    """Return (document row, causal XML links, per-document counters, {anchor t_ids in XML order: event_id})."""
     root = ET.parse(path).getroot()
     doc_name = root.get("doc_name") or os.path.basename(path)
     doc_id = doc_name[:-len(".xml")] if doc_name.endswith(".xml") else doc_name
@@ -76,6 +85,8 @@ def parse_document(path, topic):
         sentences.append([row[n] for n in range(len(row))])
 
     raw_events = []  # type: List[Tuple[int, int, int, int, str, str]]
+    span_of_mid = {}  # type: Dict[str, Tuple[int, ...]]
+    mids_in_order = []  # type: List[str]
     counters = collections.Counter()  # type: Dict[str, int]
     for m in root.find("Markables"):
         if not m.tag.startswith(EVENT_TAG_PREFIXES):
@@ -92,6 +103,8 @@ def parse_document(path, topic):
             counters["events_non_contiguous"] += 1
         trigger = " ".join(a[2] for a in sorted(anchors, key=lambda a: a[1]))
         raw_events.append((anchors[0][0], nums[0], nums[-1], int(m.get("m_id")), m.get("m_id"), trigger))
+        span_of_mid[m.get("m_id")] = tuple(int(a.get("t_id")) for a in m.findall("token_anchor"))
+        mids_in_order.append(m.get("m_id"))
     raw_events.sort()
 
     events = []  # type: List[Dict[str, Any]]
@@ -119,33 +132,77 @@ def parse_document(path, topic):
         if e1 is None or e2 is None or e1 == e2:
             counters["causal_links_skipped_not_event_pair"] += 1
             continue
-        links.append({"e1": e1, "e2": e2, "relType": rel, "origin": origin})
+        links.append({"e1": e1, "e2": e2, "relType": rel, "origin": origin, "source": "xml"})
+
+    # .tab mentions are matched like DiffusECI's find_m_id: first event (XML order) with exactly these anchors
+    eid_of_span = {}  # type: Dict[Tuple[int, ...], str]
+    for mid in mids_in_order:
+        eid_of_span.setdefault(span_of_mid[mid], eid_of_mid[mid])
 
     doc = collections.OrderedDict([("doc_id", doc_id), ("topic", topic), ("sentences", sentences),
                                    ("events", events)])
-    return doc, links, counters
+    return doc, links, counters, eid_of_span
+
+
+def read_tab_links(path, eid_of_span):
+    # type: (str, Dict[Tuple[int, ...], str]) -> Tuple[List[Dict[str, Any]], Dict[str, int]]
+    """Causal links of one .tab file; each line is '<t_id>_<t_id>...<TAB><t_id>_...<TAB><relType>'."""
+    links = []  # type: List[Dict[str, Any]]
+    counters = collections.Counter()  # type: Dict[str, int]
+    with open(path, encoding="utf-8") as f:
+        for lineno, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            parts = line.rstrip("\r\n").split("\t")
+            if len(parts) != 3:
+                raise ValueError("%s:%d: expected 3 tab-separated fields" % (path, lineno))
+            counters["tab_lines"] += 1
+            rel = parts[2].strip()
+            if rel not in CAUSAL_RELTYPES:
+                counters["tab_lines_reltype_" + (rel or "EMPTY")] += 1
+                continue
+            try:
+                spans = [tuple(int(t) for t in x.strip().split("_")) for x in parts[:2]]
+            except ValueError:
+                raise ValueError("%s:%d: bad token id list" % (path, lineno))
+            e1, e2 = eid_of_span.get(spans[0]), eid_of_span.get(spans[1])
+            if e1 is None or e2 is None or e1 == e2:
+                counters["tab_lines_skipped_not_event_pair"] += 1
+                continue
+            links.append({"e1": e1, "e2": e2, "relType": rel, "origin": None, "source": "tab"})
+    return links, counters
 
 
 def build_pairs(doc, links):
     # type: (Dict[str, Any], List[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], int]
-    """All unordered event pairs of a document; returns (pairs, number of duplicate causal links)."""
-    causal = set()
+    """All unordered event pairs of a document; returns (pairs, number of duplicate XML causal links).
+
+    `links` holds XML links (source "xml") and .tab links (source "tab"). A pair is positive if any link joins it;
+    its source is "xml" when at least one of those links comes from the XML file, else "tab"."""
+    source_of = {}  # type: Dict[frozenset, str]
     dup = 0
     for l in links:
         key = frozenset([l["e1"], l["e2"]])
-        if key in causal:
-            dup += 1
-        causal.add(key)
+        if l["source"] == "xml":
+            if source_of.get(key) == "xml":
+                dup += 1
+            source_of[key] = "xml"
+        else:
+            source_of.setdefault(key, "tab")
     events = doc["events"]
     pairs = []
     for i in range(len(events)):
         for j in range(i + 1, len(events)):
             a, b = events[i], events[j]
             dist = b["sent_id"] - a["sent_id"]
-            pairs.append(collections.OrderedDict([
+            src = source_of.get(frozenset([a["event_id"], b["event_id"]]))
+            row = collections.OrderedDict([
                 ("doc_id", doc["doc_id"]), ("e1", a["event_id"]), ("e2", b["event_id"]),
                 ("pair_type", "intra" if dist == 0 else "inter"), ("sent_dist", dist),
-                ("label", 1 if frozenset([a["event_id"], b["event_id"]]) in causal else 0)]))
+                ("label", 0 if src is None else 1)])
+            if src is not None:
+                row["source"] = src
+            pairs.append(row)
     return pairs, dup
 
 
@@ -185,6 +242,10 @@ def compute_stats(docs, pairs, counters, splits):
     st["causal_intra"] = sum(1 for p in pairs if p["pair_type"] == "intra" and p["label"] == 1)
     st["causal_inter"] = sum(1 for p in pairs if p["pair_type"] == "inter" and p["label"] == 1)
     st["causal_total"] = st["causal_intra"] + st["causal_inter"]
+    for t in PAIR_TYPES:
+        for src in ("xml", "tab"):
+            st["causal_%s_source_%s" % (t, src)] = sum(
+                1 for p in pairs if p["pair_type"] == t and p.get("source") == src)
     for k in sorted(counters):
         st[k] = counters[k]
     st["dev_topics"] = splits["dev_topics"]
@@ -193,13 +254,15 @@ def compute_stats(docs, pairs, counters, splits):
     return st
 
 
-def stats_markdown(stats, esc_version, ref, ref_label):
-    # type: (Dict[str, Any], str, Optional[Dict[str, Any]], str) -> str
+def stats_markdown(stats, esc_version, ref, ref_label, use_tab):
+    # type: (Dict[str, Any], str, Optional[Dict[str, Any]], str, bool) -> str
     """Markdown table of `stats`; with `ref`, add a reference column and the difference (this - ref)."""
     # ASCII only: this text is also printed to consoles that may not be UTF-8 (Windows cp1252)
     lines = ["# Manifest statistics - %s (manifest v%s)" % (DATASET_NAME[esc_version], MANIFEST_VERSION), "",
              "Generated by `python -m data.scripts.build_manifest --esc-version %s`. Do not edit by hand." % esc_version,
-             "Causal pairs are counted on the v0.1 pair rule (all event pairs, no coreference expansion).", ""]
+             ("Causal pairs: XML PLOT_LINK + .tab links (PLOT_LINK extended by ECB+ coreference); "
+              "causal_<type>_source_tab = positive pairs found only in .tab." if use_tab else
+              "Causal pairs: XML PLOT_LINK only (--no-tab, v0.1 rule; no coreference expansion)."), ""]
     if ref:
         lines += ["| Statistic | This manifest | %s | Diff |" % ref_label, "|---|---:|---:|---:|"]
     else:
@@ -237,10 +300,16 @@ def main(argv=None):
     p.add_argument("--raw-dir", default=os.path.join("data", "raw"), help="folder holding esc_v1.5/ and esc_v0.9/")
     p.add_argument("--out", default=None, help="output folder (default: data/manifest for v1.5, "
                                                "data/checks/manifest_v0.9 for v0.9)")
+    p.add_argument("--no-tab", action="store_true",
+                   help="labels from XML PLOT_LINK only (v0.1 rule); for comparison, never for the shared manifest")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 
     src = os.path.join(args.raw_dir, "esc_" + args.esc_version)
+    tab_dir = os.path.join(args.raw_dir, "esc_%s_tab" % args.esc_version)
+    if not args.no_tab and not os.path.isdir(tab_dir):
+        log.error("%s not found; run python -m data.scripts.download_esc first (or pass --no-tab)", tab_dir)
+        return 1
     out = args.out or DEFAULT_OUT[args.esc_version]
     files = sorted(glob.glob(os.path.join(src, "*", "*.xml")), key=doc_sort_key)
     if not files:
@@ -251,8 +320,16 @@ def main(argv=None):
     counters = collections.Counter()  # type: Dict[str, int]
     for f in files:
         topic = os.path.basename(os.path.dirname(f))
-        doc, links, c = parse_document(f, topic)
+        doc, links, c, eid_of_span = parse_document(f, topic)
         counters.update(c)
+        if not args.no_tab:
+            tab = os.path.join(tab_dir, topic, os.path.basename(f).replace(".xml.xml", ".tab"))
+            if os.path.exists(tab):
+                tab_links, tc = read_tab_links(tab, eid_of_span)
+                links = links + tab_links
+                counters.update(tc)
+            else:
+                counters["documents_without_tab"] += 1
         doc_pairs, dup = build_pairs(doc, links)
         counters["causal_links_duplicate_pair"] += dup
         docs.append(doc)
@@ -290,7 +367,7 @@ def main(argv=None):
             ref_label = "v0.9 (%s)" % ref_path.replace(os.sep, "/")
         else:
             log.warning("%s not found: build v0.9 first to get the v1.5 - v0.9 comparison", ref_path)
-    md = stats_markdown(stats, args.esc_version, ref, ref_label)
+    md = stats_markdown(stats, args.esc_version, ref, ref_label, not args.no_tab)
     with open(os.path.join(out, "STATS.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(md)
     sys.stdout.write(md)
