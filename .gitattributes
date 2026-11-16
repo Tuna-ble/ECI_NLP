@@ -1,0 +1,5 @@
+# Keep generated data byte-identical on every OS so SHA256SUMS match after checkout.
+data/manifest/** text eol=lf
+data/checks/** text eol=lf
+data/RAW_SHA256SUMS text eol=lf
+*.jsonl text eol=lf
