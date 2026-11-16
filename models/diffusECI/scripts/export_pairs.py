@@ -23,8 +23,11 @@ trigger is the repo's mention text (tokens from the first to the last anchor, jo
 doc_id: repo "1/1_1ecbplus" -> manifest "1_1ecbplus".
 Fold k (1..5) = upstream fold k-1; split test = topics 37 and 41 (data_preparer.py:141).
 
+Checks (exit with an error, nothing silently skipped): ESC_DIR must end in v0.9 or v1.5; the fold
+fingerprints must match SETUP.md; the totals must match EXPECTED_STATS (counts at ESC commit 46edefe).
+
 Usage (from the repo root; needs bs4, lxml, scikit-learn, tqdm; no GPU):
-  ESC_DIR=.../EventStoryLine/annotated_data/v0.9 python models/diffusECI/scripts/export_pairs.py
+  ESC_DIR=.../EventStoryLine/annotated_data/v0.9 python models/diffusECI/scripts/export_pairs.py [--folds 1 ...]
 """
 import argparse
 import collections
@@ -42,8 +45,18 @@ UPSTREAM = HERE.parent / 'upstream'
 REPO_ROOT = HERE.parents[2]
 sys.path.insert(0, str(UPSTREAM))
 
-# Fold fingerprints after patch P3 (SETUP.md), upstream fold index -> dev_md5.
-EXPECTED_DEV_MD5 = {'v0.9': ['0373a1c920', 'afebff564f', '85f61273ad', 'eb48e70624', '3451713c9e']}
+# Fold fingerprints after patch P3 (SETUP.md), upstream fold index -> dev_md5. v0.9 and v1.5 have the
+# same 258 file names, so the same split.
+_DEV_MD5 = ['0373a1c920', 'afebff564f', '85f61273ad', 'eb48e70624', '3451713c9e']
+EXPECTED_DEV_MD5 = {'v0.9': _DEV_MD5, 'v1.5': _DEV_MD5}
+# Counts of the upstream reader at ESC commit 46edefe (PR #6; same causal pairs as manifest v0.2, PR #7).
+# A difference means the upstream code or the ESC files changed.
+EXPECTED_STATS = {
+    'v0.9': {'docs': 258, 'test_docs': 25, 'examples': 70634, 'unordered_pairs': 70579,
+             'pairs_in_both_directions': 55, 'causal_unordered_intra': 1764, 'causal_unordered_inter': 3841},
+    'v1.5': {'docs': 258, 'test_docs': 25, 'examples': 66706, 'unordered_pairs': 66649,
+             'pairs_in_both_directions': 57, 'causal_unordered_intra': 2089, 'causal_unordered_inter': 4195},
+}
 
 
 def stub_missing(name, attrs):
@@ -63,7 +76,8 @@ def stub_missing(name, attrs):
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out-dir', default=str(REPO_ROOT / 'data' / 'checks'))
-    ap.add_argument('--folds', type=int, nargs='+', default=[1, 2, 3, 4, 5], help='1..5 (plan numbering)')
+    ap.add_argument('--folds', type=int, nargs='+', default=[1, 2, 3, 4, 5], choices=range(1, 6),
+                    metavar='{1..5}', help='plan numbering (= upstream fold k-1)')
     return ap.parse_args()
 
 
@@ -96,6 +110,9 @@ def main():
     if not esc_dir:
         sys.exit('set ESC_DIR to .../EventStoryLine/annotated_data/v0.9')
     version = Path(esc_dir.rstrip('/\\')).name
+    if version not in EXPECTED_DEV_MD5:
+        sys.exit(f'ESC_DIR must end in one of {sorted(EXPECTED_DEV_MD5)} (got {version!r}): '
+                 'no fold fingerprints to check the split against')
     os.environ.setdefault('DIFFUSECI_SKIP_TRANKIT', '1')
     stubs = [n for n, a in (('datasets', ['DatasetDict', 'Dataset']),
                             ('transformers', ['AutoModel', 'AutoTokenizer'])) if stub_missing(n, a)]
@@ -122,8 +139,8 @@ def main():
     for k in range(5):
         ids = ','.join(sorted(d['doc_id'] for d in folds[str(k)]['dev']))
         md5[k] = hashlib.md5(ids.encode()).hexdigest()[:10]
-    expected = EXPECTED_DEV_MD5.get(version)
-    if expected and [md5[k] for k in range(5)] != expected:
+    expected = EXPECTED_DEV_MD5[version]
+    if [md5[k] for k in range(5)] != expected:
         sys.exit(f'dev_md5 {md5} differ from SETUP.md {expected}: split is not the one used for training')
 
     # Rows of every document, independent of the fold.
@@ -196,6 +213,9 @@ def main():
         **dict(sorted(stats.items())), 'dev_md5': [md5[k] for k in range(5)],
     }
     print(json.dumps(summary, indent=1))
+    diff = {k: (summary[k], v) for k, v in EXPECTED_STATS[version].items() if summary[k] != v}
+    if diff:
+        sys.exit(f'counts differ from EXPECTED_STATS[{version!r}] (got, expected): {diff}')
 
 
 if __name__ == '__main__':
