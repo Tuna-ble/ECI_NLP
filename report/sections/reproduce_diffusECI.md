@@ -7,14 +7,14 @@
 
 | Mục | Paper (Man et al., AAAI 2024) | Nhóm reproduce |
 |---|---|---|
-| Dữ liệu | ESC v0.9 theo tài liệu nhóm; **mã gốc đọc v1.5** (nguồn 9) | ESC v0.9, `tommasoc80/EventStoryLine@46edefe` (TV4 chốt reproduce trên v0.9, `NOTES.md` mục 11.6) |
+| Dữ liệu | ESC **v0.9** (paper ghi rõ ở mục Evaluation Datasets); **mã gốc đọc v1.5** (nguồn 9) | ESC v0.9, `tommasoc80/EventStoryLine@46edefe` (TV4 chốt reproduce trên v0.9, `NOTES.md` mục 11.6) |
 | Mã | — | `hieum98/DisfusECI@0330e28` + patch P1–P4 (`models/diffusECI/CHANGES.md`) |
-| Backbone | TODO(verify): đọc mục implementation details của paper | `roberta-large` (`arguments.py:24`, `params.log:13`) |
-| Siêu tham số | — | khối tương ứng trong `params.log` (`scripts/run_fold.sh`) |
-| Batch | 16 (`params.log:13`) | 8 × tích luỹ gradient 2 = 16 hiệu dụng (batch 16 hết VRAM trên T4) |
-| Chia dữ liệu | theo mã: test là topic 37/41, dev là KFold(5) theo tài liệu, seed 1741 | như mã, sau P3 (thứ tự file đã sắp xếp) |
+| Backbone | **RoBERTa-base** (12 lớp, 12 head; mục Hyperparameters). Mã và `params.log` dùng `roberta-large` (nguồn 11) | `roberta-large` (`arguments.py:24`, `params.log:13`), theo mã |
+| Siêu tham số | Mục Hyperparameters: ε_θ là transformer K = 8 lớp, 8 head; AdamW lr 5e-5; T = 1000, L = 100 bước lấy mẫu; β tuyến tính 1e-4 → 0,02. Không nêu số epoch | khối Intra+Inter trong `params.log:28-35` (`scripts/run_fold.sh`): `diff_depth` 2, lr encoder / diffusion / head = 3e-6 / 5e-5 / 5e-5, 30 epoch + 5 epoch warm-up encoder, T = 1000, L = 100 |
+| Batch | 32 (paper); 16 (`params.log:13`) | 8 × tích luỹ gradient 2 = 16 hiệu dụng (batch 16 hết VRAM trên T4) |
+| Chia dữ liệu | Paper: 2 topic cuối làm **dev**, 5-fold CV trên 20 topic còn lại. Mã: 2 topic cuối (37, 41) làm **test**, dev là KFold(5) theo tài liệu, seed 1741 (nguồn 2) | như mã, sau P3 (thứ tự file đã sắp xếp) |
 | Số fold | `params.log`: `n_fold=5` | chỉ fold 0 (TV4 chốt 2026-11-14: không chạy fold 1–4 trên v0.9) |
-| Phần cứng | TODO(verify) | 1 × T4 16 GB trên Kaggle, fp16 mixed precision, 4 phiên resume (`runs/diffusECI_repro_fold1.yaml`) |
+| Phần cứng | Không nêu trong bài (paper dẫn tới reproducibility checklist ở Appendix, không có trong bản proceedings) | 1 × T4 16 GB trên Kaggle, fp16 mixed precision, 4 phiên resume (`runs/diffusECI_repro_fold1.yaml`) |
 | Độ đo | F1 lớp nhân quả | (a) số repo tự in, chỉ để đối chiếu; (b) `eval/eval.py` từ file dự đoán |
 
 ## 2. Kết quả (F1, %)
@@ -24,6 +24,8 @@
 | Intra | 71.4 | 71.41 (`:23`) | TODO | TODO | TODO |
 | Inter | 60.9 | 60.79 (`:14`) | TODO | TODO | TODO |
 | Intra+Inter | 63.5 | 63.57 (`:32`) | 63.25* | TODO | −0.3* (dev, so với paper) |
+
+P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2, là mốc so sánh cho baseline RoBERTa của nhóm (Tuần 3).
 
 \* Số repo tự in (+1 smoothing, nguồn 5), epoch tốt nhất 17/35 (P 60.7, R 66.0) sau 27 epoch. Thay bằng số `eval/eval.py` từ dự đoán từng cặp khi có; cập nhật nếu phiên 4 (epoch 27–34) có epoch tốt hơn.
 
@@ -52,7 +54,7 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
    Ba số của paper gần như trùng các dòng `F1:` trong `params.log` (`:14`, `:23`, `:32`). Khối Inter có `testing=False` trong Namespace (`params.log:13`), tức là trung bình F1 dev tốt nhất qua các fold. Hai khối còn lại là `trial.params` của optuna (`main.py:174`), nên nhiều khả năng cũng là F1 dev. Vì vậy nhóm báo cả F1 dev (để so với paper) và F1 test trên topic 37/41.
 
 2. **Giao thức chia dữ liệu trong mã khác với mô tả.** [bằng chứng]
-   Mã dùng topic 37/41 làm test và KFold theo tài liệu trên phần còn lại để lấy dev (`data_preparer.py:126-154`). Tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`). Như vậy giao thức "2 topic cuối làm dev, 5 fold trên 20 topic" (Phu & Nguyen 2021) chưa có trong mã công bố.
+   Mã dùng topic 37/41 làm test và KFold theo tài liệu trên phần còn lại để lấy dev (`data_preparer.py:126-154`). Tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`). Paper (mục Evaluation Datasets) lại ghi giao thức của Liu et al. 2020 / Phu & Nguyen 2021: "reserve the last two topics as development data and perform 5-fold cross-validation evaluation on the remaining 20 topics". Như vậy cùng hai topic 37/41, paper dùng làm **dev**, còn mã dùng làm **test**. Giao thức của paper chưa có trong mã công bố.
 
 3. **Cách chia fold của tác giả không tái lập được.** [bằng chứng]
    Thứ tự tài liệu trước `random.shuffle` + `KFold` lấy theo `os.listdir` nên khác nhau giữa các máy. Hai smoke test cùng seed trên hai máy Colab cho 6.161 và 6.086 bước/epoch. Nhóm sắp xếp lại danh sách (P3) để mọi lần chạy cùng một cách chia (`dev_md5` fold 0 = `0373a1c920`), nhưng cách chia này khác cách chia trên máy tác giả.
@@ -74,14 +76,24 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
    Paper báo trung bình 5 fold; nhóm chỉ chạy fold 0 (đề bài cho phép chạy một phần khi tài nguyên hạn chế; TV4 chốt không chạy fold 1–4). Độ lệch giữa các fold chưa biết, nên chênh lệch dưới khoảng ±2 F1 chưa đủ để kết luận.
 
 9. **Mã gốc đọc ESC v1.5, nhóm reproduce trên v0.9.** [bằng chứng + giả thuyết]
-   `data_preparer.py:131` và `data_reader.py:154-155` cứng đường dẫn `annotated_data/v1.5/` và `.tab` của v1.5. Số công bố trùng `params.log` (nguồn 1), mà log đó do chính mã này sinh ra, nên nhiều khả năng số công bố được đo trên v1.5 [giả thuyết]. Tuy vậy, thống kê cặp nhân quả trong paper (1.770 / 3.855) khớp v0.9 (mã cho 1.765 / 3.845 trên v0.9; 2.090 / 4.206 trên v1.5). Nhóm reproduce trên v0.9 theo tài liệu; DiffusECI trên v1.5 có trong benchmark manifest. So hai kết quả này sẽ cho thấy phiên bản dữ liệu ảnh hưởng bao nhiêu (lưu ý hai bên còn khác cách chia dữ liệu).
+   `data_preparer.py:131` và `data_reader.py:154-155` cứng đường dẫn `annotated_data/v1.5/` và `.tab` của v1.5. Số công bố trùng `params.log` (nguồn 1), mà log đó do chính mã này sinh ra, nên nhiều khả năng số công bố được đo trên v1.5 [giả thuyết]. Ngược lại, paper ghi rõ "ESL (version 0.9) comprises 258 annotated documents spanning 22 topics", và thống kê cặp nhân quả trong paper (1.770 / 3.855) khớp v0.9 (mã cho 1.764 / 3.841 cặp không thứ tự trên v0.9; 2.090 / 4.206 trên v1.5). Số cặp ứng viên thì không khớp: paper ghi 7.805 cặp cùng câu và 46.521 cặp khác câu, mã tạo 10.347 / 60.232 (mọi cặp sự kiện trong tài liệu, `data/checks/diffusECI_pairs_fold1.jsonl`). Nhiều khả năng paper chép thống kê từ công trình trước, nên đây chưa phải bằng chứng về dữ liệu tác giả thực sự dùng. Nhóm reproduce trên v0.9 theo tài liệu; DiffusECI trên v1.5 có trong benchmark manifest. So hai kết quả này sẽ cho thấy phiên bản dữ liệu ảnh hưởng bao nhiêu (lưu ý hai bên còn khác cách chia dữ liệu).
 
 10. **Intra và Inter lấy từ lần chạy Intra+Inter.** [bằng chứng]
    Lần chạy `--intra` của mã dùng bộ siêu tham số riêng (`params.log:19-26`: 50 epoch, adaLN-Zero, depth 4) và tập mẫu riêng: có 655 cặp dương khác câu, không có cặp âm khác câu (NOTES.md mục 11.3). Lần chạy `--inter` cũng vậy (`params.log:10-17`, `num_labels=3`). Lọc theo `pair_type` từ lần chạy Intra+Inter cho mô hình học trên cả hai loại cặp cùng lúc, với một bộ siêu tham số. Vì vậy số Intra/Inter của nhóm không so trực tiếp được với 71.4 / 60.9.
+
+11. **Mô tả trong paper khác mã và `params.log`.** [bằng chứng]
+   | | Paper (mục Hyperparameters) | Mã / `params.log` (Intra+Inter) |
+   |---|---|---|
+   | Encoder | RoBERTa-**base**, 12 lớp ("d = 728", nhiều khả năng là lỗi in của 768) | `roberta-large` (24 lớp, d = 1024) |
+   | Mạng ε_θ | transformer K = 8 lớp, 8 head, 768 chiều | `diff_depth` 2, `block_type` in-context |
+   | Batch | 32 | 16 |
+   | Learning rate | 5e-5 (AdamW) | tách theo nhóm tham số: encoder 3e-6, diffusion 5e-5, head 5e-5 |
+
+   Bảng tuning `params.log` khớp số công bố tới 0,1 F1 (nguồn 1), nên nhóm reproduce theo **mã** (`roberta-large`, NOTES.md mục 11.1). Như vậy cấu hình nhóm chạy là cấu hình trong mã, không phải cấu hình mô tả trong paper. Ablation "RoBERTa" 42,2 F1 trong paper (Table 3) nhiều khả năng dùng bản base, nên khi so với baseline RoBERTa của nhóm (Tuần 3, dùng large) cần ghi rõ khác backbone.
 
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
 - [ ] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
 - [ ] Chạy `predict_pairs.py` trên test và dev của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter và số `eval/eval.py`.
-- [ ] Xác nhận backbone, phần cứng và **phiên bản ESC** trong paper (cần PDF; trang AAAI và bản trên NSF PAR đều không tải tự động được).
+- [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
