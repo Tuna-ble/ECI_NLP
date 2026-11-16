@@ -181,19 +181,22 @@ Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`dat
 
 **Chạy:** `MANIFEST_DIR=data/manifest MANIFEST_FOLD=1 bash scripts/run_fold.sh intra_inter`. Mỗi lần chạy một fold manifest, gọi là fold 0 trong mã (`N_FOLD` bị ép bằng 1). Thư mục run và cache có tên `manifest<VERSION>_fold<k>`. Dự đoán của checkpoint dùng chung với `predict_pairs.py` cần thêm `--manifest` (Tuần 3).
 
-**Kiểm tra trên manifest v0.9** (`scripts/check_from_manifest.py`, CPU, khoảng 25 giây; manifest v0.1 của TV4 trên `tv4/w1-data`, `data/checks/manifest_v0.9/`). Script chạy chính `EREDataModule.transfrom` của mã gốc trên hai nguồn rồi so từng cặp:
+**Kiểm tra** (`scripts/check_from_manifest.py`, CPU, khoảng 25 giây). Script chạy chính `EREDataModule.transfrom` của mã gốc trên hai nguồn (reader gốc trên ESC, và adapter trên manifest cùng phiên bản) rồi so từng cặp. Manifest v0.1: nhánh `tv4/w1-data` cũ; manifest v0.2 (nhãn XML + `.tab`): PR #7, đã merge, `data/checks/manifest_v0.9/` và `data/manifest/` (v1.5).
 
-| | Số cặp |
-|---|---:|
-| Mẫu từ mã gốc / từ manifest | 70.634 / 70.579 (chênh đúng 55 cặp hai chiều) |
-| Input giống hệt (ngữ cảnh, vị trí trigger, mention) | 70.496 |
-| Giống hệt nếu xét đúng chiều của mã gốc (thứ tự câu ngữ cảnh đổi theo chiều cặp, mục 5) | 83 |
-| Khác input | **0** |
-| Cặp manifest không có trong mã gốc | 0 |
-| Nhãn: gốc 1 / manifest 1 · gốc 0 / manifest 0 | 2.243 · 65.024 |
-| Nhãn: gốc 1 / manifest 0 (manifest v0.1 chưa đọc `.tab`, mục 11.4) | 3.312 |
+| | v0.9, manifest v0.1 | v0.9, manifest v0.2 | **v1.5, manifest v0.2** |
+|---|---:|---:|---:|
+| Mẫu từ mã gốc / từ manifest (chênh = số cặp hai chiều) | 70.634 / 70.579 | 70.634 / 70.579 | 66.706 / 66.649 |
+| Input giống hệt (ngữ cảnh, vị trí trigger, mention) | 70.496 | 70.496 | 66.573 |
+| Giống hệt nếu xét đúng chiều của mã gốc (thứ tự câu ngữ cảnh đổi theo chiều cặp, mục 5) | 83 | 83 | 76 |
+| Khác input | **0** | **0** | **0** |
+| Cặp manifest không có trong mã gốc | 0 | 0 | 0 |
+| Nhãn: gốc 1 / manifest 1 · gốc 0 / manifest 0 | 2.243 · 65.024 | 5.555 · 64.974 | 6.239 · 60.365 |
+| Nhãn: gốc 1 / manifest 0 (v0.1 chưa đọc `.tab`, mục 11.4) | 3.312 | **0** | **0** |
+| Nhãn: gốc 0 / manifest 1 | 0 | 50 | 45 |
 
-⇒ Với cùng phiên bản ESC, adapter đưa vào mô hình đúng input như mã gốc. Khác biệt duy nhất là nhãn, và nhãn thuộc về manifest (W2-TV4-03).
+Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều `NoRel`, một chiều nhân quả (mục 11.4: 50 cặp v0.9, 45 cặp v1.5). Script so chiều mã gốc gặp trước, còn manifest gộp hai chiều thành nhãn 1. Gộp hai chiều như `to_predictions.py` thì nhãn khớp 100% trên cả hai phiên bản (review PR #7).
+
+⇒ Với cùng phiên bản ESC, adapter đưa vào mô hình đúng input như mã gốc. Từ manifest v0.2, nhãn cũng khớp mã gốc.
 
 ### 10.2 Từ checkpoint tới file dự đoán `predictions/diffusECI/fold<k>.jsonl` (Tuần 3, 2026-11-16)
 

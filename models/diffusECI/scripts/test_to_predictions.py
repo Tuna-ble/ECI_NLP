@@ -5,7 +5,8 @@
 2. setting original: rows built from the upstream reader on ESC (XML m_ids, repo direction, both directions
    for the 55 bidirectional pairs) for the test topics 37/41, pred = repo label -> mapped onto the manifest
    pairs of dev_topics; reports how many repo labels disagree with the manifest.
-3. llm_subset cut from the fold-1 contract file of test 1.
+3. llm_subset cut from the fold-1 contract file of test 1 (3 test docs if splits.json has none yet); raw
+   predict_pairs.py rows must be refused.
 
 Usage (repo root; needs bs4, lxml, scikit-learn, tqdm for part 2):
   ESC_DIR=.../annotated_data/v0.9 python models/diffusECI/scripts/test_to_predictions.py \
@@ -15,7 +16,9 @@ import argparse
 import json
 import os
 import random
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -59,11 +62,26 @@ def main():
     assert all(int(r['e1'][1:]) < int(r['e2'][1:]) for r in out)
     print('[1] manifest setting OK:', json.dumps(stats))
 
-    # 3. llm_subset from the fold file
+    # 3. llm_subset from the fold file; while splits.json has no llm_subset docs yet, use a copy of the
+    #    manifest whose llm_subset = the first 3 test docs of the fold
     with open(Path(args.manifest) / 'splits.json', encoding='utf-8') as f:
-        sub_fold = json.load(f)['llm_subset']['fold']
+        splits = json.load(f)
+    sub_fold = splits['llm_subset']['fold']
     if sub_fold == args.fold:
-        sub, s = llm_subset(out, args.manifest)
+        with tempfile.TemporaryDirectory() as tmp:
+            man = args.manifest
+            if not splits['llm_subset']['docs']:
+                man = shutil.copytree(args.manifest, Path(tmp) / 'manifest')
+                splits['llm_subset']['docs'] = splits['folds'][args.fold - 1]['test_docs'][:3]
+                (man / 'splits.json').write_text(json.dumps(splits), encoding='utf-8')
+            sub, s = llm_subset(out, man)
+            docs = set(splits['llm_subset']['docs'])
+            assert {r['doc_id'] for r in sub} == docs and len(sub) == sum(r['doc_id'] in docs for r in out)
+            try:
+                llm_subset(rows, man)   # raw predict_pairs.py rows must be refused
+                raise AssertionError('llm_subset accepted rows that are not contract rows')
+            except ValueError:
+                pass
         print('[3] llm_subset OK:', json.dumps(s))
 
     # 2. original setting (reproduce): XML m_ids, repo direction
