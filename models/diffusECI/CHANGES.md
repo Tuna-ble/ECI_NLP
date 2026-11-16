@@ -24,6 +24,9 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 | `scripts/check_from_manifest.py` | tự viết | so input mô hình (ngữ cảnh, vị trí trigger, nhãn) từ manifest với từ reader gốc, dùng chính `transfrom` của upstream | kiểm adapter trên manifest v0.9 | `db04cb3` |
 | `adapters/to_predictions.py` | tự viết | chuyển đầu ra `predict_pairs.py` sang file dự đoán `contracts.md` mục 4: đổi `m_id` → `event_id` qua span XML, gộp cặp hai chiều, kiểm đủ cặp; cắt `llm_subset.jsonl` | giao ước dự đoán (Tuần 3) | `37e4f52` |
 | `scripts/test_to_predictions.py` | tự viết | test CPU với dự đoán giả cho cả setting manifest và original | kiểm `to_predictions.py` | `82bd9e8` |
+| `scripts/predict_fold.sh` | tự viết | sau khi train: checkpoint tốt nhất → `predict_pairs.py` → `to_predictions.py` → `validate_predictions` → P/R/F1, cho setting reproduce và manifest, DiffusECI và baseline | một lệnh (và mục 7 notebook) thay bốn bước tay trên GPU | (nhánh `tv1/w3-predict-notebook`) |
+| `scripts/score_contract.py` | tự viết | P/R/F1 intra / inter / all trên file giao ước mục 4 | tạm dùng tới khi có `eval/eval.py` chung | (nhánh `tv1/w3-predict-notebook`) |
+| `colab_run.ipynb` mục 5, 7 | sửa | `TASK` train/predict, `SETTING` reproduce/manifest, `MANIFEST_FOLD`, `BASELINE`; mục 7 dự đoán + chấm điểm | chạy được các lần chạy Tuần 3 từ cùng notebook | (nhánh `tv1/w3-predict-notebook`) |
 | `../baselines/roberta_pair/no_diffusion.py`, `test_no_diffusion.py` | tự viết | baseline RoBERTa: vá `DiffusIEModel` trong bộ nhớ để `use_diff = False` ở train / val / test; `run_fold.sh` (`BASELINE=roberta`), `predict_pairs.py --no-diffusion`, `to_predictions.py --model-id` | W3-TV1-03; `trainer.py:33` làm `--use_diffusion` vô tác dụng, sửa thẳng thì DiffusECI mặc định thành baseline | `b7d8cf9`, `69cdb84`, `05a1415` |
 
 Chi tiết từng patch ở các mục dưới.

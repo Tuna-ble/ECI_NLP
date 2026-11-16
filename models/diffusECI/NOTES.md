@@ -225,9 +225,23 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 - `gold` lấy từ manifest. Mỗi cặp manifest của `test_docs` đúng một dòng, e1 đứng trước e2. Thiếu cặp, hoặc có cặp không thuộc manifest, thì script báo lỗi.
 - Cặp mã gốc tạo theo cả hai chiều được gộp: `pred` = 1 nếu một chiều dự đoán nhân quả, `score` = max (cùng quy tắc với nhãn manifest).
 - **Reproduce v0.9 (setting original):** `predict_pairs.py` không có `--manifest` cho `doc_id` dạng `37/37_1ecbplus` và id là `m_id`. `to_predictions.py --cover dev_topics` (cần `ESC_DIR`) đổi sang id của `data/checks/manifest_v0.9` qua span XML.
-  - **Chú ý gold:** trên manifest v0.1, một mô hình đoán đúng 100% nhãn của mã gốc cho topic 37/41 chỉ đạt **F1 0,62** khi chấm bằng nhãn manifest (298 cặp gốc = 1 nhưng manifest = 0). Vì vậy khi chấm reproduce bằng `eval/eval.py` thì dùng `--gold input` (giữ nhãn của mã gốc), cho tới khi manifest đọc `.tab`.
-- Đã kiểm trên CPU (`scripts/test_to_predictions.py`, dự đoán giả): setting manifest 12.977 cặp test fold 1, gộp hai chiều đúng; setting original 9.514 mẫu → 9.514 cặp của topic 37/41 (không có cặp hai chiều nào trong hai topic này). `llm_subset` của manifest v0.1 đang rỗng.
-- **Chưa chạy trên checkpoint thật** (`--manifest` của `predict_pairs.py` cần GPU).
+  - **Chú ý gold:** trên manifest v0.1, một mô hình đoán đúng 100% nhãn của mã gốc cho topic 37/41 chỉ đạt **F1 0,62** khi chấm bằng nhãn manifest (298 cặp gốc = 1 nhưng manifest = 0). Manifest v0.2 (PR #7, nhãn XML + `.tab`) cho **F1 1,0000**. Reproduce vẫn chấm bằng `--gold input` (nhãn của mã gốc, TV4 chốt 2026-11-16: setting original dùng nhãn repo); với v0.2 hai nguồn nhãn đã trùng nhau.
+- Đã kiểm trên CPU (`scripts/test_to_predictions.py`, dự đoán giả): setting manifest 12.977 cặp test fold 1 (v0.9), 12.685 (v1.5), gộp hai chiều đúng; setting original 9.514 mẫu → 9.514 cặp của topic 37/41 (không có cặp hai chiều nào trong hai topic này); `llm_subset` (3 tài liệu thử, vì `splits.json` chưa có) cắt đúng, đầu vào thô của `predict_pairs.py` bị từ chối.
+- **Khớp giao ước (PR #8, `tv4/w1-contracts`):** 10 file `fold1..5` (`diffusECI`, `roberta_base`) và một `llm_subset.jsonl` do `to_predictions.py` sinh trên `data/manifest` (v1.5) đều qua `eval/validate_predictions.py`, 0 lỗi, 0 cảnh báo; 23 unit test của TV4 pass trên cùng nhánh.
+- **Chưa chạy trên checkpoint thật** (`predict_pairs.py` cần GPU).
+
+### 10.3 Một lệnh sau khi train: `scripts/predict_fold.sh` và mục 7 của notebook (Tuần 3, 2026-11-16)
+
+`bash scripts/predict_fold.sh <run dir>` với cùng biến môi trường như `run_fold.sh` (`ESC_DIR`, hoặc `MANIFEST_DIR` + `MANIFEST_FOLD`; `BASELINE=roberta`): tìm checkpoint tốt nhất (file `.ckpt` duy nhất không phải `last.ckpt`) → `predict_pairs.py` → `to_predictions.py` → `eval/validate_predictions.py` (nếu repo có) → `scripts/score_contract.py` (P/R/F1 intra / inter / all, đơn vị là cặp manifest không thứ tự; tạm dùng tới khi có `eval/eval.py` chung).
+
+| Setting | Dự đoán | File giao ước | Gold |
+|---|---|---|---|
+| reproduce (`ESC_DIR=.../v0.9`) | test (topic 37/41) và dev (KFold fold 0) | `<run>/predictions/<model>_repro_{test,dev}.jsonl` trên `data/checks/manifest_v0.9` | nhãn repo (`--gold input`) |
+| manifest | test_docs của fold | `<run>/predictions/<model>/fold<k>.jsonl` | nhãn manifest |
+
+`QUICK=1` chỉ lấy 2 tài liệu mỗi tập để thử cả chuỗi trong vài phút. Notebook (`colab_run.ipynb`, mục 5 và 7): `TASK = 'predict'` chỉ chạy dự đoán trên run đã có (Add Input output phiên train cuối); `TASK = 'train'` tự chạy mục 7 khi run train xong hẳn (`exit_status: 0`). Mục 7 chạy `QUICK` trước rồi mới chạy đầy đủ. `SETTING` / `MANIFEST_FOLD` / `BASELINE` chọn setting như trên.
+
+Đã kiểm trên CPU bằng `predict_pairs.py` giả (sinh dòng từ reader gốc hoặc manifest), các bước còn lại chạy thật: reproduce QUICK và đầy đủ (9.514 cặp test, 10.876 mẫu dev → 10.864 cặp), manifest fold 2 và 3 cho cả `diffusECI` và `roberta_base` (file qua `validate_predictions`); chạy chính code của ô 5 và mục 7 của notebook với `get_ipython` giả cho `TASK = 'predict'` (manifest + baseline, reproduce) và `TASK = 'train'` với `exit_status` 3 (bỏ qua mục 7) và 0 (chạy mục 7).
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
