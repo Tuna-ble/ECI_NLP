@@ -22,6 +22,8 @@
 #   MANIFEST_DIR   setting "manifest": read documents/pairs/splits from this folder through
 #                  adapters/from_manifest.py instead of ESC (ESC_DIR not needed)       (default: unset)
 #   MANIFEST_FOLD  manifest fold 1..5, with MANIFEST_DIR; one fold per run (N_FOLD forced to 1)
+#   BASELINE       roberta = RoBERTa baseline without diffusion (models/baselines/roberta_pair/no_diffusion.py);
+#                  same data, hyper-parameters and run layout, run folder prefixed roberta_   (default: unset)
 set -euo pipefail
 
 MODE=${1:?"mode: intra_inter | intra | inter"}; shift
@@ -36,6 +38,11 @@ else
   : "${ESC_DIR:?set ESC_DIR}"
   ENTRY=("$UPSTREAM/main.py")
 fi
+case "${BASELINE:-}" in
+  '') RUN_PREFIX= ;;
+  roberta) ENTRY=("$HERE/../../baselines/roberta_pair/no_diffusion.py" "${ENTRY[@]}"); RUN_PREFIX=roberta_ ;;
+  *) echo "unknown BASELINE: $BASELINE"; exit 1 ;;
+esac
 : "${ECI_DRIVE_DIR:?set ECI_DRIVE_DIR}"
 PYTHON=${PYTHON:-python}
 N_FOLD=${N_FOLD:-1}
@@ -74,7 +81,7 @@ if [ -n "${MANIFEST_DIR:-}" ]; then                 # e.g. manifest1.0_fold3
 else
   DATA_TAG=$(basename "$ESC_DIR")                   # v0.9 / v1.5
 fi
-RUN_DIR="$ECI_DRIVE_DIR/diffusECI/runs/${DATA_TAG}_${MODE}_${RUN_TAG}"
+RUN_DIR="$ECI_DRIVE_DIR/diffusECI/runs/${RUN_PREFIX}${DATA_TAG}_${MODE}_${RUN_TAG}"
 # upstream cache key is only "<data>_intra_<b>_inter_<b>_fold_<k>": keep versions/models apart
 CACHE="$CACHE_ROOT/diffusECI/${DATA_TAG}_${MODEL}_splitP3"   # new name: P3 changed the split
 mkdir -p "$RUN_DIR" "$CACHE"
