@@ -21,7 +21,6 @@ UPSTREAM_AGENT3 = (
     / "models"
     / "dreci"
     / "upstream"
-    / "Dr.ECI-main_original_ver"
     / "agent3"
 )
 

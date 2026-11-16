@@ -1,4 +1,4 @@
-# Raw data (download with data/scripts/download_esc.py)
+﻿# Raw data (download with data/scripts/download_esc.py)
 data/raw/
 
 # Model checkpoints and large binaries (keep on Google Drive)
@@ -35,9 +35,9 @@ models/dreci/previous_outputs/
 models/dreci/scripts/result/
 
 # Dr.ECI large datasets (keep locally)
-models/dreci/upstream/Dr.ECI-main_original_ver/data/ESC/intra_sent_causality.json
-models/dreci/upstream/Dr.ECI-main_original_ver/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.train.json
-models/dreci/upstream/Dr.ECI-main_original_ver/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.valid.json
+models/dreci/upstream/data/ESC/intra_sent_causality.json
+models/dreci/upstream/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.train.json
+models/dreci/upstream/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.valid.json
 
 # Experiment runs
 runs/*

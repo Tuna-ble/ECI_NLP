@@ -134,7 +134,6 @@ input_file_path = (
         / "models"
         / "dreci"
         / "upstream"
-        / "Dr.ECI-main_original_ver"
         / "data"
         / "ESC"
         / "intra_sent_causality.json"

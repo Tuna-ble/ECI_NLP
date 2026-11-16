@@ -26,7 +26,6 @@ UPSTREAM_PROMPT = (
     / "models"
     / "dreci"
     / "upstream"
-    / "Dr.ECI-main_original_ver"
     / "agent2"
     / "prompt.py"
 )
