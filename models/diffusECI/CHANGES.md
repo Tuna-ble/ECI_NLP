@@ -18,6 +18,7 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 | `scripts/setup_env.sh`, `scripts/requirements-colab.txt` | tự viết | dựng env Python 3.10 đúng phiên bản pip của `env.yaml` | W1-TV1-02 | `18bae24` |
 | `scripts/esc_pair_stats.py` | tự viết | mô phỏng độc lập logic tạo cặp để kiểm số cặp | W1-TV1-04, kiểm P1 | `cf60d1f` |
 | `scripts/test_resume_toy.py` | tự viết | chạy `main.py` đã vá với mô hình đồ chơi trên CPU để kiểm resume | kiểm P4 (W2-TV1-02) | `6537e07` |
+| `scripts/predict_pairs.py` | tự viết | xuất dự đoán từng cặp (doc_id, id sự kiện, pair_type, score) từ checkpoint, tính P/R/F1 chung / intra / inter | repo chỉ in F1 tổng, test loader xáo, cache bỏ id cặp; TV4 chốt lấy Intra/Inter bằng cách lọc theo pair_type | `34697e2` |
 | `adapters/from_manifest.py` | tự viết | dựng tài liệu / cặp / chia fold từ manifest theo đúng cấu trúc `load()` trả về, thay `load` trong `data_modules` rồi chạy `main.py`; `run_fold.sh` dùng khi có `MANIFEST_DIR` | setting manifest (Tuần 3), không sửa upstream | `3bc3f8e`, `99af8ec` |
 | `scripts/check_from_manifest.py` | tự viết | so input mô hình (ngữ cảnh, vị trí trigger, nhãn) từ manifest với từ reader gốc, dùng chính `transfrom` của upstream | kiểm adapter trên manifest v0.9 | `db04cb3` |
 
