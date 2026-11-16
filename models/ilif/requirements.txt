@@ -1,0 +1,10 @@
+# Python 3.7.12; install torch and PyG extensions with install_env.sh first.
+transformers==4.15.0
+tokenizers==0.10.3
+huggingface-hub==0.10.1
+matplotlib==3.5.3
+numpy==1.21.5
+scikit-learn==1.0.2
+scipy==1.7.3
+tqdm==4.64.1
+torch-geometric==2.1.0.post1

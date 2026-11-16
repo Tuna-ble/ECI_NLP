@@ -1,4 +1,4 @@
-﻿# Raw data (download with data/scripts/download_esc.py)
+# Raw data (download with data/scripts/download_esc.py)
 data/raw/
 
 # Model checkpoints and large binaries (keep on Google Drive)
@@ -20,6 +20,13 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 venv/
+*.py[cod]
+.venv*/
+.ilif-env/
+
+# Author training pickles over 5 MB (download separately)
+models/ilif/upstream/data/database/*train_features.pkl
+models/ilif/upstream/data/database/exist/*train_features.pkl
 
 # IDE
 .idea/
@@ -38,10 +45,6 @@ models/dreci/scripts/result/
 models/dreci/upstream/data/ESC/intra_sent_causality.json
 models/dreci/upstream/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.train.json
 models/dreci/upstream/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.valid.json
-
-# Experiment runs
-runs/*
-!runs/dreci_smoke.yaml
 
 # Local experiment runner
 /run_experiment.py

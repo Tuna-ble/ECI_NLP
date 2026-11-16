@@ -1,0 +1,41 @@
+{
+  "archive": "ECI_NLP_shared-20261114T125351Z-1-001.zip",
+  "members": {
+    "original_run_card.json": {
+      "zip_member": "ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851/ilif_smoke_fold1.yaml",
+      "sha256": "5fcce3d1e979f8cbdf405e48a20f9a088d5b7fd57f0ca15d7d14a488abdb3f78"
+    },
+    "run_log.txt": {
+      "zip_member": "ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851/run.log",
+      "sha256": "d1ce79cd74d741d5b733b7efe88095e2df6eb7e3f544ec207373d07654d71bf4"
+    },
+    "training_console.txt": {
+      "zip_member": "ECI_NLP_shared/logs/ilif/20261113_165557_401530/training_165851_771201.log",
+      "sha256": "a288cadde6cd4fdfb9b861aa1ca10e919798cdcbd51fa2e77991328df40e1f00"
+    },
+    "split_indices.json": {
+      "zip_member": "ECI_NLP_shared/checkpoints/ilif/fold1/smoke_20261113_165851/split_indices.json",
+      "sha256": "83a6a1e4f6e8148c27a0c03bb7f6c544927fb5025b8f700e3af9482865b470b9"
+    },
+    "environment.txt": {
+      "zip_member": "ECI_NLP_shared/logs/ilif/20261113_165557_401530/environment.log",
+      "sha256": "d8ff7110814eecbbfb7a32fa311286b5bd13ec997a5c2f57cf3aa9ed8141e7e3"
+    },
+    "gpu_check.txt": {
+      "zip_member": "ECI_NLP_shared/logs/ilif/20261113_165557_401530/gpu_check.log",
+      "sha256": "13b3eee0102d18bd8e4157f4de4fe4f66a62dbb4e114571f90917d22bdebf57d"
+    },
+    "inspect_data.txt": {
+      "zip_member": "ECI_NLP_shared/logs/ilif/20261113_165557_401530/inspect_data.log",
+      "sha256": "f2c55df8629cf7b5b7cfa4bf346964678f71c1b95ea97e130eb39bcd57ea1198"
+    },
+    "prepare_data.txt": {
+      "zip_member": "ECI_NLP_shared/logs/ilif/20261113_165557_401530/prepare_data.log",
+      "sha256": "3968fa94a9c019c510df6f910150fe07af797d6af7337f2c1e3ead7a49cd8afb"
+    }
+  },
+  "archive_sha256": "db0431f1de9bba031821d010a53d06500d9c788c585a4796f3d57b9353d97618",
+  "template_source": "e3c3f29662b29ff75de0ac6448b6b1390137600d:runs/TEMPLATE.yaml",
+  "template_sha256": "3c774592b31f8cf7ecbebd6c48fcc7529894a94e9753444645c1334a350d15ce",
+  "checkpoint_in_zip": false
+}
