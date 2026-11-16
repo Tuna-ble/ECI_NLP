@@ -147,6 +147,16 @@ Số ví dụ code sinh ra theo chế độ:
 
 So với checklist manifest (khoảng 1.770 intra, 3.855 inter trên v0.9): lệch dưới 1%, có thể do 5 tài liệu thiếu `.tab`. TV4 nên đối chiếu khi viết manifest.
 
+### 8.1 Danh sách cặp xuất cho kiểm tra G1 (W2-TV1-04, 2026-11-15)
+
+`scripts/export_pairs.py` (`ff0f577`) ghi `data/checks/diffusECI_pairs_fold<k>.jsonl` theo định dạng ở `docs/contracts.md` mục 9 (nhánh `tv4/w1-contracts`, giao ước tạm Tuần 2). Script không mô phỏng lại mà gọi thẳng mã gốc: `load('ESL', intra=True, inter=True)` sau `random.seed(1741)`. Như vậy tập cặp, nhãn và cách chia giống hệt lần chạy fold 0 trên Kaggle. Mỗi dòng ứng với một mục của `doc['relations']`, tức một mẫu train/test của repo.
+
+- **Span:** `[sentence, min number, max number]` của các `token_anchor` trong XML, cùng quy ước với `build_manifest.py` (nhánh `tv4/w1-data`). Reader gốc đọc đúng hai thuộc tính này (`data_reader.py:68-82`), nên không phải quy đổi offset; script kiểm tra `sentence` trong XML trùng `sent_id` của repo. Trigger là chuỗi `mention` của repo, gồm các token từ anchor đầu đến anchor cuối.
+- **`doc_id`:** `1/1_1ecbplus` của repo được đổi thành `1_1ecbplus` như manifest. Fold k (1..5) là fold k-1 của mã. `split = test` là topic 37 và 41.
+- **Kết quả trên v0.9** (CPU, khoảng 1 phút): `dev_md5` của cả 5 fold trùng bảng trong `SETUP.md`; 258 tài liệu (25 tài liệu test, 9.514 mẫu test, đúng số của smoke test); 70.634 mẫu = 70.579 cặp không thứ tự + 55 cặp hai chiều; nhãn thô PRECONDITION 2.717, FALLING_ACTION 2.893, NoRel 65.024; cặp nhân quả không chiều 1.764 cùng câu, 3.841 khác câu. Các số này trùng với bảng mô phỏng ở trên.
+- **Đối chiếu nhanh với manifest v0.9 của TV4 (bản v0.1, fold 1):** mọi span đều khớp một sự kiện của manifest, và mọi cặp manifest (70.579) đều có mặt. Nhãn trùng ở 67.272 mẫu. 3.362 mẫu repo gán 1 nhưng manifest gán 0, vì manifest chỉ lấy PLOT_LINK trong XML, chưa lấy `.tab` (đã nêu khi review manifest). Không có mẫu nào repo gán 0 mà manifest gán 1. Kết luận chính thức thuộc W2-TV4-03.
+- **Trên Windows:** mã gốc dựng `doc_id` bằng `os.path.join` rồi tìm topic test bằng `'37/' in doc_id`. Trên Windows, phép join cho ra `\`, nên không có tài liệu test và cách chia sai. Script thay phép join của `data_preparer` bằng `posixpath.join`; trên Linux không đổi gì. Nếu từng chạy mã gốc trên Windows, phải xóa cache `annotated_data/<v>/cache/`, vì `doc_id` sai đã nằm trong cache.
+
 ## 9. Baseline RoBERTa (W3-TV1-03)
 
 Nhánh không diffusion có sẵn trong code: `predictor(concat(h_e1, h_e2))` (`trainer.py:200-207`, `232-233`, `284-285`) — đúng là “RoBERTa + đầu phân loại MLP”. Nhưng vì mục 0.4 và 0.5, cần một wrapper **bên ngoài upstream** (`models/diffusECI/scripts/`) để:
@@ -232,3 +242,9 @@ Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều
 - Reproduce v0.9 chỉ chạy **một lần** `--intra --inter` cho fold đầu (mã gọi là fold 0, tài liệu gọi fold 1), resume qua nhiều phiên Kaggle. Không chạy hai lần `--intra`, `--inter` riêng; **không chạy fold 2–5 trên v0.9** (W2-TV1-02 bỏ).
 - Hết quota GPU của TV1 thì TV3 chạy tiếp bằng tài khoản Kaggle của TV3 (SETUP.md, mục chuyển run).
 - Số Intra / Inter lấy bằng cách **lọc dự đoán từng cặp theo `pair_type`** trên lần chạy Intra+Inter. Báo cáo phải ghi rõ đây là khác giao thức gốc (paper dùng ba lần chạy riêng, mỗi lần một bộ siêu tham số). Cần script xuất dự đoán từng cặp từ checkpoint tốt nhất (repo không lưu, mục 10.4).
+
+**7. Xuất dự đoán từng cặp và cờ tắt diffusion (2026-11-15)**
+- `scripts/predict_pairs.py` (`34697e2`) dựng lại mẫu bằng chính mã gốc: cùng `load()` (seed 1741 như `main.py:59`), gọi `EREDataModule.transfrom` cho từng tài liệu, nên mẫu thứ k của tài liệu ứng với khoá quan hệ thứ k. Suy luận lặp lại `test_step` (`trainer.py:271-296`) dưới fp16 autocast, không xáo, giữ xác suất lớp nhân quả. Kiểm tra cách chia: script in `dev_md5`, phải trùng log train (fold 0: `0373a1c920`).
+- **Dự đoán có yếu tố ngẫu nhiên:** DDIM bắt đầu từ `torch.rand` (`trainer.py:114`), nên cùng checkpoint mà khác seed hoặc khác thứ tự batch sẽ cho dự đoán hơi khác. Script đặt seed cố định (mặc định 1741) và ghi vào summary. F1 test do `main.py` in ra (test loader xáo, `data_modules.py:209`) có thể lệch nhẹ so với số của script.
+- **`--use_diffusion False` không có tác dụng:** `trainer.py:27` đọc `params.use_diffusion`, nhưng `trainer.py:33` đặt lại `self.use_diff = True`. Baseline RoBERTa (W3-TV1-03) cần một patch riêng bỏ dòng này (hoặc tương đương), ghi vào CHANGES.md.
+
