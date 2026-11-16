@@ -1,0 +1,24 @@
+# Smoke test W1-TV1-03 (lần chạy thử, không dùng cho bảng kết quả).
+# Format: runs/TEMPLATE.yaml (branch tv4/w1-contracts).
+# Main fields = first batch-8 run, from its run_meta.txt and train.log on Drive
+# (MyDrive/ECI_NLP/diffusECI/runs/v0.9_intra_inter_smoke_bs8/). Later runs are described in notes.
+model: diffusECI
+setting: original
+data: esc_v0.9
+upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3
+repo_commit: b73dbfe1a868834f60ae183b3ddad41354243879   # run_meta.txt
+fold: 0                      # upstream numbering; = "fold 1" in the plan
+seed: 1741                   # seed used by upstream code (NOTES.md section 11.2)
+hardware: {gpu: "Tesla T4 15360 MiB, driver 580.82.07", ram_gb: 12.7, platform: "Colab"}
+time: {train_min: 53, infer_min: 27}   # wall 68 min (run_meta.txt): train ~53 + dev val ~13 (DDIM 100 steps); infer adds test 14 min from the LOAD_CKPT run
+params: {total: 433270000, trainable: 433270000}   # Lightning summary: 433 M trainable, 0 non-trainable; 1,733.071 MB / 4 bytes = ~433.27 M (encoder 355 M, DiffusIE 69.5 M, proj 6.3 M, predictor 2.1 M)
+peak_vram_gb: 12.86          # peak_vram_mib 13165 (run_meta.txt)
+checkpoint: "MyDrive/ECI_NLP/diffusECI/runs/v0.9_intra_inter_smoke_bs8/experiments/"
+log: "MyDrive/ECI_NLP/diffusECI/runs/v0.9_intra_inter_smoke_bs8/train.log; .../v0.9_intra_inter_smoke_test_only/train.log"
+llm: null
+notes: >-
+  1 epoch, mode intra_inter, roberta-large, --num_epochs 1 --encoder_warm_up 0 --batch_size 8 --gradient_accumulation_steps 2
+  (effective 16; batch 16 OOM on T4). exit_status 137: killed (host RAM) when switching to test, fixed by patch P2.
+  A second run after P2 v1 (train 52 min, val 15 min) was killed at the same point but saved its checkpoint;
+  test was then run separately with LOAD_CKPT (v0.9_intra_inter_smoke_test_only): 14 min, 9,514 test pairs (544 causal),
+  F1 test 0.305 (repo metric, +1 smoothing). Both runs used the split before P3, so folds differ from later runs.
