@@ -228,7 +228,7 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
   - **Chú ý gold:** trên manifest v0.1, một mô hình đoán đúng 100% nhãn của mã gốc cho topic 37/41 chỉ đạt **F1 0,62** khi chấm bằng nhãn manifest (298 cặp gốc = 1 nhưng manifest = 0). Manifest v0.2 (PR #7, nhãn XML + `.tab`) cho **F1 1,0000**. Reproduce vẫn chấm bằng `--gold input` (nhãn của mã gốc, TV4 chốt 2026-11-16: setting original dùng nhãn repo); với v0.2 hai nguồn nhãn đã trùng nhau.
 - Đã kiểm trên CPU (`scripts/test_to_predictions.py`, dự đoán giả): setting manifest 12.977 cặp test fold 1 (v0.9), 12.685 (v1.5), gộp hai chiều đúng; setting original 9.514 mẫu → 9.514 cặp của topic 37/41 (không có cặp hai chiều nào trong hai topic này); `llm_subset` (3 tài liệu thử, vì `splits.json` chưa có) cắt đúng, đầu vào thô của `predict_pairs.py` bị từ chối.
 - **Khớp giao ước (PR #8, `tv4/w1-contracts`):** 10 file `fold1..5` (`diffusECI`, `roberta_base`) và một `llm_subset.jsonl` do `to_predictions.py` sinh trên `data/manifest` (v1.5) đều qua `eval/validate_predictions.py`, 0 lỗi, 0 cảnh báo; 23 unit test của TV4 pass trên cùng nhánh.
-- **Chưa chạy trên checkpoint thật** (`predict_pairs.py` cần GPU).
+- **[ĐÃ CHẠY 2026-11-17] trên checkpoint thật, setting original:** checkpoint `epoch=17` của run reproduce fold 0, Kaggle T4, test 9.514 cặp trong 9,8 phút. Độ đo repo (+1 smoothing) tính lại trên dự đoán = 0,4051282051282052, trùng từng chữ số với `RESULT IN FOLD 0` của `main.py`, nên dự đoán từng cặp khớp đúng bước test gốc (cùng seed, không xáo). Kết quả: `report/sections/reproduce_diffusECI.md`, `runs/evidence/diffusECI_repro_fold1/` (PR #10). Setting manifest và `--no-diffusion` chưa chạy trên GPU.
 
 ### 10.3 Một lệnh sau khi train: `scripts/predict_fold.sh` và mục 7 của notebook (Tuần 3, 2026-11-16)
 
@@ -242,6 +242,8 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 `QUICK=1` chỉ lấy 2 tài liệu mỗi tập để thử cả chuỗi trong vài phút. Notebook (`colab_run.ipynb`, mục 5 và 7): `TASK = 'predict'` chỉ chạy dự đoán trên run đã có (Add Input output phiên train cuối); `TASK = 'train'` tự chạy mục 7 khi run train xong hẳn (`exit_status: 0`). Mục 7 chạy `QUICK` trước rồi mới chạy đầy đủ. `SETTING` / `MANIFEST_FOLD` / `BASELINE` chọn setting như trên.
 
 Đã kiểm trên CPU bằng `predict_pairs.py` giả (sinh dòng từ reader gốc hoặc manifest), các bước còn lại chạy thật: reproduce QUICK và đầy đủ (9.514 cặp test, 10.876 mẫu dev → 10.864 cặp), manifest fold 2 và 3 cho cả `diffusECI` và `roberta_base` (file qua `validate_predictions`); chạy chính code của ô 5 và mục 7 của notebook với `get_ipython` giả cho `TASK = 'predict'` (manifest + baseline, reproduce) và `TASK = 'train'` với `exit_status` 3 (bỏ qua mục 7) và 0 (chạy mục 7).
+
+**[ĐÃ CHẠY 2026-11-17] trên Kaggle:** notebook `TASK = 'predict'`, `SETTING = 'reproduce'`, `SPLITS = 'test'`, `BRANCH = 'tv1/w3-predict-notebook'` (`316dfac`), Add Input output phiên 4 (`restore ... (4 sessions)`). QUICK rồi chạy đầy đủ không lỗi, cả phiên khoảng 15 phút GPU (mục 7: 846 giây). Ra `diffusECI_repro_test.jsonl` 9.514 cặp, P/R/F1 all 0,3782 / 0,4338 / 0,4041.
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
