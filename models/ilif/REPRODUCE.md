@@ -12,7 +12,7 @@ Nhánh `tv2/w2-ilif-repro`. Dùng `colab_reproduce.ipynb`, không dùng ô train
 4. Chạy lại ô 4 để kiểm tải/restore từ receipt epoch 1; sau đó đổi CHECK_RESUME_FIRST=False để tiếp tục đến 30. Không đổi source/cấu hình giữa hai lần.
 5. Nếu Colab ngắt: chạy lại ba ô đầu trong phiên mới với cùng source/commit, mount cùng Drive; đặt CHECK_RESUME_FIRST=False rồi chạy ô 4. Không cập nhật code giữa một run: nếu nhánh có commit sửa source mới, cần giữ commit đã chạy để resume (runner dừng nếu source hash khác). Chỉ tiếp tục từ epoch đã ghi checkpoint; phần epoch bị ngắt sẽ chạy lại.
 
-Thư mục kết quả chung do người dùng cung cấp: https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing (ECI_NLP_shared). Notebook giữ nguyên ECI_DRIVE_DIR như Tuần 1; xác nhận đường dẫn mount của bạn trỏ đúng thư mục này.
+Thư mục kết quả chung hiện tại do người dùng chốt: https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing (tài khoản Drive mới, cập nhật 18/11/2026). Drive API dùng ROOT_FOLDER_ID này; ECI_DRIVE_DIR là đường dẫn mount để đọc dữ liệu/log, không tự chọn tài khoản upload. Các link artifact cũ vẫn giữ để truy vết. Đổi root không di chuyển file hay thay đích của supervisor đang chạy; chỉ áp dụng cho lần gọi tiếp theo, sau khi kiểm snapshot/receipt đã có ở root mới.
 
 ## Artifact và diễn giải
 

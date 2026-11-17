@@ -1,5 +1,9 @@
 # Phần gốc và phần tự viết — TV2
 
+## Đổi Drive kết quả TV2 (18/11/2026)
+
+Theo người dùng: đổi ROOT_FOLDER_ID của supervisor sang 1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M; cập nhật REPRODUCE.md, NOTES.md và AGENTS.md. Không đổi source model/train runner, không di chuyển/xóa artifact hoặc thay link nguồn lịch sử. Supervisor đang chạy giữ store đã tạo; root mới áp dụng ở lần gọi tiếp theo.
+
 ## W2-TV2-01 — sửa durability checkpoint (18/11/2026)
 
 - Sửa bootstrap xác thực: ghim gcloud vào Python kernel bằng CLOUDSDK_PYTHON, kiểm CLI startup trước auth; tránh PATH trỏ vào Miniconda 3.7. Hai regression test kiểm interpreter và giữ lỗi thật khi CLI không khởi động. Chưa có stderr từ phiên Colab lỗi để kết luận nguyên nhân duy nhất; không suppress lỗi auth.

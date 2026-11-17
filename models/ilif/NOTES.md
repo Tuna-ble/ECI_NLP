@@ -1,5 +1,9 @@
 # Ghi chú iLIF — W1-TV2-04
 
+## Thư mục kết quả TV2 hiện tại (18/11/2026)
+
+[Drive tài khoản mới — thư mục kết quả chung](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing). Đây là root mặc định của supervisor Drive API kể từ cập nhật này, theo link người dùng cung cấp. Folder backup riêng đã nhận: https://drive.google.com/drive/folders/1KOSxuLvKCO-XkUnv5bCF1RWEnhBY1Iny . Không thay link/hash artifact lịch sử bằng root mới và không tự di chuyển/xóa dữ liệu.
+
 Mọi đường dẫn `upstream/...:dòng` dưới đây tương đối với `models/ilif/`. Snapshot: `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`. Đây là khảo sát mã và metadata thật, **chưa phải kết quả huấn luyện**.
 
 ## a. Cấu trúc pickle
