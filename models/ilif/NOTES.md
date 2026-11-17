@@ -1,12 +1,20 @@
 # Ghi chú iLIF — W1-TV2-04
 
-## W2-TV2-05 — exporter, chờ kiểm chứng Colab
+## Thư mục kết quả Drive chung của TV2
+
+[Kết quả Colab/iLIF trên Google Drive](https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing).
+
+Người dùng xác nhận ngày 18/11/2026: các kết quả Drive của những lần chạy sau sẽ nằm trong thư mục này. Dùng làm điểm tra cứu chung; khi bàn giao từng run cần ghi thêm tên thư mục con/file và hash từ summary để phân biệt phiên bản. Link được lưu theo người dùng cung cấp; chưa kiểm tra quyền truy cập hay nội dung Drive trực tiếp.
+
+## W2-TV2-05 — exporter, đã có kết quả Colab do người dùng cung cấp
+
+Ngày 18/11/2026, người dùng chạy lại bản sửa và gửi output PASS: 70.579 cặp, dương intra/inter 1.751/3.727, train/dev/test 186/25/47 tài liệu; JSONL 13.816.314 byte. Ba mẫu có doc_id=1_1ecbplus, Leaves ở [1,2,2], Checks Into ở [1,6,7], left ở [3,3,3], moving ở [3,10,10]. Các mẫu khớp ID/tọa độ XML sau ánh xạ. File JSONL và summary được người dùng lưu trong thư mục Drive chung ở trên; không commit JSONL >5 MB. Chưa có nội dung summary/hash trong repo, chưa xác minh trực tiếp artifact Drive, chưa merge PR.
 
 Chạy trong env iLIF: `python -m models.ilif.adapters.export_pairs --cache-path "$ILIF_DATA_DIR" --output data/checks/ilif_pairs_fold1.jsonl`.
 
 Script giữ split KFold seed 209, raw_label 0/1/2, label=int(raw_label!=0), source=null. process_event.py đã trừ 1 khỏi sentence của NPY trước khi ghi node_event. Biên WordPiece bắt đầu sau [CLS]; exporter cộng độ dài WordPiece từng token câu gốc, tìm biên start/end exclusive rồi đổi end sang inclusive. Biên không khớp gây lỗi. Cần torch để đọc scalar tensor.
 
-Colab người dùng báo đã xuất 70.579 cặp, dương intra/inter 1.751/3.727; train/dev/test 186/25/47 tài liệu, file 13.317.521 byte. Mẫu 1_1 xác nhận câu pickle 0 tương ứng XML 1. Bản sửa dùng --documents (mặc định data/checks/manifest_v0.9/documents.jsonl), nối ID 1_1 với 1_1ecbplus và tìm từng câu bằng toàn bộ chuỗi token thay vì cộng hằng số. Chỉ bỏ ký tự lỗi U+FFFD khi so câu (32_1 có token XML �unemployed, pickle unemployed); số lượng/thứ tự token giữ nguyên. Trigger đầu ra lấy từ token XML. Không khớp hoặc nhiều câu khớp thì dừng lỗi. Đã kiểm ánh xạ câu thành công trên toàn bộ 258 tài liệu bằng metadata pickle thật. Tài liệu 1_1 ánh xạ các câu 0..7 sang 1..8; mẫu Leaves/Checks Into trùng mẫu DiffusECI về span và trigger. Cần chạy lại exporter trên Colab để tạo JSONL đã sửa và kiểm đủ tổng cặp trước bàn giao; chưa merge PR.
+Bản xuất trước khi sửa có 13.317.521 byte, ID 1_1 và câu Leaves=0; giữ ghi nhận này để phân biệt với bản đã sửa ở trên. Bản sửa dùng --documents (mặc định data/checks/manifest_v0.9/documents.jsonl), nối ID 1_1 với 1_1ecbplus và tìm từng câu bằng toàn bộ chuỗi token thay vì cộng hằng số. Chỉ bỏ ký tự lỗi U+FFFD khi so câu (32_1 có token XML �unemployed, pickle unemployed); số lượng/thứ tự token giữ nguyên. Trigger đầu ra lấy từ token XML. Không khớp hoặc nhiều câu khớp thì dừng lỗi. Đã kiểm ánh xạ câu thành công trên toàn bộ 258 tài liệu bằng metadata pickle thật. Tài liệu 1_1 ánh xạ các câu 0..7 sang 1..8; mẫu Leaves/Checks Into trùng mẫu DiffusECI về span và trigger.
 
 Tổng dương yêu cầu 1751 intra/3727 inter. Sau export thành công có summary JSON kèm hash. Nếu lệnh lỗi, JSONL có thể dở: không bàn giao và dùng đường dẫn mới khi chạy lại. File >5.000.000 byte giữ Drive, không commit. Code có AI hỗ trợ; chưa có kết quả reproduce mới.
 
