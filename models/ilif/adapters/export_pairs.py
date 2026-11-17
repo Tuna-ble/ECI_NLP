@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import pickle
+import re
 import sys
 from models.ilif.scripts.inspect_pickles import Feature
 
@@ -25,6 +26,29 @@ def event_spans(doc, tokenizer):
     return mapped
 
 
+def align_document(doc, documents):
+    """Match ID and exact ESC token sequences; never assume a constant sentence offset."""
+    raw_id = str(doc.doc_id)
+    candidates = [d for d in documents if d['doc_id'] == raw_id or
+                  re.fullmatch(re.escape(raw_id) + r'ecbplus(?:\.xml)?', d['doc_id'])]
+    if len(candidates) != 1:
+        raise ValueError('Expected one manifest document for {}: {}'.format(
+            raw_id, [d['doc_id'] for d in candidates]))
+    target = candidates[0]
+    mapping = {}
+    for source_sentence, tokens in enumerate(doc.sentences):
+        # XML v0.9 contains U+FFFD artifacts absent from author pickle (e.g. 32_1).
+        clean = lambda sequence: [token.replace('\ufffd', '') for token in sequence]
+        matches = [i for i, sentence in enumerate(target['sentences']) if clean(sentence) == clean(tokens)]
+        if len(matches) != 1:
+            raise ValueError('Ambiguous/unmatched sentence {} in {}: {}'.format(
+                source_sentence, raw_id, matches))
+        mapping[source_sentence] = matches[0]
+    if list(mapping.values()) != sorted(set(mapping.values())):
+        raise ValueError('Sentence alignment is not strictly increasing for ' + raw_id)
+    return target, mapping
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache-path', type=Path, required=True)
@@ -32,7 +56,10 @@ def main():
     parser.add_argument('--fold', type=int, choices=range(1, 6), default=1)
     parser.add_argument('--seed', type=int, default=209)
     parser.add_argument('--tokenizer', default='bert-base-uncased')
+    parser.add_argument('--documents', type=Path,
+                        default=Path('data/checks/manifest_v0.9/documents.jsonl'))
     args = parser.parse_args()
+    manifest_docs = [json.loads(line) for line in args.documents.read_text().splitlines() if line.strip()]
     from sklearn.model_selection import KFold
     from transformers import BertTokenizer
     import torch  # Required: node_event boundaries are scalar torch tensors in author pickles.
@@ -53,8 +80,12 @@ def main():
             for index, doc in enumerate(documents):
                 split = 'dev' if pool == 'dev' else ('test' if index in test else 'train')
                 spans = event_spans(doc, tokenizer)
+                manifest_doc, sentence_map = align_document(doc, manifest_docs)
+                spans = [([sentence_map[span[0]], span[1], span[2]],
+                          ' '.join(manifest_doc['sentences'][sentence_map[span[0]]][span[1]:span[2] + 1]))
+                         for span, trigger in spans]
                 for (a, b), label, kind in zip(doc.event_pairs, doc.target, doc.rel_type):
-                    row = dict(doc_id=str(doc.doc_id), fold=args.fold, split=split,
+                    row = dict(doc_id=manifest_doc['doc_id'], fold=args.fold, split=split,
                                e1_span=spans[a][0], e2_span=spans[b][0], e1_trigger=spans[a][1],
                                e2_trigger=spans[b][1], raw_label=int(label), label=int(label != 0), source=None)
                     handle.write(json.dumps(row, ensure_ascii=False) + '\n')
@@ -64,6 +95,7 @@ def main():
     if (counts['positive_intra'], counts['positive_inter']) != (1751, 3727):
         raise ValueError('Unexpected positive counts: {}'.format(counts))
     summary = dict(counts=counts, pickle_sha256=hashes, seed=args.seed, fold=args.fold,
+                   documents_sha256=hashlib.sha256(args.documents.read_bytes()).hexdigest(),
                    tokenizer=args.tokenizer, bytes=args.output.stat().st_size,
                    sha256=hashlib.sha256(args.output.read_bytes()).hexdigest())
     args.output.with_suffix('.summary.json').write_text(json.dumps(summary, indent=2) + '\n')
