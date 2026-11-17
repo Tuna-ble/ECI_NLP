@@ -2,6 +2,8 @@
 
 ## W2-TV2-01 — chuẩn bị reproduce và resume (18/11/2026)
 
+Chuẩn bị song song W2-TV2-03: thêm score_reproduce.py, EXISTENCE.md và test_existence.py. Đối chiếu metric nhạy chiều với AST upstream trên đủ 9 tổ hợp nhãn; guard best epoch, split, run hoàn thành, trùng cặp và metric đã ghi. Không đổi train runner/merge_labels.py để giữ source hash cho run đang chờ. Chưa có số existence thực nghiệm, không mở PR.
+
 Theo yêu cầu người dùng: đóng PR #12 vì thực nghiệm chưa hoàn thành, ghi quy tắc không mở PR/draft sớm vào AGENTS.md. Đổi cả notebook smoke và reproduce sang Git clone/fetch fast-forward dùng token Colab Secrets hoặc getpass. Token chỉ truyền qua config môi trường của subprocess Git; URL remote sạch, credential helper bị tắt, không in stdout/stderr xác thực. Không dùng token trong URL hoặc lưu vào config/file. Sửa nội dung notebook reproduce còn sót hướng dẫn smoke/ZIP.
 
 - Tự viết (AI hỗ trợ) scripts/run_reproduce.py và run_reproduce.sh: chạy một fold nguyên setting ba lớp, đúng optimizer groups/scheduler và hàm epoch upstream; checkpoint last gồm optimizer/scheduler/RNG ở mỗi epoch; best theo dev upstream (hòa chọn sau), test raw trước gộp nhãn. Kiểm hash source/dữ liệu/cấu hình/split/environment khi resume; giữ last và best hiện tại, xóa best cũ chỉ sau khi lưu last mới.
