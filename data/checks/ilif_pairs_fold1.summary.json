@@ -1,0 +1,16 @@
+{
+  "counts": {
+    "pairs": 70579,
+    "positive_intra": 1751,
+    "positive_inter": 3727
+  },
+  "input_sha256": "5783daea93bd04a882def0ddc2b8d0b30cd775c62759a0e883ffd393cd48da88",
+  "documents_sha256": "2488224d728f3b150a7dc65619a3ce0952caada944afdb39a0e6575544b9c12c",
+  "sha256": "b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d",
+  "bytes": 13815350,
+  "changed_events": 30,
+  "changed_event_occurrences": 848,
+  "seed": 209,
+  "fold": 1,
+  "normalization": "XML event identity by unique sentence/start; XML bounding span and trigger"
+}

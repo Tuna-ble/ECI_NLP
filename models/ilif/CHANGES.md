@@ -2,6 +2,8 @@
 
 ## W2-TV2-05 — 17/11/2026
 
+18/11: đọc trực tiếp artifact Drive và xác minh hash/counts. Thêm xml_event và align_export.py để ánh xạ 30 event không liên tục theo anchor câu/token đầu duy nhất, lấy bounding end/trigger XML; guard từ chối trường hợp không khớp. Nhãn/cặp/split pickle giữ nguyên. Tạo JSONL chuẩn hóa ngoài Git, bổ sung data/checks/ilif_handoff.md và hai summary nhỏ. Kiểm chứng đủ 70.579 dòng/5.334 event/258 tài liệu; chưa upload bản chuẩn hóa lên Drive, chưa merge PR.
+
 Bổ sung ánh xạ doc_id và từng câu sang manifest v0.9, so chuỗi token có xử lý U+FFFD, trigger theo XML; kiểm ánh xạ 258/258 tài liệu cục bộ. Colab bản trước đã xác nhận tổng cặp/nhãn; bản sửa tọa độ chờ chạy lại. Không sửa split/nhãn pickle.
 
 Thêm adapters/export_pairs.py (AI hỗ trợ): đọc pickle tác giả trong env iLIF, xuất raw_label/label, split fold 1, trigger và chuyển biên WordPiece về token câu pickle. Chưa kiểm chứng toàn bộ dữ liệu; ánh xạ doc_id/câu sang manifest cần kiểm tra trên Colab (NOTES.md). Chưa có JSONL được xác nhận. Không sửa upstream/.

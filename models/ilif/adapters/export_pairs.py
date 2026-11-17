@@ -49,6 +49,21 @@ def align_document(doc, documents):
     return target, mapping
 
 
+def xml_event(span, document):
+    """Resolve event identity by its unique sentence/start anchor, preserving XML trigger."""
+    sentence, start, end = span
+    candidates = [event for event in document['events']
+                  if event['sent_id'] == sentence and event['token_start'] == start]
+    if len(candidates) != 1:
+        raise ValueError('Ambiguous event anchor {} in {}'.format(span, document['doc_id']))
+    event = candidates[0]
+    if end > event['token_end'] or end < start:
+        raise ValueError('Pickle span extends beyond XML event: {}'.format(span))
+    if end != event['token_end'] and end - start + 1 != len(event['trigger'].split()):
+        raise ValueError('Unexpected discontinuous event encoding: {}'.format(span))
+    return [sentence, start, event['token_end']], event['trigger']
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache-path', type=Path, required=True)
@@ -81,8 +96,7 @@ def main():
                 split = 'dev' if pool == 'dev' else ('test' if index in test else 'train')
                 spans = event_spans(doc, tokenizer)
                 manifest_doc, sentence_map = align_document(doc, manifest_docs)
-                spans = [([sentence_map[span[0]], span[1], span[2]],
-                          ' '.join(manifest_doc['sentences'][sentence_map[span[0]]][span[1]:span[2] + 1]))
+                spans = [xml_event([sentence_map[span[0]], span[1], span[2]], manifest_doc)
                          for span, trigger in spans]
                 for (a, b), label, kind in zip(doc.event_pairs, doc.target, doc.rel_type):
                     row = dict(doc_id=manifest_doc['doc_id'], fold=args.fold, split=split,

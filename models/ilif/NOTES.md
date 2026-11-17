@@ -8,6 +8,8 @@ Người dùng xác nhận ngày 18/11/2026: các kết quả Drive của nhữn
 
 ## W2-TV2-05 — exporter, đã có kết quả Colab do người dùng cung cấp
 
+**Cập nhật kiểm chứng trực tiếp 18/11:** đã tải JSONL/summary Drive và xác minh hash toàn bộ file. Phát hiện 30 event không liên tục có end/trigger pickle không đúng XML; đã bổ sung `xml_event` và `align_export.py`, tạo bản chuẩn hóa với hash `b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`. Bản này giữ nguyên 70.579 cặp, split và nhãn; toàn bộ span/trigger khớp XML. Chi tiết artifact, hash, kiểm chứng và cách tái tạo nằm ở [bàn giao W2-TV2-05](../../data/checks/ilif_handoff.md). Bản chuẩn hóa chưa upload Drive; có thể tạo từ JSONL Drive bằng align_export (không cần torch). Các ghi nhận ban đầu bên dưới được giữ để truy vết, không thay cho kết quả kiểm chứng mới này.
+
 Ngày 18/11/2026, người dùng chạy lại bản sửa và gửi output PASS: 70.579 cặp, dương intra/inter 1.751/3.727, train/dev/test 186/25/47 tài liệu; JSONL 13.816.314 byte. Ba mẫu có doc_id=1_1ecbplus, Leaves ở [1,2,2], Checks Into ở [1,6,7], left ở [3,3,3], moving ở [3,10,10]. Các mẫu khớp ID/tọa độ XML sau ánh xạ. File JSONL và summary được người dùng lưu trong thư mục Drive chung ở trên; không commit JSONL >5 MB. Chưa có nội dung summary/hash trong repo, chưa xác minh trực tiếp artifact Drive, chưa merge PR.
 
 Chạy trong env iLIF: `python -m models.ilif.adapters.export_pairs --cache-path "$ILIF_DATA_DIR" --output data/checks/ilif_pairs_fold1.jsonl`.
