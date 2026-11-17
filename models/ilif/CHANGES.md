@@ -2,6 +2,8 @@
 
 ## W2-TV2-01 — chuẩn bị reproduce và resume (18/11/2026)
 
+Theo yêu cầu người dùng: đóng PR #12 vì thực nghiệm chưa hoàn thành, ghi quy tắc không mở PR/draft sớm vào AGENTS.md. Đổi cả notebook smoke và reproduce sang Git clone/fetch fast-forward dùng token Colab Secrets hoặc getpass. Token chỉ truyền qua config môi trường của subprocess Git; URL remote sạch, credential helper bị tắt, không in stdout/stderr xác thực. Không dùng token trong URL hoặc lưu vào config/file. Sửa nội dung notebook reproduce còn sót hướng dẫn smoke/ZIP.
+
 - Tự viết (AI hỗ trợ) scripts/run_reproduce.py và run_reproduce.sh: chạy một fold nguyên setting ba lớp, đúng optimizer groups/scheduler và hàm epoch upstream; checkpoint last gồm optimizer/scheduler/RNG ở mỗi epoch; best theo dev upstream (hòa chọn sau), test raw trước gộp nhãn. Kiểm hash source/dữ liệu/cấu hình/split/environment khi resume; giữ last và best hiện tại, xóa best cũ chỉ sau khi lưu last mới.
 - Thêm adapters/merge_labels.py để hậu kiểm existence độc lập và đối chiếu metric nhạy chiều; không thay metric dùng chọn epoch, không sửa upstream/.
 - Thêm colab_reproduce.ipynb và REPRODUCE.md: kiểm resume sau epoch 1 trong lịch đủ 30 epoch rồi tiếp tục; thời gian train/test/dev riêng, raw IDs theo pickle, code hash cho ZIP không Git.
