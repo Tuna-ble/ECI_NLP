@@ -1,5 +1,15 @@
 # Ghi chú iLIF — W1-TV2-04
 
+## W2-TV2-05 — exporter, chờ kiểm chứng Colab
+
+Chạy trong env iLIF: `python -m models.ilif.adapters.export_pairs --cache-path "$ILIF_DATA_DIR" --output data/checks/ilif_pairs_fold1.jsonl`.
+
+Script giữ split KFold seed 209, raw_label 0/1/2, label=int(raw_label!=0), source=null. process_event.py đã trừ 1 khỏi sentence của NPY trước khi ghi node_event. Biên WordPiece bắt đầu sau [CLS]; exporter cộng độ dài WordPiece từng token câu gốc, tìm biên start/end exclusive rồi đổi end sang inclusive. Biên không khớp gây lỗi. Cần torch để đọc scalar tensor.
+
+Chưa xuất toàn bộ và chưa kiểm tay tài liệu. Cần xác nhận ánh xạ doc_id (pickle 1_1, manifest 1_1ecbplus), câu có thể bị bỏ so với XML, trigger/span trước khi dùng với check_pairs. Script hiện giữ nguyên doc_id và sentence pickle: đây là giới hạn cần giải quyết trong bước kiểm chứng Colab. Chưa đạt tiêu chí bàn giao.
+
+Tổng dương yêu cầu 1751 intra/3727 inter. Sau export thành công có summary JSON kèm hash. Nếu lệnh lỗi, JSONL có thể dở: không bàn giao và dùng đường dẫn mới khi chạy lại. File >5.000.000 byte giữ Drive, không commit. Code có AI hỗ trợ; chưa có kết quả reproduce mới.
+
 Mọi đường dẫn `upstream/...:dòng` dưới đây tương đối với `models/ilif/`. Snapshot: `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`. Đây là khảo sát mã và metadata thật, **chưa phải kết quả huấn luyện**.
 
 ## a. Cấu trúc pickle

@@ -1,5 +1,9 @@
 # Phần gốc và phần tự viết — TV2
 
+## W2-TV2-05 — 17/11/2026
+
+Thêm adapters/export_pairs.py (AI hỗ trợ): đọc pickle tác giả trong env iLIF, xuất raw_label/label, split fold 1, trigger và chuyển biên WordPiece về token câu pickle. Chưa kiểm chứng toàn bộ dữ liệu; ánh xạ doc_id/câu sang manifest cần kiểm tra trên Colab (NOTES.md). Chưa có JSONL được xác nhận. Không sửa upstream/.
+
 | File | Loại | Mô tả | Lý do | Commit |
 | --- | --- | --- | --- | --- |
 | `upstream/**` | gốc | Copy nguyên byte 16 file từ commit trong SOURCE.md; bỏ hai train pickle >5 MB | W1-TV2-01, giữ nguồn và quy định kích thước | `5cce8e6fd009e79eb344582e39f04aadfc79392f` |
