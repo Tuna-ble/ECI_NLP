@@ -2,6 +2,8 @@
 
 ## W2-TV2-01 — sửa durability checkpoint (18/11/2026)
 
+- Sau log thực storageQuotaExceeded: thêm kiểm storageQuota trước train (không chỉ probe 128 byte), reserve ba thế hệ trừ snapshot đang giữ; thêm retry_local_upload để cứu epoch local đã train nhưng upload thất bại mà không train lại. Không tự xóa dữ liệu người dùng, không đổi source runner/metric để tránh phá resume identity của checkpoint local hiện tại.
+
 - Sửa bootstrap xác thực: ghim gcloud vào Python kernel bằng CLOUDSDK_PYTHON, kiểm CLI startup trước auth; tránh PATH trỏ vào Miniconda 3.7. Hai regression test kiểm interpreter và giữ lỗi thật khi CLI không khởi động. Chưa có stderr từ phiên Colab lỗi để kết luận nguyên nhân duy nhất; không suppress lỗi auth.
 
 - Nhánh sửa tv2/w2-ilif-checkpoint-durability: không coi torch.save/rename trên Drive mount là checkpoint đã đồng bộ. Worker lưu local/fsync; supervisor kernel Colab upload immutable archive bằng Drive API resumable, kiểm size/server MD5 và receipt trước ACK. Restore kiểm downloaded SHA256/MD5, fallback bản trước khi nội dung hỏng. Chỉ giữ hai epoch xác nhận, xóa vĩnh viễn artifact cũ hơn trong run v2 sau commit; run cũ không đụng tới.

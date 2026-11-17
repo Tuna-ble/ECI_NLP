@@ -11,11 +11,43 @@ import sys
 import tempfile
 import threading
 
-from models.ilif.scripts.durable_checkpoints import publish, restore_latest, prune_confirmed, upload_verified, fingerprint
+from models.ilif.scripts.durable_checkpoints import publish, restore_latest, prune_confirmed, upload_verified, fingerprint, read_receipt, InvalidSnapshot
 from models.ilif.scripts.stream_command import run_logged
 
 ROOT_FOLDER_ID = '1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_'
 FIELDS = 'id,name,size,md5Checksum,parents,trashed,appProperties'
+SNAPSHOT_BUDGET = 2 * 1024 ** 3  # Conservative estimate for iLIF last+best+artifacts.
+
+
+def storage_budget(quota, required_bytes):
+    if 'limit' not in quota:
+        return None  # API reports unlimited storage.
+    free = max(0, int(quota['limit']) - int(quota.get('usage', 0)))
+    if free < required_bytes:
+        raise RuntimeError('Drive storage: {:.2f} GiB free, {:.2f} GiB required. '
+                           'Free storage before training/upload; do not reset the runtime if local checkpoints exist.'.format(
+                               free / 1024 ** 3, required_bytes / 1024 ** 3))
+    return free
+
+
+def check_storage(service, required_bytes):
+    quota = service.about().get(fields='storageQuota').execute(num_retries=3)['storageQuota']
+    free = storage_budget(quota, required_bytes)
+    print('Drive storage check: {}'.format('unlimited' if free is None else
+          '{:.2f} GiB free; reserve {:.2f} GiB'.format(free / 1024 ** 3, required_bytes / 1024 ** 3)), flush=True)
+
+
+def drive_service():
+    from google.colab import auth
+    import google.auth
+    from googleapiclient.discovery import build
+    import google_auth_httplib2
+    import httplib2
+    configure_gcloud_python()
+    auth.authenticate_user()
+    credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive'])
+    transport = google_auth_httplib2.AuthorizedHttp(credentials, http=httplib2.Http(timeout=60))
+    return build('drive', 'v3', http=transport, cache_discovery=False)
 
 
 def configure_gcloud_python():
@@ -149,17 +181,7 @@ def checkpoint_server(store, run_dir, key):
 
 
 def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_durable_v2'):
-    from google.colab import auth
-    import google.auth
-    from googleapiclient.discovery import build
-    import google_auth_httplib2
-    import httplib2
-
-    configure_gcloud_python()
-    auth.authenticate_user()
-    credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive'])
-    transport = google_auth_httplib2.AuthorizedHttp(credentials, http=httplib2.Http(timeout=60))
-    service = build('drive', 'v3', http=transport, cache_discovery=False)
+    service = drive_service()
     root = service.files().get(fileId=ROOT_FOLDER_ID, fields='id,mimeType').execute()
     if root.get('mimeType') != 'application/vnd.google-apps.folder':
         raise ValueError('Expected the shared results folder')
@@ -168,7 +190,21 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
         folder = child_folder(service, folder, name)
     store = DriveStore(service, folder)
     # Verify list access before allocating GPU training work.
-    store.receipts()
+    records = store.receipts()
+    retained_bytes, epochs = 0, set()
+    with tempfile.TemporaryDirectory(prefix='ilif-quota-receipts-') as temporary:
+        for metadata in sorted(records, key=lambda m: int(m['appProperties']['ilif_epoch']), reverse=True):
+            try:
+                receipt = read_receipt(store, metadata, Path(temporary))
+            except (InvalidSnapshot, FileNotFoundError, json.JSONDecodeError):
+                continue
+            if receipt['epoch'] not in epochs:
+                retained_bytes += int(receipt['snapshot']['size'])
+                epochs.add(receipt['epoch'])
+            if len(epochs) == 2:
+                break
+    # Need room for a new upload before pruning, not merely a 128-byte probe.
+    check_storage(service, max(SNAPSHOT_BUDGET, 3 * SNAPSHOT_BUDGET - retained_bytes))
     with tempfile.TemporaryDirectory(prefix='ilif-drive-probe-') as temporary:
         probe = Path(temporary) / 'probe.bin'
         probe.write_bytes(secrets.token_bytes(128))
@@ -209,3 +245,47 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
     # The worker only returns success after each epoch has a confirmed receipt.
     card = json.loads(next(work.glob('ilif_repro_fold*.yaml')).read_text())
     return dict(durable_epoch=card['durable_epoch'], folder_id=folder, local_run=str(work))
+
+
+def retry_local_upload(local_run, folder_id, python):
+    """Rescue a finished local epoch after an upload error, without retraining it."""
+    from models.ilif.scripts.score_reproduce import score_run
+    from models.ilif.scripts.run_reproduce import atomic_json
+    work = Path(local_run).resolve()
+    if Path('/content/ilif_local_runs') not in work.parents:
+        raise ValueError('Recovery is restricted to the supervisor local staging directory')
+    card_path = next(work.glob('ilif_repro_fold*.yaml'))
+    original_text = card_path.read_text()
+    card = json.loads(original_text)
+    if not (work / 'last.pt').is_file():
+        raise ValueError('Local last.pt is missing; do not fabricate a checkpoint')
+    # Validate real torch state using the pinned training interpreter, on CPU.
+    script = ('import torch,json,sys; c=torch.load(sys.argv[1],map_location="cpu"); '
+              'assert all(k in c for k in ("model","optimizer","scheduler","rng","identity","progress")); '
+              'print(json.dumps(c["progress"]))')
+    progress = json.loads(subprocess.check_output([str(python), '-c', script, str(work / 'last.pt')],
+                                                universal_newlines=True))
+    if progress['completed_epoch'] != card['completed_epoch'] or progress['best_epoch'] != card['best_epoch']:
+        raise ValueError('Local checkpoint and run card disagree')
+    score_run(work, allow_partial=True)  # Also validate raw predictions, best metrics and test IDs.
+    service = drive_service()
+    store = DriveStore(service, folder_id)
+    # Recovery uploads only one archive. Future training separately reserves two generations.
+    size = sum(p.stat().st_size for p in work.iterdir() if p.is_file() and not p.name.endswith('.tmp'))
+    check_storage(service, size + 1024 ** 2)
+    for metadata in store.receipts():
+        if int(metadata['appProperties']['ilif_epoch']) >= card['completed_epoch']:
+            raise ValueError('Cloud already has a receipt at this epoch or later; restore from cloud instead')
+    card['upload_recovery'] = dict(previous_status=card['status'], previous_error=card.get('error'))
+    card['status'] = 'completed' if card['completed_epoch'] == card['epochs'] else 'paused'
+    card.pop('error', None)
+    atomic_json(card_path, card)
+    try:
+        receipt = publish(store, work, card['completed_epoch'])
+    except BaseException:
+        card_path.write_text(original_text)
+        raise
+    card.update(durable_epoch=receipt['epoch'], durable_receipt=receipt['receipt_id'])
+    atomic_json(card_path, card)
+    print('DURABLE recovered epoch {}: receipt {}'.format(receipt['epoch'], receipt['receipt_id']), flush=True)
+    return receipt

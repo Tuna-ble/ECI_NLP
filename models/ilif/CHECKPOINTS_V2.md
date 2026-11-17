@@ -24,6 +24,8 @@ Run cũ `repro_w2_seed209` thiếu checkpoint nên không resume được bằng
 
    Nếu xác thực báo `gcloud config unset compute/gce_metadata_read_timeout_sec` exit 1: kiểm stderr gcloud trước khi quy lỗi quyền Drive. Notebook cài Miniconda 3.7 vào PATH, nên supervisor ghim CLOUDSDK_PYTHON=sys.executable (Python kernel Colab) và kiểm gcloud --version trước auth. Đây là xử lý nguy cơ chọn nhầm interpreter; ảnh traceback chưa cung cấp stderr để xác nhận đó là nguyên nhân duy nhất. Không bỏ qua lỗi auth hoặc tắt kiểm checksum.
 3. Trước training có probe nhỏ: upload, kiểm server checksum, download đọc lại rồi xóa probe. Chỉ chạy train nếu in `Drive API preflight upload/checksum/download: PASS`. Auth/quota/API lỗi thì dừng và xử lý trước.
+
+   Bổ sung sau lỗi thực `403 storageQuotaExceeded`: API storageQuota phải đủ ngân sách cho ba snapshot trước khi chạy train, trừ dung lượng của tối đa hai snapshot đã xác nhận còn giữ. Probe 128 byte chỉ kiểm quyền/đường truyền, không chứng minh đủ chỗ cho archive khoảng 1,9 GB. Drive usage tính cả dịch vụ khác và Trash theo API; công cụ không tự xóa file người dùng để lấy chỗ.
 4. Mặc định `CHECK_RESUME_FIRST=True`: train epoch 1, upload archive/receipt; chờ `DURABLE epoch 1` và `Confirmed cloud epoch: 1`. Ô 4 in link thư mục Drive chính xác.
 5. Chạy lại ô 4 với CHECK_RESUME_FIRST vẫn True: nó phải tải/kiểm snapshot qua API và in `Restored confirmed epoch: 1`, không train thêm. Đây là kiểm readback độc lập với local run trước.
 6. Đặt CHECK_RESUME_FIRST=False và chạy ô 4 để tiếp tục từ epoch 2. Sau khi runtime mất, làm lại bước cài/clone cùng source; công cụ phục hồi từ receipt, không dựa vào last.pt trên mount.
@@ -35,6 +37,26 @@ Chỉ chạy **một phiên training cho một thư mục run**. Không có dist
 Trên Drive là `epochNNNN-<uuid>.tar` và `epochNNNN-<uuid>.receipt.json`, không có last.pt mutable làm mốc resume. Receipt có `run_card` và `metrics_best` để theo dõi; raw card/last.pt/best weights/predictions/log/split nằm trong archive. Sau khi khôi phục, `result['local_run']` là thư mục local đầy đủ để chạy `score_reproduce.py`. Chỉ chấm kết quả cuối từ receipt epoch 30 và card completed.
 
 Không tự coi mất mạng là mất model: epoch đang train/upload có thể phải chạy lại từ receipt trước. Nếu nhận ngắt đúng sau receipt đã được ghi nhưng trước HTTP ACK, lần mở sau vẫn tìm thấy receipt và khôi phục epoch đó.
+
+## Cứu epoch local khi upload bị hết quota
+
+Không reset runtime hoặc chạy lại ô 4 ngay: nếu chưa có receipt, ô 4 sẽ tạo staging mới và train lại epoch 1. Giữ local_run hiện tại. Giải phóng quota bằng cách tự chọn dữ liệu không cần trong đúng tài khoản Google; không xóa pickle/log/kết quả dự án để giải phóng vài MB mà bỏ qua nhu cầu vài GB.
+
+Cập nhật Git bằng ô 2 (giữ runtime), reload module supervisor, rồi gọi `retry_local_upload(local_run, folder_id, python)`. Hàm kiểm checkpoint bằng torch của env train trên CPU, so progress/best epoch và metric raw, kiểm quota cho một lần cứu, upload lại snapshot/receipt mà không train lại. Run card giữ lỗi trước trong upload_recovery. Nếu có receipt cloud cùng epoch hoặc mới hơn thì không upload trùng; dùng restore thông thường.
+
+```python
+import importlib
+from models.ilif.scripts import colab_durable
+importlib.reload(colab_durable)
+receipt = colab_durable.retry_local_upload(
+    local_run='/content/ilif_local_runs/session-rn62jfwy',
+    folder_id='1hR7RxFcqdQ6nH0ET_pP2t3Kw2g66eqJw',
+    python=os.environ['ILIF_PYTHON'],
+)
+run_durable = colab_durable.run
+```
+
+Hai ID/đường dẫn ở ví dụ là của log lỗi người dùng gửi, chỉ dùng nếu checkpoint local vẫn tồn tại. Chỉ chạy sau khi có đủ dung lượng; các run khác cần thay đúng local_run/folder_id. Sau DURABLE recovered epoch 1, ô 4 đặt CHECK_RESUME_FIRST=False để restore và tiếp tục. Chưa xác minh live retry sau lỗi quota cho tới khi có artifact thật.
 
 ## Kiểm thử và giới hạn
 
