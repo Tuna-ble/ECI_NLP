@@ -1,5 +1,11 @@
 # Phần gốc và phần tự viết — TV2
 
+## W2-TV2-01 — sửa durability checkpoint (18/11/2026)
+
+- Nhánh sửa tv2/w2-ilif-checkpoint-durability: không coi torch.save/rename trên Drive mount là checkpoint đã đồng bộ. Worker lưu local/fsync; supervisor kernel Colab upload immutable archive bằng Drive API resumable, kiểm size/server MD5 và receipt trước ACK. Restore kiểm downloaded SHA256/MD5, fallback bản trước khi nội dung hỏng. Chỉ giữ hai epoch xác nhận, xóa vĩnh viễn artifact cũ hơn trong run v2 sau commit; run cũ không đụng tới.
+- Thêm durable_checkpoints.py, colab_durable.py, CHECKPOINTS_V2.md và fault-injection tests. Stream helper nhận env_overrides; Google credentials ở kernel, worker dùng khóa localhost ngẫu nhiên. Notebook thêm API preflight đọc/ghi, new run v2 và restore từ cloud receipt; không tiếp tục từ folder cũ thiếu .pt.
+- Model/loss/optimizer/scheduler/seed/split và upstream giữ nguyên. Source runner đổi nên cần run mới; chưa có thực nghiệm T4/Drive API live sau sửa. Không mở PR cho tới khi thực nghiệm và checkpoint cloud thực được kiểm chứng.
+
 ## W2-TV2-01 — chuẩn bị reproduce và resume (18/11/2026)
 
 Chuẩn bị song song W2-TV2-03: thêm score_reproduce.py, EXISTENCE.md và test_existence.py. Đối chiếu metric nhạy chiều với AST upstream trên đủ 9 tổ hợp nhãn; guard best epoch, split, run hoàn thành, trùng cặp và metric đã ghi. Không đổi train runner/merge_labels.py để giữ source hash cho run đang chờ. Chưa có số existence thực nghiệm, không mở PR.
