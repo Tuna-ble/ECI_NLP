@@ -1,5 +1,12 @@
 # Phần gốc và phần tự viết — TV2
 
+## W2-TV2-01 — chuẩn bị reproduce và resume (18/11/2026)
+
+- Tự viết (AI hỗ trợ) scripts/run_reproduce.py và run_reproduce.sh: chạy một fold nguyên setting ba lớp, đúng optimizer groups/scheduler và hàm epoch upstream; checkpoint last gồm optimizer/scheduler/RNG ở mỗi epoch; best theo dev upstream (hòa chọn sau), test raw trước gộp nhãn. Kiểm hash source/dữ liệu/cấu hình/split/environment khi resume; giữ last và best hiện tại, xóa best cũ chỉ sau khi lưu last mới.
+- Thêm adapters/merge_labels.py để hậu kiểm existence độc lập và đối chiếu metric nhạy chiều; không thay metric dùng chọn epoch, không sửa upstream/.
+- Thêm colab_reproduce.ipynb và REPRODUCE.md: kiểm resume sau epoch 1 trong lịch đủ 30 epoch rồi tiếp tục; thời gian train/test/dev riêng, raw IDs theo pickle, code hash cho ZIP không Git.
+- Thêm tests/test_reproduce.py: bốn test CPU đã chạy với Python 3.10/torch 1.13.1+cpu; resume dropout training trùng từng tensor, nhóm optimizer khớp AST gốc, existence/capture guard. Kiểm cú pháp Python 3.7, notebook parse, shell và hash upstream đều qua. Chưa chạy runner đầy đủ trên Python 3.7/PyG/T4; chưa có kết quả reproduce mới hay run card completed.
+
 | File | Loại | Mô tả | Lý do | Commit |
 | --- | --- | --- | --- | --- |
 | `upstream/**` | gốc | Copy nguyên byte 16 file từ commit trong SOURCE.md; bỏ hai train pickle >5 MB | W1-TV2-01, giữ nguồn và quy định kích thước | `5cce8e6fd009e79eb344582e39f04aadfc79392f` |
