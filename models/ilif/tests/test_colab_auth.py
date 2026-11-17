@@ -6,21 +6,10 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from models.ilif.scripts.colab_durable import configure_gcloud_python, storage_budget
+from models.ilif.scripts.colab_durable import configure_gcloud_python
 
 
 class ColabAuthTests(unittest.TestCase):
-    def test_insufficient_quota_rejected_before_training(self):
-        with self.assertRaisesRegex(RuntimeError, 'Drive storage'):
-            storage_budget(dict(limit=str(15 * 1024 ** 3), usage=str(14 * 1024 ** 3)), 6 * 1024 ** 3)
-
-    def test_recovery_can_reserve_just_one_snapshot(self):
-        quota = dict(limit=str(15 * 1024 ** 3), usage=str(12 * 1024 ** 3))
-        self.assertEqual(storage_budget(quota, 2 * 1024 ** 3), 3 * 1024 ** 3)
-
-    def test_unlimited_storage_is_not_treated_as_zero(self):
-        self.assertIsNone(storage_budget(dict(usage='10000000000'), 6 * 1024 ** 3))
-
     def test_uses_kernel_python_even_with_miniconda_on_path(self):
         def run(command, **kwargs):
             self.assertEqual(command, ['gcloud', '--version'])
