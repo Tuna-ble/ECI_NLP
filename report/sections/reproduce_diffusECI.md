@@ -1,6 +1,6 @@
 # Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
 
-> Trạng thái: **nháp**. Train fold 0 đã xong (4 phiên Kaggle); đã có F1 dev, F1 test (số của repo) và chi phí. Còn thiếu (TODO): Intra/Inter và số không smoothing từ dự đoán từng cặp (`scripts/predict_fold.sh`).
+> Trạng thái: **bản đủ để review** (2026-11-17). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev, F1 test Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Chưa có: dự đoán từng cặp trên dev (không bắt buộc), số chấm bằng `eval/eval.py` chung (chưa có script).
 > Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
 
 ## 1. Thiết lập
@@ -15,21 +15,28 @@
 | Chia dữ liệu | Paper: 2 topic cuối làm **dev**, 5-fold CV trên 20 topic còn lại. Mã: 2 topic cuối (37, 41) làm **test**, dev là KFold(5) theo tài liệu, seed 1741 (nguồn 2) | như mã, sau P3 (thứ tự file đã sắp xếp) |
 | Số fold | `params.log`: `n_fold=5` | chỉ fold 0 (TV4 chốt 2026-11-14: không chạy fold 1–4 trên v0.9) |
 | Phần cứng | Không nêu trong bài (paper dẫn tới reproducibility checklist ở Appendix, không có trong bản proceedings) | 1 × T4 16 GB trên Kaggle, fp16 mixed precision, 4 phiên resume (`runs/diffusECI_repro_fold1.yaml`) |
-| Độ đo | F1 lớp nhân quả | (a) số repo tự in, chỉ để đối chiếu; (b) `eval/eval.py` từ file dự đoán |
+| Độ đo | F1 lớp nhân quả | (a) số repo tự in, chỉ để đối chiếu; (b) P/R/F1 không smoothing từ file dự đoán từng cặp (`scripts/score_contract.py`; sẽ chấm lại bằng `eval/eval.py` chung) |
 
 ## 2. Kết quả (F1, %)
 
 | Cấu hình | Paper (lần chạy riêng) | `params.log` | Nhóm — fold 0, dev | Nhóm — fold 0, test (37/41) | Chênh lệch |
 |---|---:|---:|---:|---:|---:|
-| Intra | 71.4 | 71.41 (`:23`) | TODO | TODO | TODO |
-| Inter | 60.9 | 60.79 (`:14`) | TODO | TODO | TODO |
-| Intra+Inter | 63.5 | 63.57 (`:32`) | 63.25* | **40.51*** | −0.3 (dev) / **−23.0** (test), so với paper |
+| Intra | 71.4 | 71.41 (`:23`) | — † | **40.80** (P 48.03, R 35.47) | **−30.6** (test) |
+| Inter | 60.9 | 60.79 (`:14`) | — † | **40.28** (P 35.21, R 47.04) | **−20.6** (test) |
+| Intra+Inter | 63.5 | 63.57 (`:32`) | 63.25* (P 60.7, R 66.0) | **40.41** (P 37.82, R 43.38) | −0.3 (dev) / **−23.1** (test) |
 
 P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2. Baseline RoBERTa của nhóm (Tuần 3) dùng base và không gọi là ablation (nguồn 11).
 
-\* Số repo tự in (+1 smoothing, nguồn 5). Dev: epoch tốt nhất 17/35 (P 60.7, R 66.0); epoch 18–34 không tốt hơn. Test: checkpoint epoch 17 trên topic 37/41 (`main.py:174-196`), P 37.92, R 43.49. Sẽ thay bằng số không smoothing từ dự đoán từng cặp; smoothing chỉ cộng 1 vào tp, số dự đoán và số gold nên chênh rất nhỏ.
+Cột test: dự đoán từng cặp của checkpoint tốt nhất (epoch 17/35) trên topic 37/41, không smoothing, đơn vị là cặp sự kiện không thứ tự (9.514 cặp: 1.348 intra, 8.166 inter; 544 cặp dương). Chạy bằng `scripts/predict_fold.sh` (notebook mục 7, Kaggle T4, suy luận 9,8 phút), chấm bằng `scripts/score_contract.py`, tạm thay cho `eval/eval.py` chung chưa có. File: `runs/evidence/diffusECI_repro_fold1/` (`diffusECI_repro_test.jsonl` theo giao ước mục 4, `.score.json`, `.summary.json`).
+- **Kiểm chứng:** tính lại theo độ đo của repo (+1 smoothing) trên cùng dự đoán ra 0,4051282051282052, **trùng từng chữ số** với dòng `RESULT IN FOLD 0` của `main.py` lúc train. Như vậy `predict_pairs.py` tái lập đúng bước test của mã gốc. `dev_md5` trùng lần train (`0373a1c920`).
+- **Nhãn gold:** dùng nhãn của repo (`--gold input`); trên cả 9.514 cặp, nhãn này trùng nhãn manifest v0.2 (`data/checks/manifest_v0.9`).
+- Ở topic 37/41 không có cặp nào mã gốc tạo theo hai chiều, nên mẫu của repo và cặp không thứ tự là một.
 
-**F1 test thấp hơn F1 dev 22,7 điểm.** Cùng một checkpoint, dev (KFold trên 20 topic) được 63,25, còn hai topic 37/41 chỉ được 40,51. Số của paper (63,5) gần như trùng F1 dev của nhóm. Điều này củng cố nguồn 1: số công bố nhiều khả năng là F1 dev từ nhật ký tuning, không phải F1 trên tập test giữ riêng.
+\* Số repo tự in (+1 smoothing, nguồn 5). Dev: epoch tốt nhất 17/35; epoch 18–34 không tốt hơn. Cùng độ đo đó, test là 40.51 (P 37.92, R 43.49).
+
+† Chưa dự đoán từng cặp trên dev (tiết kiệm quota GPU; F1 dev tổng đã có từ log train). Chạy được bằng notebook `TASK = 'predict'`, `SPLITS = 'dev'` (khoảng 25 phút T4).
+
+**F1 test thấp hơn F1 dev khoảng 23 điểm.** Cùng một checkpoint, dev (KFold trên 20 topic) được 63,25, còn hai topic 37/41 chỉ được 40,41 (40,51 theo độ đo repo). Khoảng cách có ở cả Intra (40,80) lẫn Inter (40,28). Số của paper (63,5) gần như trùng F1 dev của nhóm. Điều này củng cố nguồn 1: số công bố nhiều khả năng là F1 dev từ nhật ký tuning, không phải F1 trên tập test giữ riêng.
 
 Ghi chú:
 - Paper và `params.log` có **ba lần chạy riêng** (`--intra`, `--inter`, `--intra --inter`), mỗi lần một bộ siêu tham số. Vì giới hạn GPU, TV4 chốt nhóm chỉ chạy **một lần Intra+Inter** (bộ siêu tham số `params.log:28-35`). Hai dòng Intra và Inter của nhóm tính bằng cách lọc dự đoán từng cặp của lần chạy đó theo `pair_type`, rồi tính bằng `eval/eval.py`. Đây là **khác giao thức gốc** (nguồn 10).
@@ -72,7 +79,7 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
    Không gian tuning ở `main.py:37-45` (vd. `diff_lr` ≤ 1e-5) không chứa các giá trị trong `params.log` (`diff_lr` 5e-5, 8e-5). Mã tuning đã bị sửa sau khi tác giả chạy, nên không chắc các giá trị khác không ghi lại (vd. weight decay, warm-up của scheduler) còn giống lúc chạy.
 
 5. **Độ đo của repo cộng thêm 1.** [bằng chứng]
-   `trainer.py:121-136` cộng 1 vào TP, số dự đoán dương và số gold dương. Với vài trăm cặp dương, F1 bị đẩy lên một chút. Bảng chính của nhóm tính lại bằng `eval/eval.py` không làm mượt.
+   `trainer.py:121-136` cộng 1 vào TP, số dự đoán dương và số gold dương. Với vài trăm cặp dương, F1 bị đẩy lên một chút. Đo trên test fold 0: 40,51 (repo) so với 40,41 (không smoothing), tức **+0,1 điểm**. Ảnh hưởng không đáng kể, nhưng bảng chính của nhóm vẫn dùng số không smoothing.
 
 6. **Cặp có nhãn mâu thuẫn do PLOT_LINK hai chiều.** [bằng chứng]
    Ở chế độ Intra+Inter, 55 cặp xuất hiện hai lần (mỗi chiều một mẫu); 50 cặp trong số đó có một chiều `NoRel`, một chiều nhân quả (NOTES.md mục 11.4). Mỗi cặp như vậy chắc chắn có một mẫu sai, ảnh hưởng tối đa khoảng 50 FP/FN trên toàn tập.
@@ -115,5 +122,7 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
 - [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
-- [ ] Chạy `predict_pairs.py` trên test và dev của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter và số `eval/eval.py`. Đã chuẩn bị: notebook `TASK = 'predict'` (mục 7) gọi `scripts/predict_fold.sh`, ra `diffusECI_repro_{test,dev}.jsonl` và P/R/F1 intra / inter / all (nhánh `tv1/w3-predict-notebook`, NOTES.md mục 10.3).
+- [x] Chạy `predict_pairs.py` trên test của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter (2026-11-17, notebook `TASK = 'predict'`, `scripts/predict_fold.sh`, nhánh `tv1/w3-predict-notebook`).
+- [ ] (Không bắt buộc) Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter.
+- [ ] Chấm lại bằng `eval/eval.py` chung khi TV4 phát hành (file `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_test.jsonl` đã theo giao ước mục 4).
 - [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
