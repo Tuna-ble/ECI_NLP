@@ -1,6 +1,6 @@
 # Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
 
-> Trạng thái: **nháp**. Phần khung, các nguồn chênh lệch, F1 dev và chi phí của 3/4 phiên train đã có. Còn thiếu (TODO): F1 test (phiên 4, TV4 đang chạy) và Intra/Inter (cần chạy `predict_pairs.py`).
+> Trạng thái: **nháp**. Train fold 0 đã xong (4 phiên Kaggle); đã có F1 dev, F1 test (số của repo) và chi phí. Còn thiếu (TODO): Intra/Inter và số không smoothing từ dự đoán từng cặp (`scripts/predict_fold.sh`).
 > Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
 
 ## 1. Thiết lập
@@ -23,11 +23,13 @@
 |---|---:|---:|---:|---:|---:|
 | Intra | 71.4 | 71.41 (`:23`) | TODO | TODO | TODO |
 | Inter | 60.9 | 60.79 (`:14`) | TODO | TODO | TODO |
-| Intra+Inter | 63.5 | 63.57 (`:32`) | 63.25* | TODO | −0.3* (dev, so với paper) |
+| Intra+Inter | 63.5 | 63.57 (`:32`) | 63.25* | **40.51*** | −0.3 (dev) / **−23.0** (test), so với paper |
 
-P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2, là mốc so sánh cho baseline RoBERTa của nhóm (Tuần 3).
+P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2. Baseline RoBERTa của nhóm (Tuần 3) dùng base và không gọi là ablation (nguồn 11).
 
-\* Số repo tự in (+1 smoothing, nguồn 5), epoch tốt nhất 17/35 (P 60.7, R 66.0) sau 27 epoch. Thay bằng số `eval/eval.py` từ dự đoán từng cặp khi có; cập nhật nếu phiên 4 (epoch 27–34) có epoch tốt hơn.
+\* Số repo tự in (+1 smoothing, nguồn 5). Dev: epoch tốt nhất 17/35 (P 60.7, R 66.0); epoch 18–34 không tốt hơn. Test: checkpoint epoch 17 trên topic 37/41 (`main.py:174-196`), P 37.92, R 43.49. Sẽ thay bằng số không smoothing từ dự đoán từng cặp; smoothing chỉ cộng 1 vào tp, số dự đoán và số gold nên chênh rất nhỏ.
+
+**F1 test thấp hơn F1 dev 22,7 điểm.** Cùng một checkpoint, dev (KFold trên 20 topic) được 63,25, còn hai topic 37/41 chỉ được 40,51. Số của paper (63,5) gần như trùng F1 dev của nhóm. Điều này củng cố nguồn 1: số công bố nhiều khả năng là F1 dev từ nhật ký tuning, không phải F1 trên tập test giữ riêng.
 
 Ghi chú:
 - Paper và `params.log` có **ba lần chạy riêng** (`--intra`, `--inter`, `--intra --inter`), mỗi lần một bộ siêu tham số. Vì giới hạn GPU, TV4 chốt nhóm chỉ chạy **một lần Intra+Inter** (bộ siêu tham số `params.log:28-35`). Hai dòng Intra và Inter của nhóm tính bằng cách lọc dự đoán từng cặp của lần chạy đó theo `pair_type`, rồi tính bằng `eval/eval.py`. Đây là **khác giao thức gốc** (nguồn 10).
@@ -39,8 +41,9 @@ Ghi chú:
 |---|---|---|---:|---:|---:|---:|
 | 1 | TV1 | 0–9 | 589 phút | 14.687 MiB | 10,0 GB | 60.9 (epoch 4) |
 | 2 | TV1 | 10–17 | 533 phút | 14.877 MiB | 19,7 GB | 63.25 (epoch 17) |
-| 3 | TV1 | 18–26 | 545 phút | — | 19,5 GB | 63.25 (không cải thiện) |
-| 4 | TV4 | 27–34 + test | TODO | TODO | TODO | TODO |
+| 3 | TV1 | 18–26 | 545 phút | 14.877 MiB | 19,5 GB | 63.25 (không cải thiện) |
+| 4 | TV4 | 27–34 + test | 506 phút | 14.877 MiB | 19,5 GB | 63.25 (không cải thiện) |
+| **Tổng** | | 35 epoch + test | **2.173 phút (36,2 giờ)** | | | |
 
 - Một epoch (6.281 bước, batch 8 × tích luỹ 2) mất khoảng 62–65 phút trên T4, gồm cả đánh giá dev (DDIM 100 bước). Cả fold khoảng 36–38 giờ GPU, tức 4 phiên Kaggle 12 giờ. Hạn mức GPU Kaggle là 30 giờ/tuần/tài khoản, nên phải dùng hai tài khoản.
 - Đỉnh RAM 19,7 GB vượt mức 12,7 GB của Colab miễn phí, nên run này không chạy được trên Colab miễn phí.
@@ -52,6 +55,12 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 
 1. **Số công bố trùng với nhật ký tuning, có thể là F1 dev chứ không phải test.** [bằng chứng + giả thuyết]
    Ba số của paper gần như trùng các dòng `F1:` trong `params.log` (`:14`, `:23`, `:32`). Khối Inter có `testing=False` trong Namespace (`params.log:13`), tức là trung bình F1 dev tốt nhất qua các fold. Hai khối còn lại là `trial.params` của optuna (`main.py:174`), nên nhiều khả năng cũng là F1 dev. Vì vậy nhóm báo cả F1 dev (để so với paper) và F1 test trên topic 37/41.
+   - **Kết quả fold 0 [bằng chứng]:** cùng checkpoint epoch 17, F1 dev 63,25 (gần như bằng 63,5 của paper) nhưng F1 test 40,51 (số repo, +1 smoothing).
+   - **Hai cách giải thích khoảng cách dev–test, chưa tách được [giả thuyết]:**
+     - dev của mã chia KFold **theo tài liệu** (nguồn 2), nên tài liệu dev cùng topic với tài liệu train; topic 37/41 thì mô hình chưa thấy. Tức là dev dễ hơn test;
+     - hai topic 37/41 chỉ có 25 tài liệu, nên F1 test dao động lớn theo topic.
+
+     Cả hai đều cho thấy 63,5 không phải độ đo trên dữ liệu chưa thấy. Benchmark manifest chia theo topic cho cả dev và test, nên tránh được vấn đề này. Số DiffusECI trên manifest (Tuần 3) sẽ cho biết khoảng cách này lớn đến đâu khi chia đúng.
 
 2. **Giao thức chia dữ liệu trong mã khác với mô tả.** [bằng chứng]
    Mã dùng topic 37/41 làm test và KFold theo tài liệu trên phần còn lại để lấy dev (`data_preparer.py:126-154`). Tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`). Paper (mục Evaluation Datasets) lại ghi giao thức của Liu et al. 2020 / Phu & Nguyen 2021: "reserve the last two topics as development data and perform 5-fold cross-validation evaluation on the remaining 20 topics". Như vậy cùng hai topic 37/41, paper dùng làm **dev**, còn mã dùng làm **test**. Giao thức của paper chưa có trong mã công bố.
@@ -105,6 +114,6 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
-- [ ] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
+- [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
 - [ ] Chạy `predict_pairs.py` trên test và dev của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter và số `eval/eval.py`. Đã chuẩn bị: notebook `TASK = 'predict'` (mục 7) gọi `scripts/predict_fold.sh`, ra `diffusECI_repro_{test,dev}.jsonl` và P/R/F1 intra / inter / all (nhánh `tv1/w3-predict-notebook`, NOTES.md mục 10.3).
 - [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
