@@ -75,7 +75,7 @@ Chưa có chênh lệch F1 thực để phân bổ cho các nguyên nhân trên.
 
 ## 6. Hoàn tất khi nhận kết quả Drive
 
-Thư mục chung: [ECI_NLP_shared](https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing). Run dự kiến: `checkpoints/ilif/fold1/repro_w2_seed209/`; chưa coi đường dẫn dự kiến là artifact đã xác minh.
+Thư mục chung hiện tại: [Drive tài khoản mới của TV2](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing), theo người dùng cập nhật 18/11/2026. Run hiện dùng checkpoint v2: `checkpoints/ilif/fold1/repro_w2_seed209_durable_v2/`; snapshot/receipt cần được xác minh trước khi nhập số cuối. Run cũ `repro_w2_seed209` chỉ là evidence gián đoạn, không thay link artifact lịch sử bằng root mới.
 
 1. Tải `ilif_repro_fold1.yaml`, `split_documents.json`, `test_best.jsonl`, `metrics_best.json`, log và thông tin checkpoint. Kiểm status=completed, completed_epoch=epochs=30; hash source/data, ID fold/split và best epoch nhất quán.
 2. Chạy scorer CPU tại root repo:
