@@ -21,6 +21,8 @@ Run cũ `repro_w2_seed209` thiếu checkpoint nên không resume được bằng
 
 1. Dùng runtime mới và notebook `colab_reproduce.ipynb` của nhánh `tv2/w2-ilif-repro` sau bản sửa. Ô 2 vẫn Git clone bằng token kín, không ZIP. Không sửa source khi đã có snapshot của run v2.
 2. Chạy ba ô đầu như trước. Ô 4 thêm xác thực Google/Drive API bằng tài khoản có quyền ghi thư mục ECI_NLP_shared. GitHub token không phải Google credential và không dùng để upload Drive.
+
+   Nếu xác thực báo `gcloud config unset compute/gce_metadata_read_timeout_sec` exit 1: kiểm stderr gcloud trước khi quy lỗi quyền Drive. Notebook cài Miniconda 3.7 vào PATH, nên supervisor ghim CLOUDSDK_PYTHON=sys.executable (Python kernel Colab) và kiểm gcloud --version trước auth. Đây là xử lý nguy cơ chọn nhầm interpreter; ảnh traceback chưa cung cấp stderr để xác nhận đó là nguyên nhân duy nhất. Không bỏ qua lỗi auth hoặc tắt kiểm checksum.
 3. Trước training có probe nhỏ: upload, kiểm server checksum, download đọc lại rồi xóa probe. Chỉ chạy train nếu in `Drive API preflight upload/checksum/download: PASS`. Auth/quota/API lỗi thì dừng và xử lý trước.
 4. Mặc định `CHECK_RESUME_FIRST=True`: train epoch 1, upload archive/receipt; chờ `DURABLE epoch 1` và `Confirmed cloud epoch: 1`. Ô 4 in link thư mục Drive chính xác.
 5. Chạy lại ô 4 với CHECK_RESUME_FIRST vẫn True: nó phải tải/kiểm snapshot qua API và in `Restored confirmed epoch: 1`, không train thêm. Đây là kiểm readback độc lập với local run trước.

@@ -2,6 +2,8 @@
 
 ## W2-TV2-01 — sửa durability checkpoint (18/11/2026)
 
+- Sửa bootstrap xác thực: ghim gcloud vào Python kernel bằng CLOUDSDK_PYTHON, kiểm CLI startup trước auth; tránh PATH trỏ vào Miniconda 3.7. Hai regression test kiểm interpreter và giữ lỗi thật khi CLI không khởi động. Chưa có stderr từ phiên Colab lỗi để kết luận nguyên nhân duy nhất; không suppress lỗi auth.
+
 - Nhánh sửa tv2/w2-ilif-checkpoint-durability: không coi torch.save/rename trên Drive mount là checkpoint đã đồng bộ. Worker lưu local/fsync; supervisor kernel Colab upload immutable archive bằng Drive API resumable, kiểm size/server MD5 và receipt trước ACK. Restore kiểm downloaded SHA256/MD5, fallback bản trước khi nội dung hỏng. Chỉ giữ hai epoch xác nhận, xóa vĩnh viễn artifact cũ hơn trong run v2 sau commit; run cũ không đụng tới.
 - Thêm durable_checkpoints.py, colab_durable.py, CHECKPOINTS_V2.md và fault-injection tests. Stream helper nhận env_overrides; Google credentials ở kernel, worker dùng khóa localhost ngẫu nhiên. Notebook thêm API preflight đọc/ghi, new run v2 và restore từ cloud receipt; không tiếp tục từ folder cũ thiếu .pt.
 - Model/loss/optimizer/scheduler/seed/split và upstream giữ nguyên. Source runner đổi nên cần run mới; chưa có thực nghiệm T4/Drive API live sau sửa. Không mở PR cho tới khi thực nghiệm và checkpoint cloud thực được kiểm chứng.

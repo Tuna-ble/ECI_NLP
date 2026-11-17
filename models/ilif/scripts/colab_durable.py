@@ -6,6 +6,8 @@ import json
 import os
 from pathlib import Path
 import secrets
+import subprocess
+import sys
 import tempfile
 import threading
 
@@ -14,6 +16,18 @@ from models.ilif.scripts.stream_command import run_logged
 
 ROOT_FOLDER_ID = '1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_'
 FIELDS = 'id,name,size,md5Checksum,parents,trashed,appProperties'
+
+
+def configure_gcloud_python():
+    # Miniconda Python 3.7 is on PATH after env setup, but modern gcloud needs
+    # a newer interpreter. Keep Google SDK on the host kernel Python.
+    os.environ['CLOUDSDK_PYTHON'] = sys.executable
+    result = subprocess.run(['gcloud', '--version'], stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, universal_newlines=True)
+    if result.returncode:
+        raise RuntimeError('gcloud cannot start with kernel Python {} (exit {}):\n{}'.format(
+            sys.executable, result.returncode, result.stderr))
+    print('gcloud Python:', sys.executable, flush=True)
 
 
 class DriveStore:
@@ -141,6 +155,7 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
     import google_auth_httplib2
     import httplib2
 
+    configure_gcloud_python()
     auth.authenticate_user()
     credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive'])
     transport = google_auth_httplib2.AuthorizedHttp(credentials, http=httplib2.Http(timeout=60))
