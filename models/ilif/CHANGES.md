@@ -1,5 +1,9 @@
 # Phần gốc và phần tự viết — TV2
 
+## W2-TV2-04 — nháp báo cáo (18/11/2026)
+
+Thêm report/sections/reproduce_ilif.md trên nhánh riêng tv2/w2-ilif-report, dựa trên nhánh reproduce@02c6987. Đối chiếu paper gốc §4.1, Table 1/4 và Appendix B: số tổng pickle khớp sau tiền xử lý; ghi rõ khác biệt giữa cấu hình mã ba lớp và existence paper. Có bảng số công bố/nhóm, hai metric cùng checkpoint, danh sách bằng chứng/giả thuyết và checklist nhập artifact. Các số reproduce chưa xác nhận để “—”; chưa có F1 mới, chưa đạt nghiệm thu thực nghiệm, không mở PR. Không sửa code/checkpoint/source train.
+
 ## W2-TV2-01 — chuẩn bị reproduce và resume (18/11/2026)
 
 Chuẩn bị song song W2-TV2-03: thêm score_reproduce.py, EXISTENCE.md và test_existence.py. Đối chiếu metric nhạy chiều với AST upstream trên đủ 9 tổ hợp nhãn; guard best epoch, split, run hoàn thành, trùng cặp và metric đã ghi. Không đổi train runner/merge_labels.py để giữ source hash cho run đang chờ. Chưa có số existence thực nghiệm, không mở PR.
