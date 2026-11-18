@@ -20,7 +20,7 @@ UPSTREAM_AGENT3 = (
     PROJECT_ROOT
     / "models"
     / "dreci"
-    / "upstream"
+    / "scripts"
     / "agent3"
 )
 
@@ -29,7 +29,7 @@ OUTPUT_FILE = PROJECT_ROOT / "output" / "reasoner_ds.jsonl"
 
 
 # 0 means process all samples
-SAMPLE_LIMIT = int(os.getenv("REASONER_LIMIT", "5"))
+SAMPLE_LIMIT = int(os.getenv("REASONER_LIMIT", "10"))
 
 # Original author's generation parameters
 MAX_TOKENS = 8192
@@ -65,7 +65,7 @@ client = OpenAI(
 # ============================================================
 
 def load_original_prompt():
-    prompt_path = UPSTREAM_AGENT3 / "prompt.py"
+    prompt_path = UPSTREAM_AGENT3 / "prompt_resoner.py"
 
     if not prompt_path.exists():
         raise FileNotFoundError(

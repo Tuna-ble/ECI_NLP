@@ -107,7 +107,7 @@ Nếu mẫu số bằng 0, code đặt giá trị tương ứng bằng 0 (`upstr
 
 **Lưu ý khi tích hợp:** `core.py` mặc định đọc `./agent3/reasoner.jsonl` (`upstream/core.py:6`), trong khi script wrapper Reasoner của nhóm ghi `output/reasoner_ds.jsonl` (`scripts/agent3/reasoner_ds.py:309-315` và phần khai báo `OUTPUT_FILE` ở đầu file). Muốn đánh giá kết quả wrapper thì cần chỉ định hoặc chuẩn hóa đúng file đầu vào trước; không nên mặc định rằng chạy `core.py` sẽ đánh giá output mới nhất.  
 
-## Tóm tắt cho người viết adapter
+## 6. Tóm tắt cho người viết adapter
 
 - **Input ban đầu:** một record ESC JSONL có các trường `words`, `events`, `events_id`, `bi_causal_label` và metadata liên quan.
 - **Pipeline wrapper:** Explorer (3 lần gọi LLM) → Choose (offline, giữ mẫu nếu `q >= 1`) → Mediator (1 lần gọi LLM) → Get Mediator (offline) → Reasoner (1 lần gọi LLM).
@@ -116,3 +116,90 @@ Nếu mẫu số bằng 0, code đặt giá trị tương ứng bằng 0 (`upstr
 - **Đánh giá:** `upstream/core.py` tính Precision, Recall và F1 từ TP, FP, FN. Cần bảo đảm file đầu vào của `core.py` trỏ đúng đến output Reasoner trước khi đánh giá.
 
 **Giới hạn hiện tại:** smoke test của nhóm mới ghi nhận phản hồi Reasoner và gold label; chưa tự chuyển phản hồi thành nhãn dự đoán cuối cùng và chưa tính F1.
+
+## 7. Xác định tập mà paper sử dụng - W2
+- **Tập mà paper sử dụng:** `data/zhang et/full_eventstoryline.csv`
+- **Lý do:** Paper Dr.ECI dùng giao thức kiểm thử của Zhang et al. và báo cáo kết quả EventStoryLine ở cả Intra, Inter và Intra+Inter.
+## 8. Chạy thử trên 200 cặp
+
+### a. Lấy mẫu phân tầng 200 cặp — W2
+
+**Thông tin lấy mẫu**
+
+| Nội dung | Giá trị |
+|---|---:|
+| Số cặp Intra | 100 |
+| Số cặp Inter | 100 |
+| Tổng số cặp | 200 |
+| Seed sử dụng | `42` |
+| Phương pháp lấy mẫu | Phân tầng theo Intra / Inter |
+
+**Phân bố nhãn trong tập mẫu**
+
+| Nhóm | Số mẫu có nhãn nhân quả | Số mẫu không có nhãn nhân quả | Tổng số mẫu |
+|---|---:|---:|---:|
+| Intra | 70 | 30 | 100 |
+| Inter | 54 | 46 | 100 |
+| **Tổng cộng** | **124** | **76** | **200** |
+
+**Ghi chú:** Điền số lượng dựa trên 200 cặp thực tế đã lấy mẫu. Kiểm tra tổng Intra + Inter bằng tổng số mẫu; trong từng nhóm, số mẫu có nhãn nhân quả + không có nhãn nhân quả phải bằng tổng số mẫu của nhóm.
+
+**File lưu danh sách 200 cặp:** `Kết quả đang không yêu cầu -> Bỏ qua`
+
+**Lệnh / script lấy mẫu:** `Kết quả đang không yêu cầu -> Bỏ qua`
+
+### b. Cấu hình chạy — W2
+
+| Tham số | Giá trị |
+|---|---|
+| Phương pháp | Dr.ECI zero-shot |
+| Model ID | `gemini-3.5-flash-lite` |
+| Temperature | `0` |
+| Thinking config | Không |
+| Setting | `original` |
+| Dataset | Lấy mẫu 200 cặp từ `full_eventstoryline.csv` |
+| Cỡ mẫu | 200 cặp |
+| Seed | `42` |
+| Cache | `common/llm_cache.py` |
+| Thư mục cache | `$ECI_DRIVE_DIR/api_cache/` |
+
+
+
+### c. Thống kê kết quả
+
+Điền các chỉ số sau khi chạy trên tập 200 cặp. Các chỉ số cần được tính riêng cho Intra, Inter và toàn bộ Intra + Inter.
+
+| Nhóm đánh giá | P (Precision) | R (Recall) | F1 | TN | FP | FN | TP |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Intra | 84,42 | 92.86 | 88.44 | 18 | 12  | 5  | 65 |
+| Inter | 78.33 | 87.04 | 82.46 | 33  | 13 |  7  | 47 |
+| **Intra + Inter** | **81.75** | **90.32** | **85.82** | **51** | **25** | **12** | **112** |
+
+**Quy ước:**
+- TP: dự đoán có quan hệ nhân quả và nhãn thực tế cũng có quan hệ nhân quả.
+- TN: dự đoán không có quan hệ nhân quả và nhãn thực tế cũng không có quan hệ nhân quả.
+- FP: dự đoán có quan hệ nhân quả nhưng nhãn thực tế không có quan hệ nhân quả.
+- FN: dự đoán không có quan hệ nhân quả nhưng nhãn thực tế có quan hệ nhân quả.
+- P = TP / (TP + FP).
+- R = TP / (TP + FN).
+- F1 = 2 × P × R / (P + R).
+
+**Lưu ý khi tính:** Các cặp bị bước Choose loại (`q = 0`) phải được tính là dự đoán không có quan hệ nhân quả (dự đoán 0), nhưng vẫn phải được giữ trong tập đánh giá và mẫu số khi tính Recall. Không loại các cặp này khỏi thống kê.
+
+**File kết quả dự đoán:** `Không yêu cầu -> Bỏ qua`
+
+**Script / cách tính P, R, F1 và confusion matrix:** `Không yêu cầu -> Bỏ qua`
+
+**Số cặp bị Choose loại (`q = 0`):** `51`
+
+---
+
+## Ghi chú bổ sung
+
+- **Ngày chạy:** 17/11/2026
+- **Người thực hiện:** TV3
+- **Model ID thực tế xác nhận từ cấu hình chạy:** Gemini 3.5 Flash-Lite
+- **Thời gian chạy:** Thống kê sẽ mất từ 30 - 45 phút khi chạy 50 cặp một lần
+- **Vấn đề phát sinh / ghi chú:** Có thể lỗi 429 API dẫn đến phải chạy lại 1 giai đoạn
+- **Thống kê về số lần gọi API cho 1 cặp:** 3 cho Explorer, 1 cho Mediator và 1 cho Resoner. Tổng lại là 5
+- **Thống kê về 1 API:** Nếu dùng 1 API Free Tier của Google thì có thể chạy 100 cặp/1 ngày

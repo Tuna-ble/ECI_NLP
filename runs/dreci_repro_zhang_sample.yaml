@@ -1,0 +1,7 @@
+setting: original
+model_id: gemini-3.5-flash-lite
+calls: 899
+input_tokens: 412157
+output_tokens: 164179
+cost: 0
+runtime: 9000

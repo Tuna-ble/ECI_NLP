@@ -36,16 +36,7 @@ Ba tệp prompt đặt trong thư mục dự án:
 - `models/dreci/scripts/agent2/prompt.py`
 - `models/dreci/scripts/agent3/prompt.py`
 
-đã được xác nhận có nội dung giống với các tệp tương ứng trong mã nguồn gốc. Vì vậy, các bản sao này được xóa để tránh trùng lặp.
-
-Các agent sử dụng prompt từ thư mục mã nguồn gốc:
-
-- Explorer: `models/dreci/upstream/agent1/prompt.py`
-- Mediator: `models/dreci/upstream/agent2/prompt.py`
-- Reasoner: `models/dreci/upstream/agent3/prompt.py`
-
-Không có chủ đích thay đổi nội dung prompt của tác giả.
-
+Cập nhật 17/11/2026: 3 File prompt sẽ được chỉnh sửa với khung sườn không đổi, thay đổi về cách phản hồi để tránh LLM phản hồi không đúng định dạng. File prompt cũ không đáp ứng được yêu cầu đó, nội dung phản hồi không đồng nhất với nhau.
 ## 5. Chính sách chỉnh sửa mã nguồn gốc
 
 Không chỉnh sửa trực tiếp mã nguồn của tác giả trong `models/dreci/upstream/`.

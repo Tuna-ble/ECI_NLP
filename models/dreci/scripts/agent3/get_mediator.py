@@ -1,4 +1,4 @@
-
+import re
 import json
 from pathlib import Path
 
@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 INPUT_FILE = PROJECT_ROOT / "output" / "mediator_ds.jsonl"
 OUTPUT_FILE = PROJECT_ROOT / "output" / "get_mediator.jsonl"
 
-MARKER = "Answer to subquestion 4:"
+# MARKER = "Answer to subquestion 4:"
 
 
 def load_json_lines(file_path):
@@ -30,43 +30,65 @@ def load_json_lines(file_path):
 
     return data
 
-
 def extract_mediator_ans_formal(mediator_ans):
-    """
-    Extract the answer to subquestion 4.
-
-    The answer may appear on the same line as the marker
-    or on the following line.
-    """
+    """Return the last {"Mediator": [...]} as a JSON string, or None if unparsable."""
     if not isinstance(mediator_ans, str):
         return None
 
-    start_index = mediator_ans.find(MARKER)
+    decoder = json.JSONDecoder()
+    found = None
 
-    if start_index == -1:
+    for m in re.finditer(r"\{", mediator_ans):
+        try:
+            obj, _ = decoder.raw_decode(mediator_ans[m.start():])
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict) and isinstance(obj.get("Mediator"), list):
+            found = obj["Mediator"]
+
+    if found is None:
         return None
 
-    start_index += len(MARKER)
+    entities = [str(x).strip() for x in found if str(x).strip()]
+    return json.dumps(entities, ensure_ascii=False) if entities else "None"
 
-    # Skip whitespace characters after the marker
-    while (
-        start_index < len(mediator_ans)
-        and mediator_ans[start_index].isspace()
-    ):
-        start_index += 1
 
-    if start_index >= len(mediator_ans):
-        return None
+# def extract_mediator_ans_formal(mediator_ans):
+#     """
+#     Extract the answer to subquestion 4.
 
-    # Extract until the end of the answer line
-    end_index = mediator_ans.find("\n", start_index)
+#     The answer may appear on the same line as the marker
+#     or on the following line.
+#     """
+#     if not isinstance(mediator_ans, str):
+#         return None
 
-    if end_index == -1:
-        end_index = len(mediator_ans)
+#     start_index = mediator_ans.find(MARKER)
 
-    answer = mediator_ans[start_index:end_index].strip()
+#     if start_index == -1:
+#         return None
 
-    return answer if answer else None
+#     start_index += len(MARKER)
+
+#     # Skip whitespace characters after the marker
+#     while (
+#         start_index < len(mediator_ans)
+#         and mediator_ans[start_index].isspace()
+#     ):
+#         start_index += 1
+
+#     if start_index >= len(mediator_ans):
+#         return None
+
+#     # Extract until the end of the answer line
+#     end_index = mediator_ans.find("\n", start_index)
+
+#     if end_index == -1:
+#         end_index = len(mediator_ans)
+
+#     answer = mediator_ans[start_index:end_index].strip()
+
+#     return answer if answer else None
 
 
 def main():
