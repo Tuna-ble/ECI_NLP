@@ -18,6 +18,19 @@ ROOT_FOLDER_ID = '1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M'
 FIELDS = 'id,name,size,md5Checksum,parents,trashed,appProperties'
 
 
+def build_drive_service(credentials):
+    from googleapiclient.discovery import build
+    from googleapiclient.http import build_http
+    import google_auth_httplib2
+
+    # Drive resumable uploads use 308 as an acknowledgement, not a redirect.
+    # build_http configures httplib2 accordingly; a bare Http loses that fix.
+    http = build_http()
+    http.timeout = 60
+    transport = google_auth_httplib2.AuthorizedHttp(credentials, http=http)
+    return build('drive', 'v3', http=transport, cache_discovery=False)
+
+
 def configure_gcloud_python():
     # Miniconda Python 3.7 is on PATH after env setup, but modern gcloud needs
     # a newer interpreter. Keep Google SDK on the host kernel Python.
@@ -151,15 +164,11 @@ def checkpoint_server(store, run_dir, key):
 def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_durable_v2'):
     from google.colab import auth
     import google.auth
-    from googleapiclient.discovery import build
-    import google_auth_httplib2
-    import httplib2
 
     configure_gcloud_python()
     auth.authenticate_user()
     credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive'])
-    transport = google_auth_httplib2.AuthorizedHttp(credentials, http=httplib2.Http(timeout=60))
-    service = build('drive', 'v3', http=transport, cache_discovery=False)
+    service = build_drive_service(credentials)
     root = service.files().get(fileId=ROOT_FOLDER_ID, fields='id,mimeType').execute()
     if root.get('mimeType') != 'application/vnd.google-apps.folder':
         raise ValueError('Expected the shared results folder')
