@@ -1,0 +1,45 @@
+{
+  "ckpt": "/kaggle/working/ECI_NLP/diffusECI/runs/v0.9_intra_inter_fold0/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=17-hp_metric=0.63.ckpt",
+  "ckpt_epoch": 17,
+  "split": "dev",
+  "fold": 0,
+  "esc_dir": "/tmp/EventStoryLine/annotated_data/v0.9",
+  "manifest": null,
+  "dev_md5": "0373a1c920",
+  "seed": 1741,
+  "limit_docs": null,
+  "n_docs": 47,
+  "n_examples": 10876,
+  "device": "Tesla T4",
+  "infer_min": 10.3,
+  "total_min": 10.58,
+  "all": {
+    "p": 0.6051332675222113,
+    "r": 0.6556149732620321,
+    "f1": 0.6293634496919919,
+    "tp": 613,
+    "n_pred": 1013,
+    "n_gold": 935,
+    "n": 10876
+  },
+  "intra": {
+    "p": 0.6540880503144654,
+    "r": 0.6582278481012658,
+    "f1": 0.6561514195583596,
+    "tp": 208,
+    "n_pred": 318,
+    "n_gold": 316,
+    "n": 1848
+  },
+  "inter": {
+    "p": 0.5827338129496403,
+    "r": 0.654281098546042,
+    "f1": 0.6164383561643836,
+    "tp": 405,
+    "n_pred": 695,
+    "n_gold": 619,
+    "n": 9028
+  },
+  "repo_metric_f1_all": 0.6297435897435897,
+  "note": "unit = upstream example (55 pairs appear in both directions on v0.9); P/R/F1 without smoothing; repo_metric_f1_all reproduces the +1-smoothed number main.py prints"
+}
