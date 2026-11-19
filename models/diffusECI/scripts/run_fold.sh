@@ -11,7 +11,7 @@
 # Optional env:
 #   PYTHON         python of the env from setup_env.sh   (default: python)
 #   N_FOLD         folds to run, 1..5                    (default: 1 = fold 0 only)
-#   MODEL          backbone                              (default: roberta-large; roberta-base when BASELINE=roberta)
+#   MODEL          backbone                              (default: roberta-base for manifest or baseline; roberta-large for reproduce)
 #   RUN_TAG        suffix of the run folder              (default: date-time)
 #   CACHE_ROOT     tokenized-data cache (local is faster)(default: /content/cache)
 #   DIFFUSECI_SKIP_TRANKIT  1 = skip trankit POS/dep (unused fields; see CHANGES.md P1)  (default: 1)
@@ -34,21 +34,23 @@ if [ -n "${MANIFEST_DIR:-}" ]; then
   : "${MANIFEST_FOLD:?set MANIFEST_FOLD (1..5)}"
   MANIFEST_DIR=$(cd "$MANIFEST_DIR" && pwd)
   N_FOLD=1
+  DEFAULT_MODEL=roberta-base
   ENTRY=("$HERE/../adapters/from_manifest.py" --manifest "$MANIFEST_DIR" --fold "$MANIFEST_FOLD" --run --)
 else
   : "${ESC_DIR:?set ESC_DIR}"
+  DEFAULT_MODEL=roberta-large
   ENTRY=("$UPSTREAM/main.py")
 fi
 case "${BASELINE:-}" in
   '') RUN_PREFIX= ;;
   roberta) ENTRY=("$HERE/../../baselines/roberta_pair/no_diffusion.py" "${ENTRY[@]}"); RUN_PREFIX=roberta_
-           MODEL=${MODEL:-roberta-base} ;;
+           DEFAULT_MODEL=roberta-base ;;
   *) echo "unknown BASELINE: $BASELINE"; exit 1 ;;
 esac
 : "${ECI_DRIVE_DIR:?set ECI_DRIVE_DIR}"
 PYTHON=${PYTHON:-python}
 N_FOLD=${N_FOLD:-1}
-MODEL=${MODEL:-roberta-large}
+MODEL=${MODEL:-$DEFAULT_MODEL}
 RUN_TAG=${RUN_TAG:-$(date +%Y%m%d-%H%M)}
 CACHE_ROOT=${CACHE_ROOT:-/content/cache}
 export DIFFUSECI_SKIP_TRANKIT=${DIFFUSECI_SKIP_TRANKIT:-1}
