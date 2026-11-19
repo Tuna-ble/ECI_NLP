@@ -118,6 +118,7 @@ Thay `ilif_pairs_fold1.jsonl` bằng đường dẫn bản chuẩn hóa của TV
 - DiffusECI: **KHỚP** trên v0.9. 70.634 dòng của repo = 70.579 cặp không chiều + 55 cặp xuất hiện hai chiều
   (`duplicate_rows`); 70.579 cặp chung, `only_repo` = 0, `only_manifest` = 0, `label_agree` = 70.579.
 - Cặp dương của repo: 1.764 intra / 3.841 inter, bằng manifest v0.9.
+- Cặp dương chỉ có nhờ `.tab`: manifest có 3.362 cặp, repo cũng gán dương cả 3.362 cặp (`man_tab_repo1`). Trường `source` trong file xuất của DiffusECI (PR #14) trùng với manifest ở cả 5.605 cặp dương (`source_compared` = `source_agree` = 5.605). File iLIF không có trường `source`.
 - 50 trong 55 cặp hai chiều có nhãn mâu thuẫn (`duplicate_label_conflict`); gộp OR thì khớp 100% (xem `data/checks/report_causes.md`).
 - iLIF: tập cặp **KHỚP** (70.579 cặp ứng viên trùng nhau), nhãn **KHÔNG KHỚP** (70.318 cặp trùng nhãn). Có 67 cặp chỉ iLIF gán dương và 194 cặp chỉ manifest gán dương. Tính cả hai chiều lệch, iLIF ít hơn 13 cặp dương intra và 114 cặp dương inter. Chênh lệch nằm ở nhãn pickle của tác giả: 45 cặp có PLOT_LINK nhân quả ngay trong XML gốc bị iLIF gán 0, và ở `18_4ecbplus` pickle gán dương cả 55/55 cặp. Chi tiết trong `data/checks/report_causes.md`.
 - **Kết luận W2-TV4-03: quy tắc tạo cặp của `build_manifest.py` đạt.** Không sửa quy tắc và không sinh lại manifest v1.5.

@@ -195,15 +195,18 @@ def analyze_model(docs, man_pairs, rows):
         swap = manifest_io.event_index(mapped[0]) > manifest_io.event_index(mapped[1])
         a, b = (mapped[1], mapped[0]) if swap else (mapped[0], mapped[1])
         sa, sb = ("e2", "e1") if swap else ("e1", "e2")
-        info = {"label": int(row["label"]), "raw": row.get("raw_label"),
+        info = {"label": int(row["label"]), "raw": row.get("raw_label"), "source": row.get("source"),
                 "span_a": row[sa + "_span"], "span_b": row[sb + "_span"],
                 "trig_a": norm_text(row.get(sa + "_trigger")), "trig_b": norm_text(row.get(sb + "_trigger"))}
         entry = repo_pairs.setdefault(doc_id, {}).get((a, b))
         if entry is None:
-            repo_pairs[doc_id][(a, b)] = {"labels": [info["label"]], "first": info}
+            repo_pairs[doc_id][(a, b)] = {"labels": [info["label"]], "first": info, "sources": set()}
+            entry = repo_pairs[doc_id][(a, b)]
         else:
             c["duplicate_rows"] += 1
             entry["labels"].append(info["label"])
+        if info["label"] == 1 and info["source"] is not None:
+            entry["sources"].add(info["source"])
     for dp in repo_pairs.values():
         for entry in dp.values():
             if len(set(entry["labels"])) > 1:
@@ -240,6 +243,12 @@ def analyze_model(docs, man_pairs, rows):
                     s["man_tab_pos"] += 1
                     if rl == 1:
                         s["man_tab_repo1"] += 1
+                srcs = rp[key]["sources"] if rl == 1 else set()
+                if srcs:
+                    # repo pair source, merged over both directions the same way as the manifest: xml wins
+                    s["source_compared"] += 1
+                    if ("xml" if "xml" in srcs else "tab") == mp[key].get("source"):
+                        s["source_agree"] += 1
             if rl == 1 or ml == 1:
                 pk[key] = (rl, ml)
             if in_r and in_m:
@@ -270,7 +279,7 @@ def analyze_model(docs, man_pairs, rows):
     counters["ambiguous"] = methods["ambiguous"]
     for k in ("n_repo", "n_manifest", "n_common", "only_repo", "only_manifest", "label_agree", "repo1_man0",
               "repo0_man1", "repo_pos_intra", "repo_pos_inter", "man_pos_intra", "man_pos_inter",
-              "man_tab_pos", "man_tab_repo1"):
+              "man_tab_pos", "man_tab_repo1", "source_compared", "source_agree"):
         counters[k] = totals[k]
     bad = [(k, counters[k]) for k in VERDICT_COUNTERS if counters[k] != 0]
 

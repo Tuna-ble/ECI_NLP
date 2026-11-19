@@ -86,6 +86,15 @@ class CheckPairsTest(unittest.TestCase):
         self.assertEqual(res["counters"]["man_tab_pos"], 1)
         self.assertEqual(res["counters"]["man_tab_repo1"], 1)
 
+    def test_source_compared_when_repo_has_it(self):
+        rows = exact_rows()
+        for r, src in ((rows[0], "xml"), (rows[2], "xml"), (rows[5], "xml")):  # rows[2] is "tab" in the manifest
+            r["source"] = src
+        c = self.run_rows(rows)["counters"]
+        self.assertEqual(c["source_compared"], 3)
+        self.assertEqual(c["source_agree"], 2)
+        self.assertEqual(self.run_rows(exact_rows())["counters"]["source_compared"], 0)
+
     def test_start_method(self):
         rows = exact_rows()
         rows[0]["e2_span"] = [0, 4, 6]  # token_end differs, same start

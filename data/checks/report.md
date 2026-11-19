@@ -8,7 +8,7 @@ Sinh bằng `python -m data.scripts.check_pairs --manifest data/checks/manifest_
 |---|---|---|---|
 | manifest pairs | `data/checks/manifest_v0.9/pairs.jsonl` | 70.579 | `10a0ec2f0bf2` |
 | manifest documents | `data/checks/manifest_v0.9/documents.jsonl` | 258 | `2488224d728f` |
-| repo DiffusECI | `data/checks/diffusECI_pairs_fold1.jsonl` | 70.634 | `39808c7ad3dc` |
+| repo DiffusECI | `data/checks/diffusECI_pairs_fold1.jsonl` | 70.634 | `e135b345805a` |
 | repo iLIF | `ilif_pairs_fold1.jsonl` | 70.579 | `b32dd1875033` |
 
 Chỉ số span: `[sent_id, token_start, token_end]`, từ 0, `token_end` inclusive. Khóa cặp: `(doc_id, e_a, e_b)` với `e_a` đứng trước theo chỉ số event.
@@ -60,6 +60,8 @@ Kết luận: **tập cặp KHỚP; nhãn KHỚP**
 | man_pos_inter | 3.841 |
 | man_tab_pos | 3.362 |
 | man_tab_repo1 | 3.362 |
+| source_compared | 5.605 |
+| source_agree | 5.605 |
 
 ### 20 tài liệu lệch nhiều nhất
 
@@ -115,6 +117,8 @@ Kết luận: **tập cặp KHỚP; nhãn KHÔNG KHỚP (repo1_man0=67, repo0_ma
 | man_pos_inter | 3.841 |
 | man_tab_pos | 3.362 |
 | man_tab_repo1 | 3.213 |
+| source_compared | 0 |
+| source_agree | 0 |
 
 ### 20 tài liệu lệch nhiều nhất
 
