@@ -1,5 +1,31 @@
 # Ghi chú iLIF — W1-TV2-04
 
+## Kết quả W2 đã kiểm — 19/11/2026
+
+Run T4 fold 1 seed 209 hoàn thành 30 epoch; checkpoint chọn trên dev là epoch 22. F1 existence intra/inter/all: **64.00/39.76/46.79%**; metric upstream nhạy chiều: **61.67/38.09/44.90%**. [Run card](../../runs/ilif_repro_fold1.yaml), [báo cáo cuối](../../report/sections/reproduce_ilif.md), [evidence đã chấm lại](../../runs/evidence/ilif_repro_fold1/README.md). Đây là kết quả một fold trên pickle mặc định ba lớp, không phải trung bình 5 fold hoặc train existence nhị phân.
+
+## Thư mục kết quả TV2 hiện tại (18/11/2026)
+
+[Drive tài khoản mới — thư mục kết quả chung](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing). Đây là root mặc định của supervisor Drive API kể từ cập nhật này, theo link người dùng cung cấp. Folder backup riêng đã nhận: https://drive.google.com/drive/folders/1KOSxuLvKCO-XkUnv5bCF1RWEnhBY1Iny . Không thay link/hash artifact lịch sử bằng root mới và không tự di chuyển/xóa dữ liệu.
+
+## Thư mục kết quả Drive W2-TV2-05 (lịch sử)
+
+[Drive cũ của TV2 — nguồn artifact W2-TV2-05](https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing) là thư mục người dùng cung cấp trước khi đổi tài khoản. Link này chỉ giữ để truy vết bản export Colab và summary gốc, **không phải root kết quả hiện tại**. Artifact gốc nằm trong [ilif_export_20261117_172835](https://drive.google.com/drive/folders/1wQEH3-Mymad0QLQU2TCJF4KxM-VpK1Uc); link file, hash và lịch sử chuẩn hóa có trong [bàn giao W2-TV2-05](../../data/checks/ilif_handoff.md). Run mới dùng Drive `1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M` đã ghi ở trên; không thay link cũ bằng root mới hoặc tự di chuyển/xóa artifact.
+
+## W2-TV2-05 — exporter, quy đổi vị trí và bản chuẩn hóa
+
+Khôi phục nội dung kỹ thuật từ `f3ac578`, bị mất khi gộp PR #11 với main; đặt dưới phần kết quả W2-TV2-01/03/04 và cập nhật trạng thái bàn giao ngày 19/11/2026. Code và JSONL của #11 vẫn có trên main. Bản cuối là [data/checks/ilif_pairs_fold1.jsonl](../../data/checks/ilif_pairs_fold1.jsonl), **13.815.350 byte**, SHA256 **`b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`**, kèm [summary](../../data/checks/ilif_pairs_fold1.summary.json). Người dùng đã cho phép commit JSONL >5 MB này; không còn chờ upload Drive.
+
+Ngày 18/11, người dùng chạy lại Colab và gửi PASS: 70.579 cặp, dương intra/inter 1.751/3.727; train/dev/test 186/25/47 tài liệu. Bản Colab 13.816.314 byte đã được tải trực tiếp cùng summary và kiểm hash. Trước đó còn bản 13.317.521 byte, ID `1_1`, câu Leaves=0; đây là bản trước sửa ID/câu, không dùng làm bản cuối. Ba mẫu sau căn câu dùng doc_id=`1_1ecbplus`: Leaves `[1,2,2]`, Checks Into `[1,6,7]`, left `[3,3,3]`, moving `[3,10,10]`, khớp vị trí XML và mẫu DiffusECI.
+
+Chạy trong env iLIF: `python -m models.ilif.adapters.export_pairs --cache-path "$ILIF_DATA_DIR" --output /path/to/new/ilif_pairs_fold1.jsonl`. Script giữ split KFold seed 209, raw_label 0/1/2, label=int(raw_label!=0), source=null. `process_event.py` đã trừ 1 khỏi sentence của NPY trước khi ghi node_event. Biên WordPiece bắt đầu sau `[CLS]`; exporter cộng độ dài WordPiece từng token của câu pickle, tìm biên start/end exclusive rồi đổi end thành inclusive. Biên không khớp thì báo lỗi; cần torch để đọc scalar tensor. Chỉ số cuối bàn giao là token ESC XML, không phải WordPiece.
+
+Exporter dùng `--documents` (mặc định `data/checks/manifest_v0.9/documents.jsonl`) để nối ID `1_1` với `1_1ecbplus` và tìm từng câu bằng toàn bộ chuỗi token, **không cộng một hằng số vào số câu**. Chỉ bỏ U+FFFD khi so câu (ví dụ `32_1`: XML `�unemployed`, pickle `unemployed`); giữ nguyên số lượng/thứ tự token. Không khớp hoặc nhiều câu khớp thì dừng lỗi. Đã kiểm ánh xạ câu 258/258 tài liệu bằng metadata pickle thật; tài liệu `1_1` ánh xạ câu 0..7 sang 1..8.
+
+Đối chiếu XML phát hiện **30 sự kiện không liên tục**, xuất hiện **848 lượt** trong các dòng cặp, có end/trigger pickle khác annotation: ví dụ `3_1ecbplus`, pickle “pulled a” `[3,9,10]`, XML “pulled on” bounding span `[3,9,12]`. `xml_event` tìm event XML theo anchor câu/token đầu duy nhất; span pickle phải nằm trong bounding span và nếu end khác thì độ dài span pickle phải bằng số token trigger annotation. Lấy end inclusive và trigger từ event XML; trigger chỉ gồm token annotation, không chèn các từ nằm trong khoảng trống. Không/đa nghĩa event hoặc sai điều kiện thì báo lỗi. `align_export.py` áp dụng cùng quy tắc cho JSONL Colab đã căn câu mà không cần torch.
+
+Bản chuẩn hóa đã kiểm đủ 70.579 dòng, 5.334 sự kiện, 258 tài liệu: mọi span/trigger khớp event XML; candidate set, raw_label, label, fold và split giữ nguyên, tổng dương 1.751/3.727. Không sửa upstream hay input train của reproduce. Cả hai script đọc/ghi UTF-8, ghi LF; summary ghi hash. Output phải là đường dẫn mới; nếu lệnh lỗi có thể còn JSONL dở, không bàn giao bản dở. Xem lệnh tái tạo trong tài liệu bàn giao. Code có AI hỗ trợ; đây là xuất cặp để TV4 so quy tắc nhãn, không tự kết luận nhãn manifest khớp pickle hoặc thay kết quả thực nghiệm ở mục W2 bên trên.
+
 Mọi đường dẫn `upstream/...:dòng` dưới đây tương đối với `models/ilif/`. Snapshot: `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`. Đây là khảo sát mã và metadata thật, **chưa phải kết quả huấn luyện**.
 
 ## a. Cấu trúc pickle

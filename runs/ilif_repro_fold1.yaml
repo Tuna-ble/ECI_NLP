@@ -1,0 +1,241 @@
+{
+  "model": "ilif",
+  "setting": "original",
+  "data": "esc_v0.9",
+  "upstream_commit": "d89b0267051183da52d59ac5bb8d2b3fa775c8eb",
+  "fold": 1,
+  "seed": 209,
+  "epochs": 30,
+  "completed_epoch": 30,
+  "time": {
+    "train_min": 98.47046155543327,
+    "infer_min": 15.634620213916667,
+    "dev_min": 14.72152119646666
+  },
+  "sessions": [
+    {
+      "started_at": "2026-11-17T20:54:03.828123+00:00",
+      "resume": false,
+      "repo_commit": "20643d3c91e5506f0dadadbefce91745c6c6fcdd",
+      "status": "failed",
+      "wall_seconds": 277.3866478289999,
+      "ended_at": "2026-11-17T20:58:41.214788+00:00"
+    },
+    {
+      "started_at": "2026-11-18T03:48:35.253001+00:00",
+      "resume": true,
+      "repo_commit": "5dc08db782bebf7187cdc3cc1ec119fbef07b87f"
+    }
+  ],
+  "llm": null,
+  "notes": "Original three-class training, KFold over documents, best by upstream direction-sensitive dev F1 (ties latest). Test inference time is cumulative across all evaluated epochs. Raw IDs/node indices belong to pickle, not the W3 manifest prediction contract. Resume starts at the next durable epoch; interrupted partial epochs are replayed. Folds >1 run in isolation have different RNG state from sequential upstream CV. Verified offline 2026-11-19: archive SHA256/MD5/size; both pinned pickles; all 30 test candidate/gold sets; original KFold seed; best epoch by dev; independent existence scoring. Raw card is preserved under runs/evidence/ilif_repro_fold1/. RAM is total available, not peak. Session end fields and final worker exit are not captured in the pre-ACK snapshot. No new GPU inference or uninterrupted-GPU equivalence test was performed.",
+  "status": "completed",
+  "log": "runs/evidence/ilif_repro_fold1/run.log",
+  "hardware": {
+    "gpu": "Tesla T4",
+    "platform": "Linux-6.6.159+-x86_64-with-debian-trixie-sid",
+    "ram_gb": 12.671398162841797
+  },
+  "environment": {
+    "python": "3.7.16",
+    "torch": "1.13.1+cu117",
+    "pyg": "2.1.0",
+    "cuda": "11.7"
+  },
+  "repo_commit": "5dc08db782bebf7187cdc3cc1ec119fbef07b87f",
+  "hyperparameters": {
+    "dataset_type": "EventStoryLine",
+    "model_type": "bert",
+    "inter_or_intra": "intra_and_inter",
+    "k_fold": 5,
+    "disable_cuda": false,
+    "use_cache": true,
+    "in_channels": {
+      "event": 768
+    },
+    "metadata": [
+      [
+        "event"
+      ],
+      [
+        [
+          "event",
+          "intra",
+          "event"
+        ],
+        [
+          "event",
+          "inter",
+          "event"
+        ]
+      ]
+    ],
+    "beta_inter": 0.7,
+    "beta_intra": 0.3,
+    "model_name": "bert-base-uncased",
+    "mlp_size": 2304,
+    "mlp_drop": 0.4,
+    "n_last": 768,
+    "threshold": 2,
+    "w": 0.6,
+    "gamma": 2.0,
+    "no_of_classes": 3,
+    "loss_type": "focal",
+    "max_iteration": 9,
+    "min_iteration": 2,
+    "num_heads": 4,
+    "seed": 209,
+    "batch_size": 1,
+    "epoch": 30,
+    "t_lr": 2e-05,
+    "lr": 0.0001,
+    "gradient_accumulation_steps": 1,
+    "weight_decay": 0.01,
+    "rate": 0.0,
+    "adam_epsilon": 1e-08,
+    "max_grad_norm": 1.0,
+    "warm_up_ratio": 0.1,
+    "class_weight": 0.75,
+    "logging_steps": 50,
+    "valid_epoch": 1,
+    "test_epoch": 1,
+    "log": ""
+  },
+  "data_sha256": {
+    "train": "792bd3f26b3565cfea427df3c1a3ad83c8a1a2ec0dba1feab101b5a9cee5e08f",
+    "dev": "0c1392087b00d9bdda0d8fc3c04ac8856eb5af8ef71d94431f7a98f2b7621d4c"
+  },
+  "source_sha256": {
+    "models/ilif/upstream/data/__init__.py": "bf3bee192acc8c845ed64ae956aab88f4c91b04197c43382b87f477ad1ad7883",
+    "models/ilif/upstream/data/process_esc_csr.py": "4cc1a3a64a6a90deba431ddce3918cb2e42dcbc6c8af6176da8d036f065da2a2",
+    "models/ilif/upstream/features_pkl_process/process.py": "b7a9e1aefa01b3bf86b1422aa2683035a1f07fa957b9f37defa1ad7d53997561",
+    "models/ilif/upstream/features_pkl_process/process_event.py": "78d16a291a53372e7d24e293541638dc2ca7bff9814651e917745b28f7d4a86a",
+    "models/ilif/upstream/main.py": "f71198d1642eebcdb67ced9831dd33dafee26a8f0b5d7a0f0055e127aee1d7e2",
+    "models/ilif/upstream/model/CGE.py": "fdede4ed80343cbde1bc84e409037ab7c5458f992bfd42e9e86c056b36b94072",
+    "models/ilif/upstream/model/__init__.py": "4e8174bf7ec353ef201a4e6a14f2cf3672030fefdd9ad0943de40888d4c4e31e",
+    "models/ilif/upstream/model/model.py": "ea1a8f6d280cdc8311fdf09971de79cc094658b40b8a6dd000cbea9324d41198",
+    "models/ilif/upstream/parameter.py": "7ba9df9b4d5122e8664e4596b517423bb608d5f684a2a4151b1a79de81fe6f5a",
+    "models/ilif/upstream/utils.py": "e46bb6f4dc0f4006ee09d04d1cda8d4a4972567808548002976293395d651165",
+    "models/ilif/scripts/run_reproduce.py": "561c6b54d124ab712b9a4992cec7bc0a10fad0a658b5e0aeddb08216d7d448c9",
+    "models/ilif/adapters/merge_labels.py": "9a7a7bf417a83875747bcc7a2a83f49fc149b39933bbdabf9188fe07e8abd08c"
+  },
+  "params": {
+    "total": 115393539,
+    "trainable": 115393539
+  },
+  "best_dev_f1": 0.3324022346368716,
+  "best_epoch": 22,
+  "best_checkpoint": "best_epoch22.pt inside epoch0030 snapshot on Drive",
+  "checkpoint": "https://drive.google.com/file/d/1YYTHdxi1_hFd-3xL2uMecNWpwl1A47fH/view (snapshot member last.pt; best_epoch22.pt for evaluation)",
+  "peak_vram_gb": 7.882505416870117,
+  "checkpoint_storage": "local staging; resume authority is verified Drive API receipt",
+  "previous_upload_error": "HTTPError: HTTP Error 500: Internal Server Error",
+  "durable_epoch": 29,
+  "durable_receipt": "1tCtlYvD1wMwgOe5ZIy4QVXoMVLgI3xQk",
+  "results": {
+    "epoch": 22,
+    "test": {
+      "intra": {
+        "pairs": 1553,
+        "existence": {
+          "tp": 152,
+          "fp": 48,
+          "fn": 123,
+          "precision": 0.76,
+          "recall": 0.5527272727272727,
+          "f1": 0.64
+        },
+        "upstream_direction_sensitive": {
+          "tp": 144,
+          "fp": 48,
+          "fn": 131,
+          "precision": 0.75,
+          "recall": 0.5236363636363637,
+          "f1": 0.6167023554603854
+        }
+      },
+      "inter": {
+        "pairs": 8766,
+        "existence": {
+          "tp": 231,
+          "fp": 356,
+          "fn": 344,
+          "precision": 0.393526405451448,
+          "recall": 0.4017391304347826,
+          "f1": 0.39759036144578314
+        },
+        "upstream_direction_sensitive": {
+          "tp": 219,
+          "fp": 356,
+          "fn": 356,
+          "precision": 0.3808695652173913,
+          "recall": 0.3808695652173913,
+          "f1": 0.3808695652173913
+        }
+      },
+      "all": {
+        "pairs": 10319,
+        "existence": {
+          "tp": 383,
+          "fp": 404,
+          "fn": 467,
+          "precision": 0.4866581956797967,
+          "recall": 0.4505882352941176,
+          "f1": 0.46792913866829566
+        },
+        "upstream_direction_sensitive": {
+          "tp": 363,
+          "fp": 404,
+          "fn": 487,
+          "precision": 0.47327249022164275,
+          "recall": 0.42705882352941177,
+          "f1": 0.4489795918367347
+        }
+      }
+    },
+    "upstream_dev": {
+      "p": 0.26832018038331457,
+      "r": 0.43669724770642204,
+      "f1": 0.3324022346368716
+    },
+    "upstream_test": {
+      "p": 0.47327249022164275,
+      "r": 0.42705882352941177,
+      "f1": 0.4489795918367347
+    }
+  },
+  "evidence": "runs/evidence/ilif_repro_fold1/audit.json",
+  "snapshot_sha256": "f57d0e84f23215f6cd64678af705b83d8ae612ce1fece2ebe54d8011b0639e79",
+  "supplemental_dev": {
+    "epoch": 22,
+    "device": "cpu",
+    "existence": {
+      "intra": {
+        "tp": 76,
+        "fp": 59,
+        "fn": 100,
+        "precision": 0.562962962962963,
+        "recall": 0.4318181818181818,
+        "f1": 0.4887459807073955
+      },
+      "inter": {
+        "tp": 163,
+        "fp": 590,
+        "fn": 206,
+        "precision": 0.21646746347941567,
+        "recall": 0.44173441734417346,
+        "f1": 0.2905525846702317
+      },
+      "all": {
+        "tp": 239,
+        "fp": 649,
+        "fn": 306,
+        "precision": 0.26914414414414417,
+        "recall": 0.43853211009174314,
+        "f1": 0.3335659455687369
+      }
+    },
+    "evidence": "runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.score.json",
+    "method": "Supplemental CPU inference; does not replace original GPU run metrics"
+  }
+}
