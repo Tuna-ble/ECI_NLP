@@ -1,0 +1,79 @@
+W2-TV1-02 | Kaggle timing evidence | 2026-11-18
+Selected records from the four original downloads. SHA256 values cover the full source files.
+
+=== diffus ===
+run_meta-diffus.txt SHA256 80edb85bdf7babcdae9e124f6e395c7d7e389f5c4281e9a5c0c3c191cb68ab2c
+train-diffus.log SHA256 a9ffb8a839b3e790c3effa2b6ca4a2bff146ee9ff741d63e5a3ae7f16f567d07
+
+=== session 1 ===
+mode: intra_inter
+data: manifest0.2_fold1 (/tmp/ECI_NLP/data/manifest)
+model: roberta-base
+n_fold: 1
+repo_commit: f07485f4decb0fcc019a65137aef3afc0999ef1a
+start: 2026-11-18T06:51:46+00:00
+extra_args: --num_epochs 1 --encoder_warm_up 0 --batch_size 8 --gradient_accumulation_steps 2
+Tesla T4, 15360 MiB, 580.178.04
+Tesla T4, 15360 MiB, 580.178.04
+time_budget_min: none
+end: 2026-11-18T07:30:50+00:00
+exit_status: 0
+wall_time_min: 39
+peak_vram_mib: 5111
+peak_ram_mib: 6113
+checkpoints:
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest0.2_fold1_intra_inter_w2-timing-diffus-base-20261118-065146-660864/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=0-hp_metric=0.31.ckpt 674219401 bytes
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest0.2_fold1_intra_inter_w2-timing-diffus-base-20261118-065146-660864/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt 1847982407 bytes
+disk_free: 11G of 20G
+
+train.log excerpts:
+Global seed set to 1741
+Namespace(data_name='ESL', inter=True, intra=True, batch_size=8, label_max_len=16, model_name='roberta-base', block_type='in-context', diff_depth=2, use_diffusion=False, diff_lr=5e-05, encoder_lr=3e-06, head_lr=5e-05, diffusion_train_step=1000, diffusion_inference_step=100, num_epochs=1, encoder_warm_up=0, gradient_accumulation_steps=2, config_file='/kaggle/working/ECI_NLP/diffusECI/runs/manifest0.2_fold1_intra_inter_w2-timing-diffus-base-20261118-065146-660864/config.ini', output_dir='/kaggle/working/ECI_NLP/diffusECI/runs/manifest0.2_fold1_intra_inter_w2-timing-diffus-base-20261118-065146-660864/experiments', hf_cache='/tmp/hf_cache', cache='/tmp/cache/diffusECI/manifest0.2_fold1_roberta-base_splitP3', devices=[0], tuning=False, training=True, testing=True, load_checkpoint=None, datasets='ESL', seed=1741, n_fold=1, num_labels=2)
+[from_manifest] /tmp/ECI_NLP/data/manifest v0.2 (ESC v1.5), fold 1, pairs ['inter', 'intra']: {"train": {"docs": 181, "inter_pairs": 38531, "inter_pos": 2967, "intra_pairs": 6486, "intra_pos": 1464}, "dev": {"docs": 25, "inter_pairs": 7693, "inter_pos": 463, "intra_pairs": 1254, "intra_pos": 245}, "test": {"docs": 52, "inter_pairs": 10689, "inter_pos": 765, "intra_pairs": 1996, "intra_pos": 380}}
+Using 16bit Automatic Mixed Precision (AMP)
+Train: Epoch 0: 100%|██████████| 5628/5628 [17:37<00:00,  5.32it/s, v_num=0, loss=0.442, diff_loss=0.0836, task_loss=0.358]
+Dev: Validation DataLoader 0: 100%|██████████| 1119/1119 [08:48<00:00,  2.12it/s]Confusion Matrix: 
+Train + dev: Epoch 0: 100%|██████████| 5628/5628 [26:26<00:00,  3.55it/s, v_num=0, loss=0.0957, diff_loss=0.0837, task_loss=0.012, hp_metric/val_loss=0.470, hp_metric/f1_val=0.314]`Trainer.fit` stopped: `max_epochs=1` reached.
+Test: Testing DataLoader 0: 100%|██████████| 1586/1586 [11:25<00:00,  2.31it/s]Confusion Matrix: 
+RESULT IN FOLD 0:
+F1: 0.030742954739538857
+P: 0.72
+R: 0.015706806282722512
+
+=== nondiffus ===
+run_meta-nondiffus.txt SHA256 b6157690108b796c85b772c8f2dcf741c49a70cc306c6174e4f91091056e67fe
+train-nondiffus.log SHA256 bc36b1cfaeef266f043bc83e817f77231c0f74ad2d77c164fa10438e646fe744
+
+=== session 1 ===
+mode: intra_inter
+data: manifest0.2_fold1 (/tmp/ECI_NLP/data/manifest)
+model: roberta-base
+n_fold: 1
+repo_commit: f07485f4decb0fcc019a65137aef3afc0999ef1a
+start: 2026-11-18T07:30:50+00:00
+extra_args: --num_epochs 1 --encoder_warm_up 0 --batch_size 8 --gradient_accumulation_steps 2
+Tesla T4, 15360 MiB, 580.178.04
+Tesla T4, 15360 MiB, 580.178.04
+time_budget_min: none
+end: 2026-11-18T07:48:27+00:00
+exit_status: 0
+wall_time_min: 17
+peak_vram_mib: 4901
+peak_ram_mib: 5561
+checkpoints:
+  /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest0.2_fold1_intra_inter_w2-timing-roberta-no-diffusion-20261118-065146-660864/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt 1676288335 bytes
+  /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest0.2_fold1_intra_inter_w2-timing-roberta-no-diffusion-20261118-065146-660864/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=0-hp_metric=0.33.ckpt 674219401 bytes
+disk_free: 8.8G of 20G
+
+train.log excerpts:
+Global seed set to 1741
+Namespace(data_name='ESL', inter=True, intra=True, batch_size=8, label_max_len=16, model_name='roberta-base', block_type='in-context', diff_depth=2, use_diffusion=False, diff_lr=5e-05, encoder_lr=3e-06, head_lr=5e-05, diffusion_train_step=1000, diffusion_inference_step=100, num_epochs=1, encoder_warm_up=0, gradient_accumulation_steps=2, config_file='/kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest0.2_fold1_intra_inter_w2-timing-roberta-no-diffusion-20261118-065146-660864/config.ini', output_dir='/kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest0.2_fold1_intra_inter_w2-timing-roberta-no-diffusion-20261118-065146-660864/experiments', hf_cache='/tmp/hf_cache', cache='/tmp/cache/diffusECI/manifest0.2_fold1_roberta-base_splitP3', devices=[0], tuning=False, training=True, testing=True, load_checkpoint=None, datasets='ESL', seed=1741, n_fold=1, num_labels=2)
+Using 16bit Automatic Mixed Precision (AMP)
+Train: Epoch 0: 100%|██████████| 5628/5628 [15:03<00:00,  6.23it/s, v_num=0, loss=0.441, task_loss=0.441]
+Dev: Validation DataLoader 0: 100%|██████████| 1119/1119 [00:45<00:00, 24.75it/s]Confusion Matrix: 
+Train + dev: Epoch 0: 100%|██████████| 5628/5628 [15:48<00:00,  5.93it/s, v_num=0, loss=0.00623, task_loss=0.00623, hp_metric/val_loss=0.455, hp_metric/f1_val=0.330]`Trainer.fit` stopped: `max_epochs=1` reached.
+Test: Testing DataLoader 0: 100%|██████████| 1586/1586 [01:20<00:00, 19.68it/s]Confusion Matrix: 
+RESULT IN FOLD 0:
+F1: 0.0155440414507772
+P: 0.75
+R: 0.007853403141361256
