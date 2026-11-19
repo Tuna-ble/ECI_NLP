@@ -1,4 +1,17 @@
-# Kiểm chứng cục bộ — 13/11/2026
+# Kiểm chứng iLIF
+
+## W2 — artifact thực nghiệm kiểm ngày 19/11/2026
+
+- Run GPU của TV2: đủ 30 epoch, Tesla T4, fold 1 seed 209; best epoch 22 chọn bằng dev.
+- Tải snapshot 1.884.774.400 byte từ Drive; SHA256/MD5/size khớp receipt. 68 thành viên file phẳng được kiểm an toàn trước giải nén.
+- Hai hash pickle tác giả và 12 hash source train khớp; dựng lại KFold seed 209 và đối chiếu đủ 186 train / 25 dev / 47 test tài liệu.
+- Cả 30 tập dự đoán có đúng 10.319 cặp test: candidate, gold và intra/inter khớp từng cặp với pickle, không thiếu/thừa/trùng. Best predictions giống từng byte epoch 22; argmax dev F1 đúng epoch 22.
+- Scorer CPU tính lại existence/upstream nhạy chiều khớp metrics và receipt. Existence F1 intra/inter/all = 64.00/39.76/46.79%; upstream = 61.67/38.09/44.90%.
+- Đã chạy lại 14 unit test stdlib về metric 9 tổ hợp nhãn, guard run, Git/auth và fault-injection checkpoint. Các kiểm CPU torch và transport 308 từ giai đoạn trước được ghi trong lịch sử commit; máy audit hiện tại không có torch/google client để chạy lại các test đó.
+- [Evidence và lệnh tái kiểm](../../runs/evidence/ilif_repro_fold1/README.md), [audit](../../runs/evidence/ilif_repro_fold1/audit.json), [báo cáo](../../report/sections/reproduce_ilif.md).
+- Giới hạn: chưa chạy inference GPU độc lập từ best weights hoặc đối chứng GPU liên tục; snapshot trước ACK không chứa ended_at/exit cuối của worker. Không suy đoán các trường thiếu.
+
+## Kiểm chứng cục bộ — 13/11/2026 (lịch sử)
 
 Các kiểm tra dưới đây đã thực thi trên Python 3.10.12 ở máy chuẩn bị. Đây là kiểm chứng offline, không phải xác nhận huấn luyện iLIF hay cài thành công Python 3.7.
 

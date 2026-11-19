@@ -1,5 +1,9 @@
 # Phần gốc và phần tự viết — TV2
 
+## W2-TV2-01/03/04 — nghiệm thu thực nghiệm (19/11/2026)
+
+TV2 chạy đủ 30 epoch T4, fold 1 seed 209 trên source `5dc08db`, resume từ epoch 1 của `20643d3`; best epoch 22 theo dev. Đã tải snapshot/receipt Drive, kiểm SHA256/MD5/size và cả 30 tập candidate/gold với pickle tác giả. Thêm script tự viết `verify_reproduce_evidence.py` (AI hỗ trợ) cho audit CPU, không sửa source model/train/scorer trong run. Lưu raw predictions, log/card/split/metrics, audit và hash vào `runs/evidence/ilif_repro_fold1/`; checkpoint binary giữ trên Drive. Run card bàn giao `runs/ilif_repro_fold1.yaml`, báo cáo cuối `report/sections/reproduce_ilif.md`: existence F1 64.00/39.76/46.79%, upstream nhạy chiều 61.67/38.09/44.90%. Điều kiện thực nghiệm đã kiểm trước mở PR; chưa merge, không tự ghi Done. Các mục “nháp/chưa chạy” bên dưới là lịch sử chuẩn bị.
+
 ## W2-TV2-04 — nháp báo cáo (18/11/2026)
 
 Thêm report/sections/reproduce_ilif.md trên nhánh riêng tv2/w2-ilif-report, dựa trên nhánh reproduce@02c6987. Đối chiếu paper gốc §4.1, Table 1/4 và Appendix B: số tổng pickle khớp sau tiền xử lý; ghi rõ khác biệt giữa cấu hình mã ba lớp và existence paper. Có bảng số công bố/nhóm, hai metric cùng checkpoint, danh sách bằng chứng/giả thuyết và checklist nhập artifact. Các số reproduce chưa xác nhận để “—”; chưa có F1 mới, chưa đạt nghiệm thu thực nghiệm, không mở PR. Không sửa code/checkpoint/source train.
