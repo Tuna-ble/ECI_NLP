@@ -68,35 +68,66 @@ Kết quả sinh ra là tất định: chạy lại phải cho đúng `SHA256SUM
 | Sự kiện | markable `ACTION_*` hoặc `NEG_ACTION_*` có ít nhất một `token_anchor`; bỏ markable không có anchor | v0.9 ra đúng 5.334 sự kiện như paper |
 | Span | `token_start` = anchor đầu, `token_end` = anchor cuối (inclusive); `trigger` = các token anchor nối bằng dấu cách | 30 sự kiện có anchor không liền nhau, vd. `3_1ecbplus` e1: trigger "Pulls On", span "Pulls Gun On" |
 | `event_id` | `e1, e2, …` theo thứ tự `(sent_id, token_start, token_end, m_id)` | chốt |
-| Cặp ứng viên | **mọi** cặp sự kiện trong cùng tài liệu | chốt ở Tuần 2 (W2-TV4-03) |
+| Cặp ứng viên | **mọi** cặp sự kiện trong cùng tài liệu | khớp DiffusECI trên v0.9 (`data/checks/report.md`); iLIF: chờ W2-TV2-05 |
 | Nhãn | `label = 1` khi hai sự kiện được nối (không xét chiều) bởi quan hệ `relType` ∈ {PRECONDITION, FALLING_ACTION} từ **một trong hai nguồn**, giống reader của DiffusECI (`diffus_ie/data_modules/data_reader.py`): (1) PLOT_LINK trong file XML; (2) dòng trong file `.tab` cùng tên (`data/raw/esc_<v>_tab/<topic>/<doc>.tab`), tức PLOT_LINK đã mở rộng theo đồng tham chiếu ECB+. Mention trong `.tab` (danh sách `t_id` nối bằng `_`) khớp với sự kiện đầu tiên (thứ tự XML) có đúng danh sách `t_id` của `token_anchor`; dòng không khớp bị bỏ và đếm trong `tab_lines_skipped_not_event_pair`. v1.5 gồm cả link `experts` và `crowd` (TV4 quyết định 08/11/2026). `relType` rỗng (XML) hoặc `null` (`.tab`) → không tính | v0.2 (16/11/2026); xem mục 4 |
 | `source` | chỉ có ở cặp `label = 1`: `"xml"` nếu có PLOT_LINK trong XML, ngược lại `"tab"` (chỉ có nhờ mở rộng đồng tham chiếu). Trường tùy chọn, `common/manifest_io.py` kiểm tra | v0.2 |
-| Dev | 2 topic cuối theo thứ tự số: 37, 41 | TODO(verify) với mã DiffusECI/iLIF |
-| 5 fold | 20 topic còn lại theo thứ tự số, mỗi fold 4 topic liên tiếp; train = 16 topic còn lại (xem `STATS.md`) | TODO(verify) với mã DiffusECI/iLIF ở Tuần 2 |
+| Dev | 2 topic cuối theo thứ tự số: 37, 41 | chốt theo Khối A; các repo chia khác, xem mục 5 |
+| 5 fold | 20 topic còn lại theo thứ tự số, mỗi fold 4 topic liên tiếp; train = 16 topic còn lại (xem `STATS.md`) | chốt theo Khối A; các repo chia khác, xem mục 5 |
 | `llm_subset` | `{"fold": 1, "docs": [], "selection_seed": 42}`; `docs` để trống | chọn ở Tuần 2 theo ngân sách |
 
 Cùng quy tắc, cùng cách chia topic được áp dụng cho cả hai phiên bản.
 
-## 4. So với số công bố (v0.9)
+## 4. Thống kê: v1.5 (manifest) / v0.9 / paper
 
-Bảng đầy đủ: `data/checks/manifest_v0.9/STATS.md` (cột "Paper (v0.9)").
-- Số tài liệu, topic và sự kiện khớp paper.
-- Số cặp nhân quả thấp hơn paper, nhất là inter-sentence.
+Bảng đầy đủ: `data/manifest/STATS.md` và `data/checks/manifest_v0.9/STATS.md` (cột "Paper (v0.9)"). Ô `—` là không có số.
 
-- Số cặp nhân quả (v0.2, XML + `.tab`): 1.764 intra / 3.841 inter, so với paper 1.770 / 3.855 (thiếu 6 / 14).
-  Chỉ dùng XML (v0.1) thì chỉ được 1.588 / 655: thiếu khoảng 80% cặp inter.
+| Thống kê | v1.5 (`data/manifest`) | v0.9 (`data/checks/manifest_v0.9`) | Paper (v0.9) | Giải thích |
+|---|---:|---:|---:|---|
+| `documents` | 258 | 258 | 258 | Cùng 258 tài liệu. |
+| `topics` | 22 | 22 | 22 | Cùng 22 topic. |
+| `events` | 5.188 | 5.334 | 5.334 | v1.5 ít hơn v0.9 (146): đếm trực tiếp trên XML; một số markable đổi loại giữa hai bản (vd. `m_id=3` trong `1_10ecbplus`, mục 2). Nguyên nhân đầy đủ: TODO(verify). v0.9 khớp paper. |
+| `pairs_intra` | 9.736 | 10.347 | — | Hệ quả của số sự kiện: mọi cặp trong cùng tài liệu đều là ứng viên. |
+| `pairs_inter` | 56.913 | 60.232 | — | Như `pairs_intra`. |
+| `causal_intra` | 2.089 | 1.764 | 1.770 | v1.5 nhiều hơn do thêm link `crowd` (`plot_links_origin_crowd`); README gốc ESC ghi link crowd chỉ gán cho sự kiện cùng câu (mục 2). v0.9 thiếu 6 so với paper: tập cặp DiffusECI xuất ra trên v0.9 cũng cho đúng 1.764 (`models/diffusECI/NOTES.md`, mục xuất cặp; `data/checks/report.md`) nên chênh lệch không do quy tắc của manifest; nguồn gốc số của paper: TODO(verify). Pickle iLIF: 1.751. |
+| `causal_inter` | 4.195 | 3.841 | 3.855 | v1.5 nhiều hơn chủ yếu do cặp chỉ có nhờ `.tab` (so hai hàng `causal_inter_source_tab`). v0.9 thiếu 14 so với paper: DiffusECI cũng cho đúng 3.841 (như trên); nguồn gốc số của paper: TODO(verify). Pickle iLIF: 3.727. |
+| `causal_total` | 6.284 | 5.605 | — | Tổng intra + inter. |
+| `causal_intra_source_xml` | 1.908 | 1.588 | — | Cặp dương có PLOT_LINK trong XML. |
+| `causal_intra_source_tab` | 181 | 176 | — | Cặp dương chỉ có nhờ `.tab`. |
+| `causal_inter_source_xml` | 666 | 655 | — | Cặp dương có PLOT_LINK trong XML. |
+| `causal_inter_source_tab` | 3.529 | 3.186 | — | Cặp dương chỉ có nhờ `.tab`; đây là phần lớn cặp inter (mở rộng theo đồng tham chiếu ECB+). |
+| `plot_links` | 2.626 | 2.266 | — | v1.5 nhiều hơn do thêm link `crowd`, chủ yếu intra-sentence (mục 2). |
+| `plot_links_origin_crowd` | 336 | — | — | Chỉ v1.5 có thuộc tính `origin`. |
+| `tab_lines_skipped_not_event_pair` | 106 | — | — | Dòng `.tab` không khớp span sự kiện nào trong XML; manifest bỏ qua giống mã DiffusECI. Chưa có số cho v0.9 trong `stats.json`. |
+| `events_non_contiguous` | 30 | 30 | — | Anchor không liền nhau, span = anchor đầu..cuối (mục 3). |
+
+Số sinh từ `stats.json`; khi sinh lại manifest phải cập nhật bảng.
 
 **Đã xác minh (16/11/2026):** tiền xử lý của DiffusECI ghép nhãn XML với `.tab` của `event_mentions_extended/` (PLOT_LINK
 mở rộng theo đồng tham chiếu ECB+). TV1 phát hiện khi làm adapter (manifest v0.1 chấm nhãn gốc của DiffusECI trên topic
-37, 41 chỉ được F1 0,62); TV4 đếm lại độc lập ra cùng số. Pickle của iLIF có 1.751 / 3.727 cặp dương
-(`models/ilif/NOTES.md`), cũng gần số XML + `.tab`.
+37, 41 chỉ được F1 0,62); TV4 đếm lại độc lập ra cùng số. Chỉ dùng XML (v0.1) thì chỉ được 1.588 / 655 cặp intra / inter,
+thiếu khoảng 80% cặp inter.
 
-**Còn mở — W2-TV4-03:** so theo từng tài liệu, event và nhãn với tập cặp DiffusECI/iLIF xuất ra
-(`data/checks/<model_id>_pairs_fold<k>.jsonl`), giải thích phần chênh còn lại (6 / 14 so với paper, 13 / 114 so với
-iLIF), rồi ghi kết luận vào `data/checks/report.md`. Trên v1.5 có 106 dòng `.tab` không khớp sự kiện nào trong XML
-(span lệch hoặc trỏ vào token không thuộc sự kiện); manifest bỏ các dòng này giống mã DiffusECI.
+**Kiểm tra quy tắc tạo cặp (W2-TV4-03):** `data/checks/report.md`, sinh bằng
+`python -m data.scripts.check_pairs --manifest data/checks/manifest_v0.9 --repo diffusECI=data/checks/diffusECI_pairs_fold1.jsonl --out data/checks/report.md`.
+- DiffusECI: **KHỚP** trên v0.9. 70.634 dòng của repo = 70.579 cặp không chiều + 55 cặp xuất hiện hai chiều
+  (`duplicate_rows`); 70.579 cặp chung, `only_repo` = 0, `only_manifest` = 0, `label_agree` = 70.579.
+- Cặp dương của repo: 1.764 intra / 3.841 inter, bằng manifest v0.9.
+- 50 trong 55 cặp hai chiều có nhãn mâu thuẫn (`duplicate_label_conflict`); gộp OR thì khớp 100% (xem `data/checks/report_causes.md`).
+- iLIF: chờ W2-TV2-05 (chưa có danh sách cặp xuất ra).
 
-## 5. Ngoại lệ về kích thước file
+## 5. Cách chia dữ liệu của từng repo (chỉ để giải thích chênh lệch)
+
+| Repo | Dev | Test | Train/dev | Seed | Dẫn chứng |
+|---|---|---|---|---|---|
+| Manifest (nhóm) | topic 37, 41 | 5 fold theo topic, mỗi fold 4 topic liên tiếp theo thứ tự số; fold 1 test = 1, 3, 4, 5 | 16 topic còn lại | — (tất định) | `data/manifest/STATS.md`; theo Khối A, giữ nguyên |
+| DiffusECI | KFold(5) trên 20 topic còn lại, theo tài liệu | topic 37, 41 (cố định) | `random.shuffle` theo **tài liệu** rồi `KFold(n_splits=5)` không shuffle; fold 0 của mã = fold 1 của nhóm | `seed_everything(1741)` | `models/diffusECI/NOTES.md` mục 4; `data_preparer.py:128-152`, `main.py:29`; tác giả để TODO "Fix the data split to public" (`data_preparer.py:127`) |
+| iLIF | topic 37, 41 | `KFold(n_splits=5, shuffle=True, random_state=seed)` trên 233 tài liệu, không theo topic; fold 1 seed 209: 186 train / 47 test | epoch chọn theo dev F1 | 209 (fold 1) | `process.py:74`; `upstream/main.py:163`, `upstream/main.py:224`; `models/ilif/NOTES.md` mục e |
+| Dr.ECI | TODO(verify): W2-TV3-01 | TODO(verify): W2-TV3-01 | TODO(verify): W2-TV3-01 | — | `models/dreci/NOTES.md` chưa kết luận về cách chia (chỉ ghi dùng `intra_sent_causality.json`, 17.998 record) |
+
+Các repo chia khác manifest → kiểm tra quy tắc tạo cặp so theo tài liệu (W2-TV4-03); benchmark v1.5 dùng split của
+manifest qua adapter.
+
+## 6. Ngoại lệ về kích thước file
 
 `pairs.jsonl` vượt ngưỡng 5 MB của mục 4.6 trong đặc tả: khoảng 6,9 MB ở `data/manifest/` và 7,3 MB ở
 `data/checks/manifest_v0.9/`. Hai file này **vẫn được commit**, vì đây là đầu vào chung của cả nhóm (TV4 quyết định
