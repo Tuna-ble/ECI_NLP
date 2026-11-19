@@ -38,4 +38,15 @@ Ví dụ, ở `8_3ecbplus`, cặp “riots”–“Riots” (e2–e3) có quan h
 
 Mã tác giả đọc dữ liệu trung gian `XXX.npy` trong `models/ilif/upstream/features_pkl_process/process.py:54`. Hàm `process_node` đọc trường quan hệ từ từng cặp và mã hóa thành 0/1/2 (`process_event.py:88–96`). Bản xuất của TV2 giữ nhãn pickle khi chuẩn hóa span. Bằng chứng hiện có xác định chênh lệch nằm ở nhãn đầu vào. TODO(verify) cần dữ liệu hoặc quy trình tạo `XXX.npy` của tác giả để truy nguyên vì sao từng quan hệ được gán khác.
 
+Hai dấu hiệu cho thấy chênh lệch nằm ở nhãn pickle chứ không ở quy tắc của manifest:
+
+- 45 cặp chỉ manifest gán dương có PLOT_LINK nhân quả ngay trong file XML gốc (cột "nguồn XML" ở bảng trên), nhưng pickle iLIF gán 0.
+- `18_4ecbplus` có 11 sự kiện, 55 cặp. Pickle iLIF gán dương **cả 55 cặp**, kể cả "Shot"–"said", "Shot"–"told". Manifest chỉ có 6 cặp dương, đều giữa các mention "Shot"/"Shooting"/"shot"/"shooting". 49 cặp chỉ iLIF gán dương nằm ở tài liệu này, chiếm 49/67.
+
+### Kết luận về quy tắc tạo cặp (W2-TV4-03)
+
+- **Tập cặp ứng viên: KHỚP** với cả DiffusECI và iLIF (70.579 cặp, không có cặp chỉ ở một bên).
+- **Nhãn: KHỚP** 100% với DiffusECI. Trong hai repo, chỉ DiffusECI sinh nhãn từ dữ liệu gốc của ESC (XML và `.tab`) bằng mã công khai. iLIF đọc nhãn từ dữ liệu trung gian `XXX.npy` của tác giả, nên không tái tạo được từ ESC.
+- **Kết luận: quy tắc của `build_manifest.py` đạt W2-TV4-03.** Không cần sửa `build_manifest.py` và không cần sinh lại manifest v1.5 trước khi đóng băng. 261 cặp khác nhãn của iLIF được ghi vào phần giải thích chênh lệch khi reproduce iLIF.
+
 **Quyết định của TV4 ngày 19/11/2026.** Khi reproduce iLIF trên ESC v0.9, dùng nhãn từ pickle gốc của tác giả, kể cả ở 261 cặp khác nhãn. Khi so sánh các mô hình trên ESC v1.5, dùng nhãn của manifest chung (XML và `.tab`) để mọi mô hình được chấm trên cùng bộ nhãn.

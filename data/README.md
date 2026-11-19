@@ -80,7 +80,7 @@ Cùng quy tắc, cùng cách chia topic được áp dụng cho cả hai phiên 
 
 **Tập con LLM trên v1.5.** Mỗi lần sinh lại manifest, chạy tiếp lệnh `select_llm_subset --write` đầy đủ ở trên để khôi phục tập con. Script xáo trộn danh sách tài liệu đã sắp theo ID và dừng ở tài liệu đầu tiên vượt trần. Tài liệu đã chọn có **51 cặp intra (8 dương)** và **355 cặp inter (18 dương)**, chiếm 3,20% số cặp test fold 1.
 
-TV4 chọn **Free Tier** cho `gemini-3.5-flash-lite`. Ước tính Dr.ECI dùng 899/200 = 4,495 request/cặp theo run card `runs/dreci_repro_zhang_sample.yaml` trên nhánh `tv3/w2-dreci` (commit `ee4ee47`). Cộng giả định một request/cặp cho mỗi baseline Vanilla và CoT theo `docs/api_budget.md` mục 6 của cùng nhánh, tổng là **6,495 request/cặp**. Trần tái tạo là **2.637 request** cho 406 cặp, làm tròn lên từ 2.636,97. Theo quota TV3 ghi nhận là 500 request/ngày, cần khoảng 6 ngày nếu dùng trọn quota, trước khi tính retry. Theo dõi request thực tế và quota còn lại trước mốc 30/11. TV4 sẽ xem xét chi phí nếu tiến độ buộc phải dùng gói trả phí.
+TV4 chọn **Free Tier** cho `gemini-3.5-flash-lite`. Ước tính Dr.ECI dùng 899/200 = 4,495 request/cặp theo run card `runs/dreci_repro_zhang_sample.yaml` trên nhánh `tv3/w2-dreci` (commit `ee4ee47`). Cộng giả định một request/cặp cho mỗi baseline Vanilla và CoT theo `docs/api_budget.md` mục 6 của cùng nhánh, tổng là **6,495 request/cặp**. Trần tái tạo là **2.637 request** cho 406 cặp, làm tròn lên từ 2.636,97. Đây là chi phí của tài liệu đã chọn. Lý do dừng ở một tài liệu: tài liệu tiếp theo theo thứ tự xáo trộn nâng tập con lên 1.072 cặp, tức khoảng 6.963 request. Mọi trần từ 2.637 đến 6.962 request đều chọn đúng `1_19ecbplus` (kiểm tra bằng dry-run). Theo quota TV3 ghi nhận là 500 request/ngày, cần khoảng 6 ngày nếu dùng trọn quota, trước khi tính retry. Tỉ lệ 4,495 request/cặp của Dr.ECI đo trên mẫu 100 intra / 100 inter, còn tập con có 87% cặp inter. Vì vậy cần đo lại sau khi chạy. Tập con chỉ có 26 cặp dương (8 intra / 18 inter), nên F1 intra rất dao động: mỗi TP intra đổi recall intra 12,5 điểm %. Khi báo cáo, ghi kèm số cặp dương. Theo dõi request thực tế và quota còn lại trước mốc 30/11. TV4 sẽ xem xét chi phí nếu tiến độ buộc phải dùng gói trả phí.
 
 ## 4. Thống kê: v1.5 (manifest) / v0.9 / paper
 
@@ -90,7 +90,7 @@ Bảng đầy đủ: `data/manifest/STATS.md` và `data/checks/manifest_v0.9/STA
 |---|---:|---:|---:|---|
 | `documents` | 258 | 258 | 258 | Cùng 258 tài liệu. |
 | `topics` | 22 | 22 | 22 | Cùng 22 topic. |
-| `events` | 5.188 | 5.334 | 5.334 | v1.5 ít hơn v0.9 (146): đếm trực tiếp trên XML; một số markable đổi loại giữa hai bản (vd. `m_id=3` trong `1_10ecbplus`, mục 2). Nguyên nhân đầy đủ: TODO(verify). v0.9 khớp paper. |
+| `events` | 5.188 | 5.334 | 5.334 | v1.5 ít hơn v0.9 146 sự kiện. Token của 258 tài liệu giống hệt nhau giữa hai bản. Chênh lệch chỉ do lớp chú thích sự kiện. So tập token anchor của sự kiện trong từng tài liệu (không so theo `m_id`, vì `m_id` được đánh số lại): 198 span là sự kiện ở v0.9 nhưng không còn là sự kiện ở v1.5 (197 span không còn markable, 1 span đổi thành `HUMAN_PART_ORG`), rải trên 112 tài liệu, vd. "following", "spate", "its", "north". Ngược lại, v1.5 thêm 52 span sự kiện mới: 5.334 − 198 + 52 = 5.188. v0.9 khớp paper. |
 | `pairs_intra` | 9.736 | 10.347 | — | Hệ quả của số sự kiện: mọi cặp trong cùng tài liệu đều là ứng viên. |
 | `pairs_inter` | 56.913 | 60.232 | — | Như `pairs_intra`. |
 | `causal_intra` | 2.089 | 1.764 | 1.770 | v1.5 nhiều hơn do thêm link `crowd` (`plot_links_origin_crowd`); README gốc ESC ghi link crowd chỉ gán cho sự kiện cùng câu (mục 2). v0.9 thiếu 6 so với paper: tập cặp DiffusECI xuất ra trên v0.9 cũng cho đúng 1.764 (`models/diffusECI/NOTES.md`, mục xuất cặp; `data/checks/report.md`) nên chênh lệch không do quy tắc của manifest; nguồn gốc số của paper: TODO(verify). Pickle iLIF: 1.751. |
@@ -102,7 +102,7 @@ Bảng đầy đủ: `data/manifest/STATS.md` và `data/checks/manifest_v0.9/STA
 | `causal_inter_source_tab` | 3.529 | 3.186 | — | Cặp dương chỉ có nhờ `.tab`; đây là phần lớn cặp inter (mở rộng theo đồng tham chiếu ECB+). |
 | `plot_links` | 2.626 | 2.266 | — | v1.5 nhiều hơn do thêm link `crowd`, chủ yếu intra-sentence (mục 2). |
 | `plot_links_origin_crowd` | 336 | — | — | Chỉ v1.5 có thuộc tính `origin`. |
-| `tab_lines_skipped_not_event_pair` | 106 | — | — | Dòng `.tab` không khớp span sự kiện nào trong XML; manifest bỏ qua giống mã DiffusECI. Chưa có số cho v0.9 trong `stats.json`. |
+| `tab_lines_skipped_not_event_pair` | 106 | 0 | — | Dòng `.tab` không khớp span sự kiện nào trong XML; manifest bỏ qua giống mã DiffusECI. v0.9 không có dòng nào bị bỏ (`stats.json` không ghi bộ đếm bằng 0), nên với v0.9, `.tab` khớp hoàn toàn với sự kiện XML. Ở v1.5, các dòng bị bỏ là hệ quả của mục `events`: `.tab` v1.5 vẫn trỏ tới một số span không còn là sự kiện. |
 | `events_non_contiguous` | 30 | 30 | — | Anchor không liền nhau, span = anchor đầu..cuối (mục 3). |
 
 Số sinh từ `stats.json`; khi sinh lại manifest phải cập nhật bảng.
@@ -119,7 +119,8 @@ Thay `ilif_pairs_fold1.jsonl` bằng đường dẫn bản chuẩn hóa của TV
   (`duplicate_rows`); 70.579 cặp chung, `only_repo` = 0, `only_manifest` = 0, `label_agree` = 70.579.
 - Cặp dương của repo: 1.764 intra / 3.841 inter, bằng manifest v0.9.
 - 50 trong 55 cặp hai chiều có nhãn mâu thuẫn (`duplicate_label_conflict`); gộp OR thì khớp 100% (xem `data/checks/report_causes.md`).
-- iLIF **KHÔNG KHỚP** về nhãn. Cả 70.579 cặp ứng viên trùng nhau, 70.318 cặp trùng nhãn. Có 67 cặp chỉ iLIF gán dương và 194 cặp chỉ manifest gán dương. iLIF ít hơn 13 cặp dương intra và 114 cặp dương inter sau khi tính cả hai chiều lệch. Chi tiết và ví dụ trong `data/checks/report_causes.md`.
+- iLIF: tập cặp **KHỚP** (70.579 cặp ứng viên trùng nhau), nhãn **KHÔNG KHỚP** (70.318 cặp trùng nhãn). Có 67 cặp chỉ iLIF gán dương và 194 cặp chỉ manifest gán dương. Tính cả hai chiều lệch, iLIF ít hơn 13 cặp dương intra và 114 cặp dương inter. Chênh lệch nằm ở nhãn pickle của tác giả: 45 cặp có PLOT_LINK nhân quả ngay trong XML gốc bị iLIF gán 0, và ở `18_4ecbplus` pickle gán dương cả 55/55 cặp. Chi tiết trong `data/checks/report_causes.md`.
+- **Kết luận W2-TV4-03: quy tắc tạo cặp của `build_manifest.py` đạt.** Không sửa quy tắc và không sinh lại manifest v1.5.
 - Ngày 19/11/2026, TV4 chốt dùng nhãn pickle gốc khi reproduce iLIF trên v0.9 và dùng nhãn manifest chung (XML và `.tab`) cho mọi mô hình khi so sánh trên v1.5.
 
 ## 5. Cách chia dữ liệu của từng repo (chỉ để giải thích chênh lệch)
@@ -129,7 +130,7 @@ Thay `ilif_pairs_fold1.jsonl` bằng đường dẫn bản chuẩn hóa của TV
 | Manifest (nhóm) | topic 37, 41 | 5 fold theo topic, mỗi fold 4 topic liên tiếp theo thứ tự số; fold 1 test = 1, 3, 4, 5 | 16 topic còn lại | — (tất định) | `data/manifest/STATS.md`; theo Khối A, giữ nguyên |
 | DiffusECI | KFold(5) trên 20 topic còn lại, theo tài liệu | topic 37, 41 (cố định) | `random.shuffle` theo **tài liệu** rồi `KFold(n_splits=5)` không shuffle; fold 0 của mã = fold 1 của nhóm | `seed_everything(1741)` | `models/diffusECI/NOTES.md` mục 4; `data_preparer.py:128-152`, `main.py:29`; tác giả để TODO "Fix the data split to public" (`data_preparer.py:127`) |
 | iLIF | topic 37, 41 | `KFold(n_splits=5, shuffle=True, random_state=seed)` trên 233 tài liệu, không theo topic; fold 1 seed 209: 186 train / 47 test | epoch chọn theo dev F1 | 209 (fold 1) | `process.py:74`; `upstream/main.py:163`, `upstream/main.py:224`; `models/ilif/NOTES.md` mục e |
-| Dr.ECI | TODO(verify): W2-TV3-01 | TODO(verify): W2-TV3-01 | TODO(verify): W2-TV3-01 | — | `models/dreci/NOTES.md` chưa kết luận về cách chia (chỉ ghi dùng `intra_sent_causality.json`, 17.998 record) |
+| Dr.ECI | — (zero-shot, không train) | toàn bộ `data/zhang et/full_eventstoryline.csv` theo giao thức Zhang et al., không chia fold | — | — | `models/dreci/NOTES.md` mục 7 trên nhánh `tv3/w2-dreci` (commit `ee4ee47`, chưa merge). Tuần 2 chỉ chạy mẫu 200 cặp (100 intra / 100 inter, seed 42), mục 8 |
 
 Các repo chia khác manifest → kiểm tra quy tắc tạo cặp so theo tài liệu (W2-TV4-03); benchmark v1.5 dùng split của
 manifest qua adapter.
