@@ -278,7 +278,7 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 - **Đề xuất của TV1:** reproduce fold 0 trên **v0.9**, theo tài liệu nhóm và thống kê dữ liệu của paper; số trên v1.5 có từ benchmark manifest (Tuần 3). Việc mã đọc v1.5 được ghi là một nguồn chênh lệch trong `report/sections/reproduce_diffusECI.md`. Chạy v1.5 theo mã gốc: `ESC_DIR=.../annotated_data/v1.5` (thư mục run và cache tự tách theo phiên bản).
 
 **6. Phạm vi GPU cho reproduce (TV4 chốt 2026-11-14)**
-- Reproduce v0.9 chỉ chạy **một lần** `--intra --inter` cho fold đầu (mã gọi là fold 0, tài liệu gọi fold 1), resume qua nhiều phiên Kaggle. Không chạy hai lần `--intra`, `--inter` riêng; **không chạy fold 2–5 trên v0.9** (W2-TV1-02 bỏ).
+- Reproduce v0.9 chỉ chạy **một lần** `--intra --inter` cho fold đầu (mã gọi là fold 0, tài liệu gọi fold 1), resume qua nhiều phiên Kaggle. Không chạy hai lần `--intra`, `--inter` riêng và không chạy fold 2–5 trên v0.9. W2-TV1-02 chuyển sang đo thời gian để chốt benchmark v1.5 (mục 12).
 - Hết quota GPU của TV1 thì TV3 chạy tiếp bằng tài khoản Kaggle của TV3 (SETUP.md, mục chuyển run).
 - Số Intra / Inter lấy bằng cách **lọc dự đoán từng cặp theo `pair_type`** trên lần chạy Intra+Inter. Báo cáo phải ghi rõ đây là khác giao thức gốc (paper dùng ba lần chạy riêng, mỗi lần một bộ siêu tham số). Cần script xuất dự đoán từng cặp từ checkpoint tốt nhất (repo không lưu, mục 10.4).
 
@@ -286,4 +286,82 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 - `scripts/predict_pairs.py` (`34697e2`) dựng lại mẫu bằng chính mã gốc: cùng `load()` (seed 1741 như `main.py:59`), gọi `EREDataModule.transfrom` cho từng tài liệu, nên mẫu thứ k của tài liệu ứng với khoá quan hệ thứ k. Suy luận lặp lại `test_step` (`trainer.py:271-296`) dưới fp16 autocast, không xáo, giữ xác suất lớp nhân quả. Kiểm tra cách chia: script in `dev_md5`, phải trùng log train (fold 0: `0373a1c920`).
 - **Dự đoán có yếu tố ngẫu nhiên:** DDIM bắt đầu từ `torch.rand` (`trainer.py:114`), nên cùng checkpoint mà khác seed hoặc khác thứ tự batch sẽ cho dự đoán hơi khác. Script đặt seed cố định (mặc định 1741) và ghi vào summary. F1 test do `main.py` in ra (test loader xáo, `data_modules.py:209`) có thể lệch nhẹ so với số của script.
 - **`--use_diffusion False` không có tác dụng:** `trainer.py:27` đọc `params.use_diffusion`, nhưng `trainer.py:33` đặt lại `self.use_diff = True`. Baseline RoBERTa (W3-TV1-03) cần một patch riêng bỏ dòng này (hoặc tương đương), ghi vào CHANGES.md.
+
+## 12. Thời gian huấn luyện và ngân sách GPU cho G1 (W2-TV1-02)
+
+Mốc đã đo là DiffusECI `intra_inter` trên ESC v0.9, fold 1 (upstream fold 0), seed 1741.
+Lần chạy Kaggle dùng **một** Tesla T4 15.360 MiB (`--devices 0`), `16-mixed`, batch 8 và tích lũy gradient 2.
+Qua bốn phiên resume, 35 epoch mất **2.173 phút (36,2 giờ/fold)**, tương đương **62,1 phút/epoch** theo thời gian thực.
+Số trung bình gồm cả warm-up, đánh giá dev mỗi epoch, chi phí khởi động/resume và lần test cuối.
+Đỉnh VRAM là **14.877 MiB** và đỉnh RAM máy là **19,7 GB**. Suy luận từng cặp từ checkpoint tốt nhất chạy riêng,
+mất **9,8 phút** trên 9.514 cặp test, chưa tính thời gian nạp checkpoint.
+Nguồn: [run card và số theo từng phiên](https://github.com/Tuna-ble/ECI_NLP/blob/d8aed2d712d81a786369c55b449f33a90b96dadb/runs/diffusECI_repro_fold1.yaml).
+
+| Cấu hình | Giờ/epoch | Giờ/fold | Bằng chứng hoặc điều kiện để đo |
+|---|---:|---:|---|
+| DiffusECI `roberta-large`, 1×T4, fp16 | 1,03 | 36,2 | Đo đủ 35 epoch trên v0.9. Batch 16 trên một T4 đã gặp OOM trong smoke test, nên lần chạy chính dùng batch 8 × tích lũy 2. |
+| DiffusECI `roberta-large`, 1×T4, fp32 | — | — | Không đo theo quyết định của TV4. Mã gốc dùng `16-mixed`. |
+| DiffusECI `roberta-large`, 2×T4, fp16 | — | — | Không đo theo quyết định của TV4. Ưu tiên quota cho reproduce và benchmark. |
+| DiffusECI `roberta-base`, 1×T4, fp16 | 0,441 | ~15,61 | Đo một epoch trên manifest v0.2 fold 1, có diffusion ngay từ đầu. Ước tính ~46,8 giờ cho 3 fold hoặc ~78,0 giờ cho 5 fold. |
+| Baseline `roberta_base`, 1×T4, fp16 | 0,263 | ~9,24 | Đo một epoch trên cùng manifest và T4, tắt diffusion cả train/dev/test. Ước tính ~46,2 giờ cho 5 fold. |
+
+Nếu lấy lần chạy v0.9 làm mốc lập ngân sách tạm, DiffusECI `large` trên một T4 cần khoảng **109 giờ GPU cho 3 fold**
+hoặc **181 giờ GPU cho 5 fold**. Đây là phép nhân từ 2.173 phút/fold.
+
+### Quyết định của TV4 cho G1 (18/11/2026)
+
+- **W2-TV1-02:** Hai phép đo RoBERTa-base bên dưới hoàn tất phạm vi đo đã chốt. Bỏ thử `large` fp32 và 2×T4.
+- **Reproduce ESC v0.9:** Dùng `roberta-large` theo cấu hình mã gốc.
+- **Benchmark ESC v1.5:** Chạy riêng **DiffusECI (RoBERTa-base)** giữ diffusion và **RoBERTa-base** tắt diffusion, mỗi mô hình **5 fold**. Chỉ khởi chạy benchmark chính thức sau khi `manifest-v1.0` được đóng băng. Cập nhật dự toán theo dữ liệu cuối cùng.
+- **Ngân sách tạm:** Khoảng **124,2 giờ GPU** cho cả hai mô hình, gồm **123,18 giờ train + dev** và **1,06 giờ test upstream**. Phân theo mô hình, khoảng **78,0 giờ** cho DiffusECI-base và **46,2 giờ** cho baseline. Cần dành thêm thời gian cho xuất dự đoán từng cặp, lưu checkpoint và gián đoạn hoặc resume phiên.
+- **Báo cáo:** Ghi rõ `DiffusECI (RoBERTa-base)` trong bảng v1.5 và ghi backbone trong run card. Việc đổi backbone nhằm đáp ứng ngân sách và giữ đủ 5 fold. Số đo thời gian chưa xác định chênh lệch F1 với `roberta-large`. Khi hai mô hình cùng dùng base, giữ các thiết lập nền tương ứng để so sánh bật và tắt diffusion.
+
+### Đo hai cấu hình RoBERTa-base theo yêu cầu của TV4
+
+Ngày 18/11/2026, cả hai lượt hoàn thành với `exit_status: 0` trên Kaggle, cùng GPU Tesla T4 (`--devices 0`) và
+manifest ESC v1.5 v0.2 fold 1. Mỗi lượt dùng `16-mixed`, batch 8 × tích lũy 2, seed 1741 và `intra_inter`.
+Hai log đều ghi 5.628 batch train, 1.119 batch dev và 1.586 batch test. Lượt giữ diffusion chạy trước và ghi `diff_loss`.
+Lượt baseline chạy sau qua `no_diffusion.py`, dùng lại cache và chỉ ghi `task_loss`.
+
+| Cấu hình | Train | Dev | Train + dev | Test upstream | Cả lượt | Đỉnh VRAM |
+|---|---:|---:|---:|---:|---:|---:|
+| DiffusECI `roberta-base`, giữ diffusion | 17:37 | 08:48 | 26:26 | 11:25 | 39:04 | 5.111 MiB |
+| Baseline `roberta_base`, tắt diffusion | 15:03 | 00:45 | 15:48 | 01:20 | 17:37 | 4.901 MiB |
+
+Train, dev và test lấy từ thanh tiến độ. Cột train + dev lấy tại lúc hoàn tất epoch, bao gồm phần chuyển giữa hai giai đoạn.
+Cột cả lượt tính từ `start` đến `end` trong `run_meta.txt`, gồm khởi động và test. Dự toán mỗi fold lấy
+`35 × thời gian train/dev mỗi epoch + thời gian test`; với DiffusECI-base, phép ngoại suy tính cả năm epoch warm-up
+theo tốc độ epoch có diffusion vì chưa đo warm-up riêng. Các fold khác có số cặp khác fold 1, nên tổng giờ là dự toán
+theo fold 1. Số `large` ở trên dùng giao thức v0.9 và chỉ làm mốc ngân sách. Điểm smoke test thuộc metric upstream sau một epoch.
+
+Nguồn: [log trích và SHA256 của bốn file gốc](../../runs/evidence/w2_roberta_timing/timing_excerpts.txt),
+[run card DiffusECI-base](../../runs/diffusECI_w2_base_timing.yaml), [run card baseline](../../runs/roberta_base_w2_timing.yaml).
+
+Trên Kaggle, chọn T4, đặt `BRANCH = 'tv1/w3-predict-notebook'` ở mục 3 của `colab_run.ipynb`, chạy mục 1–4,
+rồi chạy cell dưới đây thay cho mục 5. Hai lượt dùng chung môi trường và cache.
+
+```python
+import os
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+repo = Path(REPO_DIR)
+manifest = repo / 'data' / 'manifest'
+env = dict(os.environ, PYTHON=str(Path(ENV_DIR) / 'bin' / 'python'),
+           MANIFEST_DIR=str(manifest), MANIFEST_FOLD='1', MODEL='roberta-base')
+env.pop('LOAD_CKPT', None)
+print('Manifest:', (manifest / 'VERSION').read_text().strip())
+stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+for name, baseline in (('diffus-base', ''), ('roberta-no-diffusion', 'roberta')):
+    run_env = dict(env, BASELINE=baseline, RUN_TAG=f'w2-timing-{name}-{stamp}')
+    subprocess.run(
+        ['bash', str(repo / 'models/diffusECI/scripts/run_fold.sh'), 'intra_inter',
+         '--num_epochs', '1', '--encoder_warm_up', '0', '--batch_size', '8',
+         '--gradient_accumulation_steps', '2'],
+        env=run_env, check=True,
+    )
+```
+
+Đường dẫn tới `train.log` và `run_meta.txt` của mỗi lượt được in ở dòng `[run_fold] run dir:`.
 
