@@ -1,0 +1,11 @@
+{
+  "elapsed_seconds": 171.06,
+  "explorer_samples": 5,
+  "selected_samples": 5,
+  "mediator_samples": 5,
+  "reasoner_samples": 5,
+  "api_calls_reported": "5",
+  "cache_hits_reported": "0",
+  "input_tokens_reported": "6779",
+  "output_tokens_reported": "1601"
+}

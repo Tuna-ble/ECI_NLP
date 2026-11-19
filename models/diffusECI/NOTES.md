@@ -208,11 +208,11 @@ Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
-**1. Backbone: `roberta-large`** (theo `arguments.py:24` và `params.log:13`). Chữ “base” trong tài liệu nhóm là chép từ mô tả đề tài, chưa ai kiểm.
-- [CẦN KIỂM] TV1 đọc mục implementation details của paper để xác nhận. Trang AAAI chặn tải tự động → cần tải PDF thủ công.
-- Baseline “RoBERTa” (bỏ diffusion) dùng **cùng backbone large** thì ablation mới có ý nghĩa.
-- Bảng tài nguyên ghi rõ: DiffusECI dùng large, iLIF dùng BERT-base.
-- [CẦN KIỂM] VRAM T4 16GB có đủ cho large + batch 16 + fp16 không. Nếu không đủ: giảm `--batch_size` và tăng `--gradient_accumulation_steps` để giữ batch hiệu dụng 16, ghi vào run card.
+**1. Backbone: `roberta-large`** (theo `arguments.py:24` và `params.log:13`). Tài liệu nhóm (phân công 3.2, đặc tả 1.2, `ai_rules.md`) ghi large từ 2026-11-14; chỉ sprint 1 cũ còn ghi base (TV4, 2026-11-16).
+- [ĐÃ KIỂM 2026-11-16] Paper (mục Hyperparameters) ghi **RoBERTa-base**, 12 lớp, cùng batch 32, ε_θ 8 lớp, lr 5e-5, khác `params.log` (large, batch 16, `diff_depth` 2). Vì `params.log` khớp số công bố, vẫn giữ **large theo mã**; báo cáo ghi khác biệt này (reproduce_diffusECI.md, nguồn 11). Ablation "RoBERTa" của paper (Table 3: 42,2 F1 Intra+Inter) nhiều khả năng là bản base.
+- [TV4 CHỐT 2026-11-16] Baseline “RoBERTa” (bỏ diffusion) giữ **`roberta-base`**, trình bày là **baseline PLM-base**, không gọi là ablation của DiffusECI (khác backbone với lần chạy DiffusECI dùng large). Mốc tham khảo gần nhất là ablation "RoBERTa" 42,2 F1 của paper (nhiều khả năng cũng base).
+- Bảng tài nguyên ghi rõ: DiffusECI dùng large, baseline RoBERTa dùng base, iLIF dùng BERT-base.
+- [ĐÃ KIỂM] Batch 16 hết VRAM trên T4; dùng batch 8 × tích luỹ 2 (đỉnh 14,9 GB VRAM, `runs/diffusECI_repro_fold1.yaml`).
 
 **2. Reproduce theo đúng mã gốc**: test = topic 37/41, dev = KFold(5) trên tài liệu còn lại, seed 1741. Benchmark v1.5 chạy theo manifest.
 - Chính tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`) → số trong paper có thể đến từ cách chia khác với mã. Đây là một nguồn chênh lệch, đưa vào mục giải thích chênh lệch (D7).
@@ -234,7 +234,7 @@ Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều
 
 **5. Phiên bản ESC khi reproduce (2026-11-14, chờ TV4 xác nhận)**
 - Mã gốc đọc **v1.5**: `data_preparer.py:131` và `data_reader.py:154` cứng đường dẫn `annotated_data/v1.5/`; `.tab` lấy từ `evaluation_format/full_corpus/v1.5/event_mentions_extended/` (`data_reader.py:155`). P1 chỉ đổi đường dẫn này sang biến `ESC_DIR`.
-- Ba số công bố gần như trùng các dòng F1 trong `params.log` (`:14`, `:23`, `:32`), là log do chính mã này sinh ra, nên [giả thuyết] số công bố được đo trên v1.5. Cần đọc PDF paper để biết tác giả ghi phiên bản nào.
+- Ba số công bố gần như trùng các dòng F1 trong `params.log` (`:14`, `:23`, `:32`), là log do chính mã này sinh ra, nên [giả thuyết] số công bố được đo trên v1.5. PDF paper (mục Evaluation Datasets) ghi **"ESL (version 0.9)"**, 258 tài liệu, 22 topic.
 - Ngược lại, thống kê cặp nhân quả của paper (1.770 intra / 3.855 inter) khớp v0.9 (mã cho 1.765 / 3.845), không khớp v1.5 (2.090 / 4.206).
 - **Đề xuất của TV1:** reproduce fold 0 trên **v0.9**, theo tài liệu nhóm và thống kê dữ liệu của paper; số trên v1.5 có từ benchmark manifest (Tuần 3). Việc mã đọc v1.5 được ghi là một nguồn chênh lệch trong `report/sections/reproduce_diffusECI.md`. Chạy v1.5 theo mã gốc: `ESC_DIR=.../annotated_data/v1.5` (thư mục run và cache tự tách theo phiên bản).
 
