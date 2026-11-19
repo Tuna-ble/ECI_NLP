@@ -1,6 +1,6 @@
 # Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
 
-> Trạng thái: **bản đủ để review** (2026-11-17). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev, F1 test Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Chưa có: dự đoán từng cặp trên dev (không bắt buộc), số chấm bằng `eval/eval.py` chung (chưa có script).
+> Trạng thái: **bản đủ để review** (cập nhật 2026-11-19). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev và F1 test cho Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Chưa có: số chấm bằng `eval/eval.py` chung (chưa có script).
 > Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
 
 ## 1. Thiết lập
@@ -21,11 +21,11 @@
 
 | Cấu hình | Paper (lần chạy riêng) | `params.log` | Nhóm — fold 0, dev | Nhóm — fold 0, test (37/41) | Chênh lệch |
 |---|---:|---:|---:|---:|---:|
-| Intra | 71.4 | 71.41 (`:23`) | — † | **40.80** (P 48.03, R 35.47) | **−30.6** (test) |
-| Inter | 60.9 | 60.79 (`:14`) | — † | **40.28** (P 35.21, R 47.04) | **−20.6** (test) |
-| Intra+Inter | 63.5 | 63.57 (`:32`) | 63.25* (P 60.7, R 66.0) | **40.41** (P 37.82, R 43.38) | −0.3 (dev) / **−23.1** (test) |
+| Intra | 71.4 | 71.41 (`:23`) | **66.35** (P 66.88, R 65.82) | **40.80** (P 48.03, R 35.47) | −5.1 (dev) / **−30.6** (test) |
+| Inter | 60.9 | 60.79 (`:14`) | **61.64** (P 58.27, R 65.43) | **40.28** (P 35.21, R 47.04) | +0.7 (dev) / **−20.6** (test) |
+| Intra+Inter | 63.5 | 63.57 (`:32`) | **63.16** (P 60.93, R 65.56); 63.25* trong log train | **40.41** (P 37.82, R 43.38) | −0.3 (dev) / **−23.1** (test) |
 
-P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2. Baseline RoBERTa của nhóm (Tuần 3) dùng base và không gọi là ablation (nguồn 11).
+P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2. Trên benchmark v1.5, nhóm chạy DiffusECI và baseline RoBERTa cùng dùng base, nên so sánh đó là bật/tắt diffusion (nguồn 11).
 
 Cột test: dự đoán từng cặp của checkpoint tốt nhất (epoch 17/35) trên topic 37/41, không smoothing, đơn vị là cặp sự kiện không thứ tự (9.514 cặp: 1.348 intra, 8.166 inter; 544 cặp dương). Chạy bằng `scripts/predict_fold.sh` (notebook mục 7, Kaggle T4, suy luận 9,8 phút), chấm bằng `scripts/score_contract.py`, tạm thay cho `eval/eval.py` chung chưa có. File: `runs/evidence/diffusECI_repro_fold1/` (`diffusECI_repro_test.jsonl` theo giao ước mục 4, `.score.json`, `.summary.json`).
 - **Kiểm chứng:** tính lại theo độ đo của repo (+1 smoothing) trên cùng dự đoán ra 0,4051282051282052, **trùng từng chữ số** với dòng `RESULT IN FOLD 0` của `main.py` lúc train. Như vậy `predict_pairs.py` tái lập đúng bước test của mã gốc. `dev_md5` trùng lần train (`0373a1c920`).
@@ -34,9 +34,9 @@ Cột test: dự đoán từng cặp của checkpoint tốt nhất (epoch 17/35)
 
 \* Số repo tự in (+1 smoothing, nguồn 5). Dev: epoch tốt nhất 17/35; epoch 18–34 không tốt hơn. Cùng độ đo đó, test là 40.51 (P 37.92, R 43.49).
 
-† Chưa dự đoán từng cặp trên dev (tiết kiệm quota GPU; F1 dev tổng đã có từ log train). Chạy được bằng notebook `TASK = 'predict'`, `SPLITS = 'dev'` (khoảng 25 phút T4).
+Cột dev: dự đoán từng cặp của cùng checkpoint (epoch 17) trên 47 tài liệu dev của fold 0 (KFold theo tài liệu, không trùng tài liệu nào với test). 10.876 mẫu của repo gộp thành 10.864 cặp (12 cặp mã gốc tạo theo hai chiều); 935 cặp dương; nhãn gold trùng manifest v0.2 trên mọi cặp. Chạy bằng notebook `TASK = 'predict'`, `SPLITS = 'dev'` trên Kaggle T4 (TV4, 19/11), suy luận 10,3 phút. Tính lại theo độ đo repo (+1 smoothing) trên dự đoán này được 62,97, so với 63,25 trong log train: lệch 0,28 điểm, do DDIM lấy mẫu từ `torch.rand` nên dự đoán phụ thuộc trạng thái RNG (nguồn 13). File: `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_dev.*`, `pairs_dev.jsonl.summary.json`.
 
-**F1 test thấp hơn F1 dev khoảng 23 điểm.** Cùng một checkpoint, dev (KFold trên 20 topic) được 63,25, còn hai topic 37/41 chỉ được 40,41 (40,51 theo độ đo repo). Khoảng cách có ở cả Intra (40,80) lẫn Inter (40,28). Số của paper (63,5) gần như trùng F1 dev của nhóm. Điều này củng cố nguồn 1: số công bố nhiều khả năng là F1 dev từ nhật ký tuning, không phải F1 trên tập test giữ riêng.
+**F1 test thấp hơn F1 dev khoảng 23 điểm.** Cùng một checkpoint, dev (KFold trên 20 topic) được 63,25, còn hai topic 37/41 chỉ được 40,41 (40,51 theo độ đo repo). Khoảng cách có ở cả Intra (dev 66,35, test 40,80) lẫn Inter (dev 61,64, test 40,28). Số của paper (63,5) gần như trùng F1 dev của nhóm. Điều này củng cố nguồn 1: số công bố nhiều khả năng là F1 dev từ nhật ký tuning, không phải F1 trên tập test giữ riêng.
 
 Ghi chú:
 - Paper và `params.log` có **ba lần chạy riêng** (`--intra`, `--inter`, `--intra --inter`), mỗi lần một bộ siêu tham số. Vì giới hạn GPU, TV4 chốt nhóm chỉ chạy **một lần Intra+Inter** (bộ siêu tham số `params.log:28-35`). Hai dòng Intra và Inter của nhóm tính bằng cách lọc dự đoán từng cặp của lần chạy đó theo `pair_type`, rồi tính bằng `eval/eval.py`. Đây là **khác giao thức gốc** (nguồn 10).
@@ -109,7 +109,9 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
    - **Backbone:** base → large (`roberta-large`, 433.267.714 tham số, `runs/diffusECI_repro_fold1.yaml`).
    - **Batch:** 32 → 16 hiệu dụng (8 × tích luỹ gradient 2, vì batch 16 hết VRAM trên T4).
 
-   Baseline RoBERTa của nhóm (Tuần 3) giữ **`roberta-base`** (TV4 chốt 2026-11-16). Nó được trình bày là baseline PLM-base, **không gọi là ablation** của DiffusECI, vì khác backbone với lần chạy DiffusECI (large). Ablation "RoBERTa" 42,2 F1 trong paper (Table 3) nhiều khả năng cũng dùng base, nên là mốc tham khảo gần nhất cho baseline này.
+   Backbone chỉ dùng large cho lần reproduce này. Trên benchmark ESC v1.5, TV4 chốt (2026-11-18) chạy **cả DiffusECI và baseline RoBERTa với `roberta-base`**, mỗi mô hình 5 fold, để vừa ngân sách GPU (NOTES.md mục 11.1 và 12). Hai mô hình cùng backbone và cùng siêu tham số nền, nên so sánh trên benchmark là **bật/tắt diffusion**, gần với ablation "RoBERTa" 42,2 F1 trong paper (Table 3, nhiều khả năng cũng base). Lưu ý:
+   - số benchmark của DiffusECI-base **không so trực tiếp** với số reproduce ở đây (large, v0.9, cách chia của mã);
+   - **cấu hình DiffusECI-base trên benchmark** (TV4 chốt 2026-11-19, áp dụng nếu G1 chọn base): DiffusECI-base = cấu hình `params.log`, backbone `roberta-base`, `encoder_lr` 5e-5 theo paper. Không dùng ε_θ 8 lớp / batch 32 vì không có log đối chiếu và vì ngân sách. Mã tách learning rate theo 3 nhóm; hai nhóm còn lại đã là 5e-5, nên cả mô hình dùng một lr 5e-5 như paper ghi. Baseline RoBERTa dùng cùng cấu hình, cùng lr. Trên benchmark dùng batch 16 không tích luỹ, còn lần reproduce này dùng 8 × 2 (NOTES.md mục 12). Nếu G1 chọn large thì giữ nguyên `params.log`.
 
 12. **Ngữ cảnh đưa vào mô hình khác mô tả trong paper.** [bằng chứng; ảnh hưởng tới chênh lệch số: không đáng kể]
    Paper viết đầu vào là "a window of five sentences ... two previous and following sentences" quanh mỗi sự kiện, và "the order of the sentences in the input text D will be preserved". Mã (`EREDataModule.transfrom`, `data_modules.py:36-93`) làm khác ở hai điểm (NOTES.md mục 5):
@@ -118,11 +120,16 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 
    Số công bố được sinh từ chính mã này (nguồn 1), và nhóm chạy mã nguyên trạng, nên điểm này **không** giải thích chênh lệch giữa số của nhóm và số công bố. Nó chỉ cho thấy mô tả trong paper không khớp với cái mô hình thật sự nhận vào. Adapter manifest (Tuần 3) giữ nguyên hành vi này để số benchmark so được với reproduce. Sửa (giữ thứ tự, cửa sổ ±2) là một thay đổi mô hình, nếu làm thì phải ghi là biến thể riêng.
 
+13. **Phiên bản thư viện, phần cứng và seed.** [phiên bản: bằng chứng, không phải nguồn; GPU và seed: giả thuyết, chưa đo]
+   - **Thư viện:** nhóm cài đúng phần pip của `upstream/env.yaml` do tác giả để lại (Python 3.10, torch 2.0.1 với CUDA 11.7, transformers 4.30.2, pytorch-lightning 2.0.4, diffusers 0.18.2, datasets 2.13.1), không nâng hay hạ gói nào (`scripts/requirements-colab.txt`, SETUP.md). Phiên bản thư viện vì vậy không phải nguồn chênh lệch, trừ khi `env.yaml` khác môi trường tác giả thật sự dùng để chạy `params.log`.
+   - **Phần cứng:** paper không nêu GPU (mục 1). Nhóm chạy trên T4 với `16-mixed` như mã; GPU khác có thể cho sai số làm tròn fp16 khác (cùng loại với nguồn 7).
+   - **Seed:** nhóm chạy **một seed** (1741, `main.py:59`), chưa đo phương sai giữa các seed, nên không biết 23 điểm chênh ở test có bao nhiêu phần là dao động. Suy luận của DiffusECI cũng có yếu tố ngẫu nhiên: DDIM bắt đầu từ `torch.rand` (`trainer.py:114`). Trên test, dù test loader của mã có xáo (`data_modules.py:209`) còn `predict_pairs.py` thì không, F1 của hai bên trùng từng chữ số (mục 2). Trên dev, F1 theo độ đo repo tính lại là 62,97, còn lúc train là 63,25 (lệch 0,28 điểm). Vậy yếu tố ngẫu nhiên lúc suy luận chỉ đổi kết quả cỡ vài phần mười điểm, rất nhỏ so với khoảng cách dev–test.
+
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
 - [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
 - [x] Chạy `predict_pairs.py` trên test của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter (2026-11-17, notebook `TASK = 'predict'`, `scripts/predict_fold.sh`, nhánh `tv1/w3-predict-notebook`).
-- [ ] (Không bắt buộc) Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter.
+- [x] Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter (2026-11-19, TV4 chạy trên Kaggle).
 - [ ] Chấm lại bằng `eval/eval.py` chung khi TV4 phát hành (file `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_test.jsonl` đã theo giao ước mục 4).
 - [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).

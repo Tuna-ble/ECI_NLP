@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "pairs": 70579,
+    "positive_intra": 1751,
+    "positive_inter": 3727
+  },
+  "pickle_sha256": {
+    "train": "792bd3f26b3565cfea427df3c1a3ad83c8a1a2ec0dba1feab101b5a9cee5e08f",
+    "dev": "0c1392087b00d9bdda0d8fc3c04ac8856eb5af8ef71d94431f7a98f2b7621d4c"
+  },
+  "seed": 209,
+  "fold": 1,
+  "documents_sha256": "2488224d728f3b150a7dc65619a3ce0952caada944afdb39a0e6575544b9c12c",
+  "tokenizer": "bert-base-uncased",
+  "bytes": 13816314,
+  "sha256": "5783daea93bd04a882def0ddc2b8d0b30cd775c62759a0e883ffd393cd48da88"
+}

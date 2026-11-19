@@ -1,0 +1,37 @@
+{
+ "file": "/kaggle/working/ECI_NLP/diffusECI/runs/v0.9_intra_inter_fold0/predictions/diffusECI_repro_dev.jsonl",
+ "model": [
+  "diffusECI"
+ ],
+ "fold": [
+  1
+ ],
+ "docs": 47,
+ "all": {
+  "p": 0.6093,
+  "r": 0.6556,
+  "f1": 0.6316,
+  "tp": 613,
+  "n_pred": 1006,
+  "n_gold": 935,
+  "n": 10864
+ },
+ "intra": {
+  "p": 0.6688,
+  "r": 0.6582,
+  "f1": 0.6635,
+  "tp": 208,
+  "n_pred": 311,
+  "n_gold": 316,
+  "n": 1836
+ },
+ "inter": {
+  "p": 0.5827,
+  "r": 0.6543,
+  "f1": 0.6164,
+  "tp": 405,
+  "n_pred": 695,
+  "n_gold": 619,
+  "n": 9028
+ }
+}

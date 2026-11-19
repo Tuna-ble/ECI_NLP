@@ -1,5 +1,13 @@
 # Ghi chú iLIF — W1-TV2-04
 
+## Kết quả W2 đã kiểm — 19/11/2026
+
+Run T4 fold 1 seed 209 hoàn thành 30 epoch; checkpoint chọn trên dev là epoch 22. F1 existence intra/inter/all: **64.00/39.76/46.79%**; metric upstream nhạy chiều: **61.67/38.09/44.90%**. [Run card](../../runs/ilif_repro_fold1.yaml), [báo cáo cuối](../../report/sections/reproduce_ilif.md), [evidence đã chấm lại](../../runs/evidence/ilif_repro_fold1/README.md). Đây là kết quả một fold trên pickle mặc định ba lớp, không phải trung bình 5 fold hoặc train existence nhị phân.
+
+## Thư mục kết quả TV2 hiện tại (18/11/2026)
+
+[Drive tài khoản mới — thư mục kết quả chung](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing). Đây là root mặc định của supervisor Drive API kể từ cập nhật này, theo link người dùng cung cấp. Folder backup riêng đã nhận: https://drive.google.com/drive/folders/1KOSxuLvKCO-XkUnv5bCF1RWEnhBY1Iny . Không thay link/hash artifact lịch sử bằng root mới và không tự di chuyển/xóa dữ liệu.
+
 Mọi đường dẫn `upstream/...:dòng` dưới đây tương đối với `models/ilif/`. Snapshot: `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`. Đây là khảo sát mã và metadata thật, **chưa phải kết quả huấn luyện**.
 
 ## a. Cấu trúc pickle
