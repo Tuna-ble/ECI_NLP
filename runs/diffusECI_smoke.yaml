@@ -11,7 +11,7 @@ fold: 0                      # upstream numbering; = "fold 1" in the plan
 seed: 1741                   # seed used by upstream code (NOTES.md section 11.2)
 hardware: {gpu: "Tesla T4 15360 MiB, driver 580.82.07", ram_gb: 12.7, platform: "Colab"}
 time: {train_min: 53, infer_min: 27}   # wall 68 min (run_meta.txt): train ~53 + dev val ~13 (DDIM 100 steps); infer adds test 14 min from the LOAD_CKPT run
-params: {total: 433270000, trainable: 433270000}   # Lightning summary: 433 M trainable, 0 non-trainable; 1,733.071 MB / 4 bytes = ~433.27 M (encoder 355 M, DiffusIE 69.5 M, proj 6.3 M, predictor 2.1 M)
+params: {total: 433267714, trainable: 433267714}   # Lightning summary: 433 M trainable, 0 non-trainable; 1,733.071 MB / 4 bytes; exact count from runs/diffusECI_repro_fold1.yaml (encoder 355 M, DiffusIE 69.5 M, proj 6.3 M, predictor 2.1 M)
 peak_vram_gb: 12.86          # peak_vram_mib 13165 (run_meta.txt)
 checkpoint: "MyDrive/ECI_NLP/diffusECI/runs/v0.9_intra_inter_smoke_bs8/experiments/"
 log: "MyDrive/ECI_NLP/diffusECI/runs/v0.9_intra_inter_smoke_bs8/train.log; .../v0.9_intra_inter_smoke_test_only/train.log"

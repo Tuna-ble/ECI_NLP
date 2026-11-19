@@ -274,7 +274,7 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 
 **5. Phiên bản ESC khi reproduce (2026-11-14, chờ TV4 xác nhận)**
 - Mã gốc đọc **v1.5**: `data_preparer.py:131` và `data_reader.py:154` cứng đường dẫn `annotated_data/v1.5/`; `.tab` lấy từ `evaluation_format/full_corpus/v1.5/event_mentions_extended/` (`data_reader.py:155`). P1 chỉ đổi đường dẫn này sang biến `ESC_DIR`.
-- Ba số công bố gần như trùng các dòng F1 trong `params.log` (`:14`, `:23`, `:32`), là log do chính mã này sinh ra, nên [giả thuyết] số công bố được đo trên v1.5. Cần đọc PDF paper để biết tác giả ghi phiên bản nào.
+- Ba số công bố gần như trùng các dòng F1 trong `params.log` (`:14`, `:23`, `:32`), là log do chính mã này sinh ra, nên [giả thuyết] số công bố được đo trên v1.5. PDF paper (mục Evaluation Datasets) ghi **"ESL (version 0.9)"**, 258 tài liệu, 22 topic.
 - Ngược lại, thống kê cặp nhân quả của paper (1.770 intra / 3.855 inter) khớp v0.9 (mã cho 1.765 / 3.845), không khớp v1.5 (2.090 / 4.206).
 - **Đề xuất của TV1:** reproduce fold 0 trên **v0.9**, theo tài liệu nhóm và thống kê dữ liệu của paper; số trên v1.5 có từ benchmark manifest (Tuần 3). Việc mã đọc v1.5 được ghi là một nguồn chênh lệch trong `report/sections/reproduce_diffusECI.md`. Chạy v1.5 theo mã gốc: `ESC_DIR=.../annotated_data/v1.5` (thư mục run và cache tự tách theo phiên bản).
 
