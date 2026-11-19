@@ -8,6 +8,8 @@ Nguồn cài đặt chính thức: [PyG 2.1](https://pytorch-geometric.readthedo
 
 ## Colab
 
+Cập nhật 18/11/2026: notebook lấy source bằng Git token, thay cho upload ZIP trong các hướng dẫn cũ bên dưới. Dùng Colab Secrets `GITHUB_TOKEN` (bật quyền notebook) hoặc ô nhập kín; token chỉ cần quyền đọc Contents của repo. Không đưa token vào code/chat/URL remote. Ô 2 clone `tv2/w2-ilif-repro` và in commit; notebook reproduce nằm ở `colab_reproduce.ipynb`, xem REPRODUCE.md. Các đoạn ZIP cũ dưới đây được giữ như lịch sử của run smoke đã hoàn thành.
+
 Mở `colab_run.ipynb` trên Colab, bật GPU T4 rồi chạy bốn ô theo thứ tự. Notebook dùng tiến trình Python riêng từ Miniconda; không thay kernel Python mặc định, không cần condacolab/restart. Repo private: tải ZIP nhánh `tv2/w1-ilif` và upload ở ô 2; không cần token. Notebook và script install_env.sh phải cùng phiên bản mới. Ô 3 đặt ILIF_CONDA_BASE để clone offline từ Miniconda đã cài, tránh solver Python/pip; cài pip 23.1.2 bằng pip thay vì ghim trong Conda. Bổ sung nvidia-cusparse-cu11==11.7.5.86 và truyền LD_LIBRARY_PATH cho cả kiểm tra import lẫn huấn luyện. Người dùng đã xác nhận cách khắc phục hết lỗi import trên Colab; bằng chứng hoàn thành epoch đã được nhập vào `runs/`.
 
 ## Chạy bằng lệnh trên Colab/Kaggle/máy có conda và GPU

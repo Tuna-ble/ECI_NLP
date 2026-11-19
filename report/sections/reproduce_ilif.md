@@ -1,0 +1,115 @@
+# Reproduce iLIF trên ESC v0.9 — W2-TV2-04
+
+Trạng thái ngày 19/11/2026: **fold 1 hoàn thành 30 epoch; đã kiểm artifact và tính lại metric từ dự đoán thật**. Checkpoint được chọn theo dev là epoch 22. Owner TV2, reviewer TV1. Báo cáo này bao gồm W2-TV2-01/03/04; không có kết quả fold 2–5.
+
+## 1. Mốc công bố và phạm vi đối chiếu
+
+[Paper iLIF, ACL 2024](https://aclanthology.org/2024.acl-long.210.pdf) đã được đối chiếu trực tiếp: Table 1 báo existence F1 Intra/Inter/All **71.2/59.1/62.5%**; §4.1 mô tả dev là hai topic cuối, CV trên 20 topic còn lại, phân biệt direction ba lớp với existence hai lớp trên ESC. Table 4 ghi dữ liệu sau tiền xử lý có **1.751/3.727** cặp dương intra/inter, khác số trước tiền xử lý **1.770/3.855**. Appendix A mô tả xử lý xung đột/chu trình; Appendix B đặt β=0.7, MLP dùng LeakyReLU và mọi mẫu dương ESC existence cùng hướng CAUSE. Các điểm này là mốc đối chiếu, không chứng minh mức ảnh hưởng lên F1 của từng thay đổi.
+
+Nhóm chạy **bộ pickle mặc định ba lớp** và mã tác giả tại `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`, sau đó gộp dự đoán độc lập theo quyết định sprint. Vì vậy đây là reproduce theo mã/dữ liệu gốc đã chọn, có khác biệt với cấu hình existence trong mô tả paper. Không mô tả kết quả này là tái lập nguyên vẹn mọi chi tiết Table 1.
+
+## 2. Thiết lập của nhóm và nguồn kiểm chứng
+
+| Hạng mục | Thiết lập / bằng chứng |
+| --- | --- |
+| Dữ liệu | ESC v0.9, pickle mặc định tác giả; không dùng `exist/` thay thế |
+| Hash input | [prepare_data.py](../../models/ilif/scripts/prepare_data.py), [PICKLE_INSPECTION.json](../../models/ilif/PICKLE_INSPECTION.json) |
+| Kích thước | Pool 233 tài liệu, dev 25 tài liệu; tổng 258 tài liệu, 5.334 event |
+| Nhãn | 0=NONE, 1=PRECONDITION, 2=nhãn khác trong code tạo pickle; giữ nguyên khi train |
+| Dev | Topic 37 và 41; [process.py](../../models/ilif/upstream/features_pkl_process/process.py), dòng 74–77 |
+| Fold | `KFold(5, shuffle=True, random_state=209)` trên 233 tài liệu; **không GroupKFold theo topic** |
+| Fold 1 | 186 train / 47 test / 25 dev; xác nhận ID thực bằng `split_documents.json` của run |
+| Encoder | `bert-base-uncased`; BERT chạy từng câu, không phải cắt toàn tài liệu còn 512 token |
+| Training | 30 epoch theo README, seed 209, batch=1, AdamW, t_lr=2e-5, lr=1e-4, warm_up_ratio=0.1 |
+| Graph / MLP | beta_intra=0.3, beta_inter=0.7 theo lệnh README; heads=4, threshold=2, w=0.6, max_iteration=9, min_iteration=2, dropout=0.4 |
+| Loss | Focal loss, gamma=2.0; cấu hình/giá trị thực lưu trong run card |
+| Chọn checkpoint | Dev F1 upstream cao nhất; hòa chọn epoch sau như `main.py:224`; không chọn bằng test |
+| Resume | Last state model/optimizer/scheduler và RNG; giữ last và best weights; xem [REPRODUCE.md](../../models/ilif/REPRODUCE.md) |
+| Môi trường đã ghi | Python 3.7.16, torch 1.13.1+cu117, PyG 2.1.0, CUDA 11.7; transformers 4.15.0 là pin của setup, không có pip freeze đầy đủ trong snapshot |
+| Phạm vi | Fold 1 bắt buộc; fold 2–5 chỉ chạy nếu GPU rảnh, không mặc định đã chạy |
+
+Đếm nhãn đã có bằng chứng từ pickle: pool intra/inter dương 1.575/3.358, dev 176/369; tổng 1.751/3.727. Không đổi nhãn để ép khớp manifest XML; so candidate set/nhãn với manifest thuộc kiểm tra G1 của TV4. Việc số tổng khớp Table 4 không chứng minh từng cặp đều khớp XML hoặc bộ `exist/` tương đương với đổi nhãn của bộ mặc định.
+
+## 3. Kết quả reproduce (F1, %)
+
+| Nguồn / thiết lập | Intra | Inter | Intra+Inter |
+| --- | ---: | ---: | ---: |
+| Công bố, existence, 5-fold CV | 71.2 | 59.1 | 62.5 |
+| Nhóm, existence hậu kiểm, fold 1 | **64.00** | **39.76** | **46.79** |
+| Nhóm trừ công bố, điểm F1 | **−7.20** | **−19.34** | **−15.71** |
+
+Số nhóm lấy từ **test của checkpoint epoch 22 chọn trên dev**, sau khi run đủ 30 epoch; best dev F1 upstream là **33.24%**. Chênh lệch tính bằng `100 * F1_test_nhóm - F1_paper`, không dùng F1 dev hoặc số upstream nhạy chiều thay vào dòng existence. Công bố là 5 fold; kết quả một fold không đủ đo độ biến thiên giữa fold hay kết luận mô hình tốt/kém hơn từ một chênh lệch nhỏ. Cách tổng hợp upstream là trung bình metric từng fold (`main.py:233–257`); không gọi một fold là micro-average qua 5 fold.
+
+| Cùng checkpoint fold 1 | Intra P/R/F1 (%) | Inter P/R/F1 (%) | All P/R/F1 (%) |
+| --- | --- | --- | --- |
+| Existence độc lập — số chính | 76.00 / 55.27 / **64.00** | 39.35 / 40.17 / **39.76** | 48.67 / 45.06 / **46.79** |
+| Upstream nhạy chiều — số đối chiếu | 75.00 / 52.36 / **61.67** | 38.09 / 38.09 / **38.09** | 47.33 / 42.71 / **44.90** |
+
+Test có **10.319 cặp** trên **47 tài liệu**: 1.553 intra (275 dương), 8.766 inter (575 dương). Existence có TP/FP/FN intra = **152/48/123**, inter = **231/356/344**, tổng = **383/404/467**. Khác biệt chiều làm 20 dự đoán đúng existence bị tính FN trong metric upstream; existence all cao hơn **1.89 điểm F1** trên cùng dự đoán, không phải một lần train khác.
+
+### Dev existence bổ sung cho G1 (epoch 22)
+
+Log GPU chỉ lưu dev metric đã gộp theo chiều, không có raw dev predictions để suy ngược existence. Vì vậy đã nạp **best_epoch22.pt** và chạy dev bổ sung trên CPU, không train lại hoặc chọn checkpoint mới.
+
+| Tập / nguồn, cùng checkpoint epoch 22 | Tài liệu / cặp / cặp dương | Intra F1 (%) | Inter F1 (%) | All P / R / F1 (%) |
+| --- | --- | ---: | ---: | --- |
+| Dev topic 37/41 — suy luận bổ sung CPU | 25 / 9.514 / 545 | **48.87** | **29.06** | 26.91 / 43.85 / **33.36** |
+| Test KFold tài liệu — dự đoán gốc GPU | 47 / 10.319 / 850 | **64.00** | **39.76** | 48.67 / 45.06 / **46.79** |
+
+Dev existence TP/FP/FN intra = **76/59/100**, inter = **163/590/206**, tổng = **239/649/306**. Metric nhạy chiều dev tính lại trên CPU là P/R/F1 **26.832018/43.669725/33.240223%**, khớp aggregate GPU gốc tới sai số float <1e-12; có một dự đoán dương sai chiều trên dev. Không có raw dev GPU để khẳng định hai thiết bị trùng từng cặp.
+
+Môi trường bổ sung: Python 3.10.12, torch 1.13.1+cpu, transformers 4.30.2, PyG 2.1.0, 2 CPU threads. BERT-base dựng từ config lưu trong score, nạp strict toàn bộ weights, eval/no_grad. Hai lệnh cấp phát `.cuda()` trong `CGE.group` được chuyển sang input device **trong bộ nhớ**, giữ nguyên phép tính; test đối chiếu với hàm upstream đạt. Hash checkpoint khớp snapshot, cả 9.514 candidate/gold khớp pickle dev ghim; 12 hash source train không đổi. Đây là phép đo CPU bổ sung với khác biệt môi trường được ghi rõ, không phải raw dev GPU gốc.
+
+[Raw dev predictions](../../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.jsonl), [score và cấu hình](../../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.score.json), [audit bổ sung](../../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.audit.json); lệnh tái tạo có trong README evidence.
+
+Quan sát cho G1: existence all trên dev tách topic thấp hơn test KFold tài liệu khoảng **13.44 điểm F1** ở phép đo này. DiffusECI có hướng chia ngược lại: dev KFold khoảng 63.25% theo metric upstream, test topic 37/41 khoảng 40.41% existence ([báo cáo DiffusECI, nguồn 1](reproduce_diffusECI.md)). Hai run gợi ý cần kiểm soát topic leakage khi chốt split benchmark; chúng không phải ablation có kiểm soát. Khác dữ liệu/nhãn, độ đo và môi trường không cho phép quy toàn bộ chênh lệch cho split hoặc xếp hạng hai mô hình từ các số này.
+
+Gộp độc lập `gold_bin=int(gold!=0)`, `pred_bin=int(pred!=0)`. Với lớp nhân quả, P=TP/(TP+FP), R=TP/(TP+FN), F1=2TP/(2TP+FP+FN); mẫu số 0 trả 0. Ví dụ gold=1,pred=2 là TP existence, còn `transfor3to2` đổi pred thành 0 và tạo FN. Cả hai số phải tính từ cùng raw predictions, không suy existence từ log P/R/F1 tổng hợp. Xem [EXISTENCE.md](../../models/ilif/EXISTENCE.md).
+
+## 4. Bằng chứng cũ và giới hạn suy luận
+
+[Smoke Tuần 1](../../runs/ilif_smoke_summary.md) xác nhận pipeline 1 epoch trên T4, test F1 upstream 28.270677%, train khoảng 3,07 phút, test khoảng 0,42 phút. Đây là run riêng, không điền vào bảng 30 epoch và không dùng để ngoại suy thời gian/VRAM/F1 của run mới. Run smoke dùng ZIP nên repo_commit=null; không gán commit hiện tại vào quá khứ.
+
+Run thực dùng **Tesla T4**, RAM khả dụng **12.67 GiB** (không phải peak RAM), **115.393.539 tham số** đều trainable, peak VRAM **7.88 GiB**. Bộ đếm thời gian được giữ qua resume: train **98.47 phút**, dev **14.72 phút**, test **15.63 phút**. `infer_min` là tổng mọi lượt test qua epoch, không phải latency một lượt best checkpoint; không so trực tiếp với thời gian suy luận một lượt của mô hình khác. Các số này không bao gồm toàn bộ upload/restore/gián đoạn và không phải tổng giờ Colab tiêu thụ.
+
+Snapshot giữ hai session trong run card: epoch 1 tại `20643d3`, sau đó resume bằng `5dc08db` tới epoch 30. Card trong archive được chụp trước ACK/finally của worker nên session cuối chưa có ended_at/wall_seconds; không suy diễn tổng wall time hoặc exit code cuối từ trường còn thiếu này. Receipt epoch 30 xác nhận snapshot cuối đã được commit trên Drive.
+
+## 5. Nguồn chênh lệch: bằng chứng và giả thuyết
+
+1. **Số fold và seed. [Đã kiểm giao thức; ảnh hưởng chưa đo]** Mã gốc chia KFold theo tài liệu và nhóm chọn seed 209 như README. Nhóm chỉ bắt buộc một fold; chưa có nhiều seed/fold để định lượng bất định. Không tự đổi split sang theo topic cho bước reproduce.
+
+2. **Ba lớp khi train rồi gộp existence. [Đã kiểm khác thiết lập; ảnh hưởng chưa đo]** Nhóm giữ bộ mặc định ba lớp theo sprint. Kết quả hậu kiểm không tự động tương đương một lần train nhị phân. Không dùng việc phát hiện khác biệt để thay cấu hình của run đang chạy; ghi rõ khi đặt cạnh mốc công bố.
+
+3. **Metric upstream phụ thuộc gold/chiều. [Đã kiểm code, unit test và raw test]** `utils.py:56–73` không gộp gold/pred độc lập. Unit test đối chiếu đủ 9 tổ hợp lớp. Trên checkpoint epoch 22, 20 cặp đúng existence nhưng sai chiều làm F1 all thay đổi từ 44.90% thành 46.79% khi gộp độc lập. Đây là khác cách tính, không phải bằng chứng mô hình học tốt hơn.
+
+4. **Tiền xử lý. [Đã kiểm số tổng; khác biệt từng cặp chưa kiểm hết]** Thống kê pickle khớp số sau tiền xử lý, nên không lấy chênh 1.770→1.751 hoặc 3.855→3.727 làm bằng chứng nhóm dùng sai phiên bản dữ liệu. Pipeline XML→NPY không có trong snapshot; nguyên nhân một cặp cụ thể khác manifest cần kiểm từng tài liệu. Không kết luận coreference/DAG giải thích mọi cặp lệch chỉ từ số tổng.
+
+5. **Cấu hình README so với mô tả phương pháp. [Đã kiểm khác biệt; ảnh hưởng chưa đo]** Lệnh README chọn beta_intra/inter=0.3/0.7; `CGE.py` truyền hai trọng số vào phép gộp, cần giữ đúng như run card. MLP trong `model.py` là ReLU. Các khác biệt với mốc nguồn ở mục 1 cần nêu khi giải thích; muốn đo ảnh hưởng phải có run đối chứng riêng, không sửa giữa run.
+
+6. **Số vòng lặp và span. [Đã kiểm code; ảnh hưởng chưa đo]** `model.py` đặt `max_iteration=args.max_iteration+1`, rồi giới hạn theo số câu có event; không suy số vòng thực bằng tên cờ. Event span lấy từ pickle và BERT input từng câu được tiền xử lý max_length=105. Các trigger không liên tục có thể được biểu diễn khác XML; việc đổi tọa độ khi export cặp không sửa input train của reproduce. Chưa đo tác động tới lỗi/F1.
+
+7. **Phiên bản thư viện/phần cứng. [Đã xác nhận môi trường được ghi; độ nhạy chưa đo]** Run card ghi Python 3.7.16, torch 1.13.1+cu117, PyG 2.1.0, CUDA 11.7 và T4. Snapshot không có pip freeze toàn bộ phụ thuộc. Chưa chạy đối chứng nhiều GPU/phiên bản nên không quy một mức chênh cụ thể cho phần cứng hoặc khẳng định toàn bộ môi trường giống máy tác giả.
+
+8. **Checkpoint và resume. [Đã kiểm cơ chế CPU; có artifact GPU sau resume]** CPU test có dropout khớp từng tensor khi khôi phục model/optimizer/scheduler/RNG. Run T4 tiếp tục từ epoch 1 và có dự đoán/metrics đủ epoch 1–30; snapshot cuối chứa last và best. Không khẳng định run GPU resume trùng bit với một run liên tục khi chưa có đối chứng. Best weights đã được nạp strict để suy luận dev bổ sung trên CPU; chưa có lần inference GPU độc lập trong audit này.
+
+Đã quan sát chênh lệch all **−15.71 điểm F1** với mốc paper và chênh lệch do hai cách tính metric **+1.89 điểm F1** trên cùng dự đoán. Chưa có ablation để phân bổ phần chênh với paper cho từng nguyên nhân còn lại; giữ các giả thuyết tách khỏi kết luận thực nghiệm.
+
+## 6. Artifact đã nghiệm thu và tái kiểm
+
+Thư mục chung hiện tại: [Drive tài khoản mới của TV2](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing). [Run đã hoàn thành](https://drive.google.com/drive/folders/1tI9yBvOBjVsKNgOLnpxwuBupKDLAA0YW) dùng checkpoint v2 tại `checkpoints/ilif/fold1/repro_w2_seed209_durable_v2/`. Run cũ `repro_w2_seed209` chỉ là evidence gián đoạn.
+
+- [Snapshot epoch 30](https://drive.google.com/file/d/1YYTHdxi1_hFd-3xL2uMecNWpwl1A47fH/view): **1.884.774.400 byte**, SHA256 `f57d0e84f23215f6cd64678af705b83d8ae612ce1fece2ebe54d8011b0639e79`; đã tải đủ, kiểm SHA256/MD5/size trước giải nén.
+- [Receipt gốc](https://drive.google.com/file/d/12ntO3mGLn86FeyEcjZU4oe5YL6cZ0G2-/view), commit snapshot lúc `2026-11-18T06:41:13Z` (13:41 ngày 18/11, giờ Việt Nam).
+- [Run card bàn giao](../../runs/ilif_repro_fold1.yaml); [dự đoán best](../../runs/evidence/ilif_repro_fold1/test_best.jsonl); [kết quả scorer](../../runs/evidence/ilif_repro_fold1/existence_verified.json); [audit độc lập](../../runs/evidence/ilif_repro_fold1/audit.json).
+- [Evidence và lệnh tái kiểm](../../runs/evidence/ilif_repro_fold1/README.md): raw run card, split, 30 bảng metric, log nguyên bản và hash từng thành viên snapshot. Checkpoint binary giữ trên Drive.
+
+Scorer CPU có thể chạy trực tiếp từ evidence trong Git:
+
+   ```bash
+   python -m models.ilif.scripts.score_reproduce runs/evidence/ilif_repro_fold1 \
+     --output /tmp/ilif_existence_verified.json
+   ```
+
+Audit bổ sung đã đối chiếu cả 30 tập dự đoán với pickle mặc định được kiểm hash: không thiếu/thừa cặp, nhãn và loại intra/inter đúng từng cặp. Đã dựng lại split bằng đúng KFold seed 209, kiểm 12 hash source train, và xác nhận `test_best.jsonl` giống từng byte `test_epoch22.jsonl`. Epoch 22 là argmax dev F1 trên đủ 30 epoch, hòa chọn sau. Scorer độc lập khớp `metrics_best.json`, receipt và metric upstream ghi trong run.
+
+Nhánh bàn giao `tv2/w2-ilif-report` đã tích hợp công cụ từ nhánh reproduce và main. Script audit chỉ đọc artifact trên CPU; không đổi source model/train hoặc scorer dùng trong run. Có AI hỗ trợ code, kiểm dữ liệu và báo cáo; TV2 thực thi run GPU. Điều kiện hoàn tất thực nghiệm đã được kiểm trước khi mở PR; việc review/merge vẫn thuộc reviewer.

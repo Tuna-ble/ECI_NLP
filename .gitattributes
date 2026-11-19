@@ -3,3 +3,5 @@ data/manifest/** text eol=lf
 data/checks/** text eol=lf
 data/RAW_SHA256SUMS text eol=lf
 *.jsonl text eol=lf
+# Evidence checksums cover original bytes; do not apply checkout newline conversion.
+runs/evidence/** -text
