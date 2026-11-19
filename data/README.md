@@ -53,7 +53,7 @@ Chỉ ghi những gì đọc được trong repo ESC (README gốc, `annotated_d
 ```bash
 python -m data.scripts.build_manifest --esc-version v0.9   # -> data/checks/manifest_v0.9/  (chỉ để kiểm tra, Tuần 2)
 python -m data.scripts.build_manifest --esc-version v1.5   # -> data/manifest/ (chạy sau v0.9 để có cột so sánh)
-python -m data.scripts.select_llm_subset --manifest data/manifest --fold 1 --seed 42 --max-requests 2637 --requests-per-pair 6.495 --write
+python -m data.scripts.select_llm_subset --manifest data/manifest --fold 1 --seed 42 --max-requests 82390 --requests-per-pair 6.495 --write
 python -m common.manifest_io data/manifest                 # kiểm tra schema
 python -m data.scripts.build_manifest --esc-version v1.5 --no-tab --out <thư mục tạm>   # nhãn chỉ từ XML (v0.1), để so
 ```
@@ -74,13 +74,15 @@ Kết quả sinh ra là tất định: chạy lại phải cho đúng `SHA256SUM
 | `source` | chỉ có ở cặp `label = 1`: `"xml"` nếu có PLOT_LINK trong XML, ngược lại `"tab"` (chỉ có nhờ mở rộng đồng tham chiếu). Trường tùy chọn, `common/manifest_io.py` kiểm tra | v0.2 |
 | Dev | 2 topic cuối theo thứ tự số: 37, 41 | chốt theo Khối A; các repo chia khác, xem mục 5 |
 | 5 fold | 20 topic còn lại theo thứ tự số, mỗi fold 4 topic liên tiếp; train = 16 topic còn lại (xem `STATS.md`) | chốt theo Khối A; các repo chia khác, xem mục 5 |
-| `llm_subset` | Toàn bộ 406 cặp của `1_19ecbplus`, thuộc test fold 1, seed 42 | TV4 chốt theo quota Gemini Free Tier ngày 19/11/2026 |
+| `llm_subset` | Toàn bộ test fold 1: 52 tài liệu, 12.685 cặp. Danh sách theo thứ tự xáo trộn seed 42 | TV4 chốt ngày 20/11/2026 (thay tập con 1 tài liệu chọn ngày 19/11) |
 
 Cùng quy tắc, cùng cách chia topic được áp dụng cho cả hai phiên bản.
 
-**Tập con LLM trên v1.5.** Mỗi lần sinh lại manifest, chạy tiếp lệnh `select_llm_subset --write` đầy đủ ở trên để khôi phục tập con. Script xáo trộn danh sách tài liệu đã sắp theo ID và dừng ở tài liệu đầu tiên vượt trần. Tài liệu đã chọn có **51 cặp intra (8 dương)** và **355 cặp inter (18 dương)**, chiếm 3,20% số cặp test fold 1.
+**Tập con LLM trên v1.5.** Mỗi lần sinh lại manifest, chạy tiếp lệnh `select_llm_subset --write` đầy đủ ở trên để khôi phục tập con. Script xáo trộn danh sách tài liệu đã sắp theo ID và dừng ở tài liệu đầu tiên vượt trần. Với trần hiện tại, script chọn **toàn bộ 52 tài liệu** test fold 1: **1.996 cặp intra (380 dương)** và **10.689 cặp inter (765 dương)**, tổng 12.685 cặp (100% fold 1). Vì vậy các phương pháp LLM và các mô hình có giám sát được chấm trên cùng tập test fold 1.
 
-TV4 chọn **Free Tier** cho `gemini-3.5-flash-lite`. Ước tính Dr.ECI dùng 899/200 = 4,495 request/cặp theo run card `runs/dreci_repro_zhang_sample.yaml` trên nhánh `tv3/w2-dreci` (commit `ee4ee47`). Cộng giả định một request/cặp cho mỗi baseline Vanilla và CoT theo `docs/api_budget.md` mục 6 của cùng nhánh, tổng là **6,495 request/cặp**. Trần tái tạo là **2.637 request** cho 406 cặp, làm tròn lên từ 2.636,97. Đây là chi phí của tài liệu đã chọn. Lý do dừng ở một tài liệu: tài liệu tiếp theo theo thứ tự xáo trộn nâng tập con lên 1.072 cặp, tức khoảng 6.963 request. Mọi trần từ 2.637 đến 6.962 request đều chọn đúng `1_19ecbplus` (kiểm tra bằng dry-run). Theo quota TV3 ghi nhận là 500 request/ngày, cần khoảng 6 ngày nếu dùng trọn quota, trước khi tính retry. Tỉ lệ 4,495 request/cặp của Dr.ECI đo trên mẫu 100 intra / 100 inter, còn tập con có 87% cặp inter. Vì vậy cần đo lại sau khi chạy. Tập con chỉ có 26 cặp dương (8 intra / 18 inter), nên F1 intra rất dao động: mỗi TP intra đổi recall intra 12,5 điểm %. Khi báo cáo, ghi kèm số cặp dương. Theo dõi request thực tế và quota còn lại trước mốc 30/11. TV4 sẽ xem xét chi phí nếu tiến độ buộc phải dùng gói trả phí.
+**Lý do (TV4 chốt 20/11/2026).** Tập con chọn ngày 19/11 theo quota Free Tier chỉ có 1 tài liệu (`1_19ecbplus`, 406 cặp, 26 cặp dương). Với 8 cặp dương intra, mỗi TP intra đổi recall intra 12,5 điểm %. Như vậy không đủ để so sánh các phương pháp, và tập này chỉ đại diện cho một topic.
+
+**Ước tính request.** Model là `gemini-3.5-flash-lite` theo run card của TV3. Ước tính Dr.ECI dùng 899/200 = 4,495 request/cặp theo run card `runs/dreci_repro_zhang_sample.yaml` trên nhánh `tv3/w2-dreci` (commit `ee4ee47`). Cộng giả định một request/cặp cho mỗi baseline Vanilla và CoT theo `docs/api_budget.md` mục 6 của cùng nhánh, tổng là **6,495 request/cặp**. Trần tái tạo là **82.390 request**, làm tròn lên từ 12.685 × 6,495 = 82.389,08. Trần 82.389 chỉ chọn được 51 tài liệu (kiểm tra bằng dry-run). Với đơn giá giả định 0,0044447 USD/cặp cho ba phương pháp, chi phí ước tính khoảng **56 USD**. Với quota Free Tier 500 request/ngày của một project mà TV3 ghi nhận, lượng này cần khoảng 165 ngày. Kế hoạch chạy và gói dịch vụ do TV3 quản lý trong `docs/api_budget.md`. Mọi dự đoán của một phương pháp phải dùng cùng một model ID. Tỉ lệ 4,495 request/cặp đo trên mẫu 100 intra / 100 inter, còn fold 1 có 84% cặp inter. Vì vậy cần đo lại sau khi chạy và cập nhật ngân sách trong `docs/api_budget.md`. Khi báo cáo, ghi kèm số cặp dương.
 
 ## 4. Thống kê: v1.5 (manifest) / v0.9 / paper
 
