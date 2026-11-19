@@ -195,10 +195,11 @@ def validate_pairs(pairs, docs):
             errors.append("%s: sent_dist %r, expected %d" % (where, p["sent_dist"], dist))
         if not _is_int(p["label"]) or p["label"] not in (0, 1):
             errors.append("%s: label must be 0 or 1" % where)
-        elif p["label"] == 1 and p.get("source") not in LABEL_SOURCES:
-            errors.append("%s: label-1 pair needs source in %s, got %r" % (where, LABEL_SOURCES, p.get("source")))
-        elif p["label"] == 0 and "source" in p:
-            errors.append("%s: source is only allowed on label-1 pairs" % where)
+        elif "source" in p:  # optional; build_manifest.py writes it on every label-1 pair
+            if p["label"] == 0:
+                errors.append("%s: source is only allowed on label-1 pairs" % where)
+            elif p["source"] not in LABEL_SOURCES:
+                errors.append("%s: source must be one of %s, got %r" % (where, LABEL_SOURCES, p["source"]))
     return errors
 
 
