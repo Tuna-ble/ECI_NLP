@@ -1,0 +1,135 @@
+# Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
+
+> Trạng thái: **bản đủ để review** (2026-11-17). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev, F1 test Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Chưa có: dự đoán từng cặp trên dev (không bắt buộc), số chấm bằng `eval/eval.py` chung (chưa có script).
+> Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
+
+## 1. Thiết lập
+
+| Mục | Paper (Man et al., AAAI 2024) | Nhóm reproduce |
+|---|---|---|
+| Dữ liệu | ESC **v0.9** (paper ghi rõ ở mục Evaluation Datasets); **mã gốc đọc v1.5** (nguồn 9) | ESC v0.9, `tommasoc80/EventStoryLine@46edefe` (TV4 chốt reproduce trên v0.9, `NOTES.md` mục 11.6) |
+| Mã | — | `hieum98/DisfusECI@0330e28` + patch P1–P4 (`models/diffusECI/CHANGES.md`) |
+| Backbone | **RoBERTa-base** (12 lớp, 12 head; mục Hyperparameters). Mã và `params.log` dùng `roberta-large` (nguồn 11) | `roberta-large` (`arguments.py:24`, `params.log:13`), theo mã |
+| Siêu tham số | Mục Hyperparameters: ε_θ là transformer K = 8 lớp, 8 head; AdamW lr 5e-5; T = 1000, L = 100 bước lấy mẫu; β tuyến tính 1e-4 → 0,02. Không nêu số epoch | khối Intra+Inter trong `params.log:28-35` (`scripts/run_fold.sh`): `diff_depth` 2, lr encoder / diffusion / head = 3e-6 / 5e-5 / 5e-5, 30 epoch + 5 epoch warm-up encoder, T = 1000, L = 100 |
+| Batch | 32 (paper); 16 (`params.log:13`) | 8 × tích luỹ gradient 2 = 16 hiệu dụng (batch 16 hết VRAM trên T4) |
+| Chia dữ liệu | Paper: 2 topic cuối làm **dev**, 5-fold CV trên 20 topic còn lại. Mã: 2 topic cuối (37, 41) làm **test**, dev là KFold(5) theo tài liệu, seed 1741 (nguồn 2) | như mã, sau P3 (thứ tự file đã sắp xếp) |
+| Số fold | `params.log`: `n_fold=5` | chỉ fold 0 (TV4 chốt 2026-11-14: không chạy fold 1–4 trên v0.9) |
+| Phần cứng | Không nêu trong bài (paper dẫn tới reproducibility checklist ở Appendix, không có trong bản proceedings) | 1 × T4 16 GB trên Kaggle, fp16 mixed precision, 4 phiên resume (`runs/diffusECI_repro_fold1.yaml`) |
+| Độ đo | F1 lớp nhân quả | (a) số repo tự in, chỉ để đối chiếu; (b) P/R/F1 không smoothing từ file dự đoán từng cặp (`scripts/score_contract.py`; sẽ chấm lại bằng `eval/eval.py` chung) |
+
+## 2. Kết quả (F1, %)
+
+| Cấu hình | Paper (lần chạy riêng) | `params.log` | Nhóm — fold 0, dev | Nhóm — fold 0, test (37/41) | Chênh lệch |
+|---|---:|---:|---:|---:|---:|
+| Intra | 71.4 | 71.41 (`:23`) | — † | **40.80** (P 48.03, R 35.47) | **−30.6** (test) |
+| Inter | 60.9 | 60.79 (`:14`) | — † | **40.28** (P 35.21, R 47.04) | **−20.6** (test) |
+| Intra+Inter | 63.5 | 63.57 (`:32`) | 63.25* (P 60.7, R 66.0) | **40.41** (P 37.82, R 43.38) | −0.3 (dev) / **−23.1** (test) |
+
+P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2. Trên benchmark v1.5, nhóm chạy DiffusECI và baseline RoBERTa cùng dùng base, nên so sánh đó là bật/tắt diffusion (nguồn 11).
+
+Cột test: dự đoán từng cặp của checkpoint tốt nhất (epoch 17/35) trên topic 37/41, không smoothing, đơn vị là cặp sự kiện không thứ tự (9.514 cặp: 1.348 intra, 8.166 inter; 544 cặp dương). Chạy bằng `scripts/predict_fold.sh` (notebook mục 7, Kaggle T4, suy luận 9,8 phút), chấm bằng `scripts/score_contract.py`, tạm thay cho `eval/eval.py` chung chưa có. File: `runs/evidence/diffusECI_repro_fold1/` (`diffusECI_repro_test.jsonl` theo giao ước mục 4, `.score.json`, `.summary.json`).
+- **Kiểm chứng:** tính lại theo độ đo của repo (+1 smoothing) trên cùng dự đoán ra 0,4051282051282052, **trùng từng chữ số** với dòng `RESULT IN FOLD 0` của `main.py` lúc train. Như vậy `predict_pairs.py` tái lập đúng bước test của mã gốc. `dev_md5` trùng lần train (`0373a1c920`).
+- **Nhãn gold:** dùng nhãn của repo (`--gold input`); trên cả 9.514 cặp, nhãn này trùng nhãn manifest v0.2 (`data/checks/manifest_v0.9`).
+- Ở topic 37/41 không có cặp nào mã gốc tạo theo hai chiều, nên mẫu của repo và cặp không thứ tự là một.
+
+\* Số repo tự in (+1 smoothing, nguồn 5). Dev: epoch tốt nhất 17/35; epoch 18–34 không tốt hơn. Cùng độ đo đó, test là 40.51 (P 37.92, R 43.49).
+
+† Chưa dự đoán từng cặp trên dev (tiết kiệm quota GPU; F1 dev tổng đã có từ log train). Chạy được bằng notebook `TASK = 'predict'`, `SPLITS = 'dev'` (khoảng 25 phút T4).
+
+**F1 test thấp hơn F1 dev khoảng 23 điểm.** Cùng một checkpoint, dev (KFold trên 20 topic) được 63,25, còn hai topic 37/41 chỉ được 40,41 (40,51 theo độ đo repo). Khoảng cách có ở cả Intra (40,80) lẫn Inter (40,28). Số của paper (63,5) gần như trùng F1 dev của nhóm. Điều này củng cố nguồn 1: số công bố nhiều khả năng là F1 dev từ nhật ký tuning, không phải F1 trên tập test giữ riêng.
+
+Ghi chú:
+- Paper và `params.log` có **ba lần chạy riêng** (`--intra`, `--inter`, `--intra --inter`), mỗi lần một bộ siêu tham số. Vì giới hạn GPU, TV4 chốt nhóm chỉ chạy **một lần Intra+Inter** (bộ siêu tham số `params.log:28-35`). Hai dòng Intra và Inter của nhóm tính bằng cách lọc dự đoán từng cặp của lần chạy đó theo `pair_type`, rồi tính bằng `eval/eval.py`. Đây là **khác giao thức gốc** (nguồn 10).
+- Smoke test 1 epoch (`runs/diffusECI_smoke.yaml`) có F1 test 30,5 (số của repo). Chỉ dùng để kiểm tra pipeline, không đưa vào bảng.
+
+### Chi phí huấn luyện (fold 0, Intra+Inter, 35 epoch)
+
+| Phiên (Kaggle) | Người chạy | Epoch | Thời gian | Đỉnh VRAM | Đỉnh RAM | F1 dev tốt nhất đến lúc đó |
+|---|---|---|---:|---:|---:|---:|
+| 1 | TV1 | 0–9 | 589 phút | 14.687 MiB | 10,0 GB | 60.9 (epoch 4) |
+| 2 | TV1 | 10–17 | 533 phút | 14.877 MiB | 19,7 GB | 63.25 (epoch 17) |
+| 3 | TV1 | 18–26 | 545 phút | 14.877 MiB | 19,5 GB | 63.25 (không cải thiện) |
+| 4 | TV4 | 27–34 + test | 506 phút | 14.877 MiB | 19,5 GB | 63.25 (không cải thiện) |
+| **Tổng** | | 35 epoch + test | **2.173 phút (36,2 giờ)** | | | |
+
+- Một epoch (6.281 bước, batch 8 × tích luỹ 2) mất khoảng 62–65 phút trên T4, gồm cả đánh giá dev (DDIM 100 bước). Cả fold khoảng 36–38 giờ GPU, tức 4 phiên Kaggle 12 giờ. Hạn mức GPU Kaggle là 30 giờ/tuần/tài khoản, nên phải dùng hai tài khoản.
+- Đỉnh RAM 19,7 GB vượt mức 12,7 GB của Colab miễn phí, nên run này không chạy được trên Colab miễn phí.
+- Mô hình có 433 triệu tham số, đều huấn luyện được (`runs/diffusECI_smoke.yaml`). 5 fold đầy đủ trên cả v0.9 và v1.5 cần khoảng 370 giờ T4, vượt xa tài nguyên của nhóm (nguồn 8).
+
+## 3. Nguồn chênh lệch
+
+Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; **[giả thuyết]** chưa kiểm chứng.
+
+1. **Số công bố trùng với nhật ký tuning, có thể là F1 dev chứ không phải test.** [bằng chứng + giả thuyết]
+   Ba số của paper gần như trùng các dòng `F1:` trong `params.log` (`:14`, `:23`, `:32`). Khối Inter có `testing=False` trong Namespace (`params.log:13`), tức là trung bình F1 dev tốt nhất qua các fold. Hai khối còn lại là `trial.params` của optuna (`main.py:174`), nên nhiều khả năng cũng là F1 dev. Vì vậy nhóm báo cả F1 dev (để so với paper) và F1 test trên topic 37/41.
+   - **Kết quả fold 0 [bằng chứng]:** cùng checkpoint epoch 17, F1 dev 63,25 (gần như bằng 63,5 của paper) nhưng F1 test 40,51 (số repo, +1 smoothing).
+   - **Hai cách giải thích khoảng cách dev–test, chưa tách được [giả thuyết]:**
+     - dev của mã chia KFold **theo tài liệu** (nguồn 2), nên tài liệu dev cùng topic với tài liệu train; topic 37/41 thì mô hình chưa thấy. Tức là dev dễ hơn test;
+     - hai topic 37/41 chỉ có 25 tài liệu, nên F1 test dao động lớn theo topic.
+
+     Cả hai đều cho thấy 63,5 không phải độ đo trên dữ liệu chưa thấy. Benchmark manifest chia theo topic cho cả dev và test, nên tránh được vấn đề này. Số DiffusECI trên manifest (Tuần 3) sẽ cho biết khoảng cách này lớn đến đâu khi chia đúng.
+
+2. **Giao thức chia dữ liệu trong mã khác với mô tả.** [bằng chứng]
+   Mã dùng topic 37/41 làm test và KFold theo tài liệu trên phần còn lại để lấy dev (`data_preparer.py:126-154`). Tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`). Paper (mục Evaluation Datasets) lại ghi giao thức của Liu et al. 2020 / Phu & Nguyen 2021: "reserve the last two topics as development data and perform 5-fold cross-validation evaluation on the remaining 20 topics". Như vậy cùng hai topic 37/41, paper dùng làm **dev**, còn mã dùng làm **test**. Giao thức của paper chưa có trong mã công bố.
+
+3. **Cách chia fold của tác giả không tái lập được.** [bằng chứng]
+   Thứ tự tài liệu trước `random.shuffle` + `KFold` lấy theo `os.listdir` nên khác nhau giữa các máy. Hai smoke test cùng seed trên hai máy Colab cho 6.161 và 6.086 bước/epoch. Nhóm sắp xếp lại danh sách (P3) để mọi lần chạy cùng một cách chia (`dev_md5` fold 0 = `0373a1c920`), nhưng cách chia này khác cách chia trên máy tác giả.
+
+4. **Siêu tham số trong `params.log` không nằm trong không gian tuning của mã.** [bằng chứng]
+   Không gian tuning ở `main.py:37-45` (vd. `diff_lr` ≤ 1e-5) không chứa các giá trị trong `params.log` (`diff_lr` 5e-5, 8e-5). Mã tuning đã bị sửa sau khi tác giả chạy, nên không chắc các giá trị khác không ghi lại (vd. weight decay, warm-up của scheduler) còn giống lúc chạy.
+
+5. **Độ đo của repo cộng thêm 1.** [bằng chứng]
+   `trainer.py:121-136` cộng 1 vào TP, số dự đoán dương và số gold dương. Với vài trăm cặp dương, F1 bị đẩy lên một chút. Đo trên test fold 0: 40,51 (repo) so với 40,41 (không smoothing), tức **+0,1 điểm**. Ảnh hưởng không đáng kể, nhưng bảng chính của nhóm vẫn dùng số không smoothing.
+
+6. **Cặp có nhãn mâu thuẫn do PLOT_LINK hai chiều.** [bằng chứng]
+   Ở chế độ Intra+Inter, 55 cặp xuất hiện hai lần (mỗi chiều một mẫu); 50 cặp trong số đó có một chiều `NoRel`, một chiều nhân quả (NOTES.md mục 11.4). Mỗi cặp như vậy chắc chắn có một mẫu sai, ảnh hưởng tối đa khoảng 50 FP/FN trên toàn tập.
+
+7. **Khác biệt khi chạy trên T4 qua nhiều phiên.** [giả thuyết, ảnh hưởng nhỏ]
+   - Batch 8 × tích luỹ 2 cho cùng số bước optimizer và cùng lịch learning rate như batch 16, nhưng sai số làm tròn fp16 khác.
+   - Resume qua nhiều phiên (P4) giữ đúng optimizer, scheduler và epoch, nhưng Lightning không lưu trạng thái RNG. Vì vậy thứ tự xáo dữ liệu và dropout sau mỗi lần resume khác với khi chạy liền một mạch. Số phiên ghi trong run card.
+
+8. **Chỉ chạy fold 0.** [bằng chứng]
+   Paper báo trung bình 5 fold; nhóm chỉ chạy fold 0 (đề bài cho phép chạy một phần khi tài nguyên hạn chế; TV4 chốt không chạy fold 1–4). Độ lệch giữa các fold chưa biết, nên chênh lệch dưới khoảng ±2 F1 chưa đủ để kết luận.
+
+9. **Mã gốc đọc ESC v1.5, nhóm reproduce trên v0.9.** [bằng chứng + giả thuyết]
+   `data_preparer.py:131` và `data_reader.py:154-155` cứng đường dẫn `annotated_data/v1.5/` và `.tab` của v1.5. Số công bố trùng `params.log` (nguồn 1), mà log đó do chính mã này sinh ra, nên nhiều khả năng số công bố được đo trên v1.5 [giả thuyết]. Ngược lại, paper ghi rõ "ESL (version 0.9) comprises 258 annotated documents spanning 22 topics", và thống kê cặp nhân quả trong paper (1.770 / 3.855) khớp v0.9 (mã cho 1.764 / 3.841 cặp không thứ tự trên v0.9; 2.090 / 4.206 trên v1.5). Số cặp ứng viên thì không khớp: paper ghi 7.805 cặp cùng câu và 46.521 cặp khác câu, mã tạo 10.347 / 60.232 (mọi cặp sự kiện trong tài liệu, `data/checks/diffusECI_pairs_fold1.jsonl`). Nhiều khả năng paper chép thống kê từ công trình trước, nên đây chưa phải bằng chứng về dữ liệu tác giả thực sự dùng. Nhóm reproduce trên v0.9 theo tài liệu; DiffusECI trên v1.5 có trong benchmark manifest. So hai kết quả này sẽ cho thấy phiên bản dữ liệu ảnh hưởng bao nhiêu (lưu ý hai bên còn khác cách chia dữ liệu).
+
+10. **Intra và Inter lấy từ lần chạy Intra+Inter.** [bằng chứng]
+   Lần chạy `--intra` của mã dùng bộ siêu tham số riêng (`params.log:19-26`: 50 epoch, adaLN-Zero, depth 4) và tập mẫu riêng: có 655 cặp dương khác câu, không có cặp âm khác câu (NOTES.md mục 11.3). Lần chạy `--inter` cũng vậy (`params.log:10-17`, `num_labels=3`). Lọc theo `pair_type` từ lần chạy Intra+Inter cho mô hình học trên cả hai loại cặp cùng lúc, với một bộ siêu tham số. Vì vậy số Intra/Inter của nhóm không so trực tiếp được với 71.4 / 60.9.
+
+11. **Mô tả trong paper khác mã và `params.log`.** [bằng chứng]
+   | | Paper (mục Hyperparameters) | Mã / `params.log` (Intra+Inter) |
+   |---|---|---|
+   | Encoder | RoBERTa-**base**, 12 lớp ("d = 728", nhiều khả năng là lỗi in của 768) | `roberta-large` (24 lớp, d = 1024) |
+   | Mạng ε_θ | transformer K = 8 lớp, 8 head, 768 chiều | `diff_depth` 2, `block_type` in-context |
+   | Batch | 32 | 16 (nhóm chạy 8 × tích luỹ gradient 2 = 16 hiệu dụng) |
+   | Learning rate | 5e-5 (AdamW) | tách theo nhóm tham số: encoder 3e-6, diffusion 5e-5, head 5e-5 |
+
+   Bảng tuning `params.log` khớp số công bố tới 0,1 F1 (nguồn 1), nên nhóm reproduce theo **mã** (NOTES.md mục 11.1). Như vậy cấu hình nhóm chạy là cấu hình trong mã, không phải cấu hình mô tả trong paper. So với paper, lần chạy của nhóm khác **hai điểm chính**:
+   - **Backbone:** base → large (`roberta-large`, 433.267.714 tham số, `runs/diffusECI_repro_fold1.yaml`).
+   - **Batch:** 32 → 16 hiệu dụng (8 × tích luỹ gradient 2, vì batch 16 hết VRAM trên T4).
+
+   Backbone chỉ dùng large cho lần reproduce này. Trên benchmark ESC v1.5, TV4 chốt (2026-11-18) chạy **cả DiffusECI và baseline RoBERTa với `roberta-base`**, mỗi mô hình 5 fold, để vừa ngân sách GPU (NOTES.md mục 11.1 và 12). Hai mô hình cùng backbone và cùng siêu tham số nền, nên so sánh trên benchmark là **bật/tắt diffusion**, gần với ablation "RoBERTa" 42,2 F1 trong paper (Table 3, nhiều khả năng cũng base). Lưu ý:
+   - số benchmark của DiffusECI-base **không so trực tiếp** với số reproduce ở đây (large, v0.9, cách chia của mã);
+   - siêu tham số `params.log:28-35` được tune cho large và giữ nguyên trên benchmark, chưa tune cho base (vd. `encoder_lr` 3e-6, trong khi paper ghi lr 5e-5 cho bản base).
+
+12. **Ngữ cảnh đưa vào mô hình khác mô tả trong paper.** [bằng chứng; ảnh hưởng tới chênh lệch số: không đáng kể]
+   Paper viết đầu vào là "a window of five sentences ... two previous and following sentences" quanh mỗi sự kiện, và "the order of the sentences in the input text D will be preserved". Mã (`EREDataModule.transfrom`, `data_modules.py:36-93`) làm khác ở hai điểm (NOTES.md mục 5):
+   - **Cửa sổ lệch:** lấy câu có id trong `range(sid-2, sid+2)`, tức 2 câu trước và chỉ **1** câu sau mỗi sự kiện (4 câu, không phải 5). Với cặp khác câu ở xa nhau, ngữ cảnh là hợp hai cửa sổ, phần giữa bị bỏ.
+   - **Thứ tự câu không được giữ:** hợp hai cửa sổ lưu trong `set` của Python. Đo trên v0.9 (70.579 cặp): 3.163 cặp (4,5%) có ngữ cảnh sai thứ tự câu; 83 cặp cho ngữ cảnh khác nhau tuỳ chiều cặp (A→B hay B→A). Trên v1.5: 76 cặp phụ thuộc chiều (NOTES.md mục 10.1).
+
+   Số công bố được sinh từ chính mã này (nguồn 1), và nhóm chạy mã nguyên trạng, nên điểm này **không** giải thích chênh lệch giữa số của nhóm và số công bố. Nó chỉ cho thấy mô tả trong paper không khớp với cái mô hình thật sự nhận vào. Adapter manifest (Tuần 3) giữ nguyên hành vi này để số benchmark so được với reproduce. Sửa (giữ thứ tự, cửa sổ ±2) là một thay đổi mô hình, nếu làm thì phải ghi là biến thể riêng.
+
+13. **Phiên bản thư viện, phần cứng và seed.** [phiên bản: bằng chứng, không phải nguồn; GPU và seed: giả thuyết, chưa đo]
+   - **Thư viện:** nhóm cài đúng phần pip của `upstream/env.yaml` do tác giả để lại (Python 3.10, torch 2.0.1 với CUDA 11.7, transformers 4.30.2, pytorch-lightning 2.0.4, diffusers 0.18.2, datasets 2.13.1), không nâng hay hạ gói nào (`scripts/requirements-colab.txt`, SETUP.md). Phiên bản thư viện vì vậy không phải nguồn chênh lệch, trừ khi `env.yaml` khác môi trường tác giả thật sự dùng để chạy `params.log`.
+   - **Phần cứng:** paper không nêu GPU (mục 1). Nhóm chạy trên T4 với `16-mixed` như mã; GPU khác có thể cho sai số làm tròn fp16 khác (cùng loại với nguồn 7).
+   - **Seed:** nhóm chạy **một seed** (1741, `main.py:59`), chưa đo phương sai giữa các seed, nên không biết 23 điểm chênh ở test có bao nhiêu phần là dao động. Suy luận của DiffusECI cũng có yếu tố ngẫu nhiên: DDIM bắt đầu từ `torch.rand` (`trainer.py:114`). Dù test loader của mã có xáo (`data_modules.py:209`) còn `predict_pairs.py` thì không, F1 test của hai bên vẫn trùng từng chữ số (mục 2). Vậy trên checkpoint này, yếu tố ngẫu nhiên lúc suy luận gần như không đổi kết quả.
+
+## 4. Việc còn lại
+- [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
+- [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
+- [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
+- [x] Chạy `predict_pairs.py` trên test của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter (2026-11-17, notebook `TASK = 'predict'`, `scripts/predict_fold.sh`, nhánh `tv1/w3-predict-notebook`).
+- [ ] (Không bắt buộc) Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter.
+- [ ] Chấm lại bằng `eval/eval.py` chung khi TV4 phát hành (file `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_test.jsonl` đã theo giao ước mục 4).
+- [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).

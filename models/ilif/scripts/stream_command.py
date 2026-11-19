@@ -10,7 +10,7 @@ import sys
 import time
 
 
-def run_logged(command, log_path, label, cwd=None, heartbeat_seconds=30):
+def run_logged(command, log_path, label, cwd=None, heartbeat_seconds=30, env_overrides=None):
     """Run a command, preserving partial lines and tqdm carriage returns."""
     if heartbeat_seconds <= 0:
         raise ValueError("heartbeat_seconds must be positive")
@@ -18,6 +18,7 @@ def run_logged(command, log_path, label, cwd=None, heartbeat_seconds=30):
     log_path.parent.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
     env = dict(os.environ, PYTHONUNBUFFERED="1", PIP_PROGRESS_BAR="off")
+    env.update(env_overrides or {})
     with log_path.open("a", encoding="utf-8") as log:
         def emit(message):
             sys.stdout.write(message)

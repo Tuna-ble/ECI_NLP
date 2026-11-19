@@ -1,0 +1,274 @@
+{
+  "best_epoch22.pt": {
+    "bytes": 461673501,
+    "sha256": "e2b769ee921a37ac35130679e04e64152419d96ef6e31f307ed2d4320b0bde77"
+  },
+  "epoch1.metrics.json": {
+    "bytes": 1637,
+    "sha256": "bfff6ab4fa3165f7f5081d76a50d506c173401d690ee29b1319484962dc93bde"
+  },
+  "epoch10.metrics.json": {
+    "bytes": 1645,
+    "sha256": "6de95ce0f92baac8c26102c5b751a4bef1183b2eca01cf1f3d3732fc4aeea832"
+  },
+  "epoch11.metrics.json": {
+    "bytes": 1645,
+    "sha256": "e491ae884a57775d200a04002ad89702bc225c5806b597d590911a7d58d6b6e1"
+  },
+  "epoch12.metrics.json": {
+    "bytes": 1614,
+    "sha256": "8dac91fed57178fa9a01af1b93e44bfdb440ff3a70146dc152039e907e6b9644"
+  },
+  "epoch13.metrics.json": {
+    "bytes": 1629,
+    "sha256": "689f37738a032c2491098aed514ce86487b85d9400ebf4245fc2bcf190258986"
+  },
+  "epoch14.metrics.json": {
+    "bytes": 1648,
+    "sha256": "d1d9ca4b87caac1c9374695300d55ad5c10de7391dfd8a2d6d6c0321eae9432b"
+  },
+  "epoch15.metrics.json": {
+    "bytes": 1616,
+    "sha256": "9c3928d24fc3f817ce07ae12f4f5ff9420ccb2b835bc6a5c049d59835d5a3ef5"
+  },
+  "epoch16.metrics.json": {
+    "bytes": 1627,
+    "sha256": "b5b006f91c7f104c442c135e7bca9258cbdd5dfb61e122510787a78bb474ae38"
+  },
+  "epoch17.metrics.json": {
+    "bytes": 1642,
+    "sha256": "7000eee449c944c9edaf948d6692a94876c2907c9cf68ecf8524300855d3125e"
+  },
+  "epoch18.metrics.json": {
+    "bytes": 1646,
+    "sha256": "b388f63c552844726a0d2fd371808cd95f81691f2dc810361d8d10125ac0e6a4"
+  },
+  "epoch19.metrics.json": {
+    "bytes": 1644,
+    "sha256": "8920e2c90b8159796c06fe1834f4ea17ba3ee2e92e80a0ebb748159f8e9284e9"
+  },
+  "epoch2.metrics.json": {
+    "bytes": 1624,
+    "sha256": "b5e83142f0bed57e77f5b0d084bf2a9fe3e35f1541d1aaef2c0b7d4fa0f59e5f"
+  },
+  "epoch20.metrics.json": {
+    "bytes": 1634,
+    "sha256": "7202b59316322c33e95a2166f5ae0d0b3221feebc0c4474e4789eb32de9663e3"
+  },
+  "epoch21.metrics.json": {
+    "bytes": 1640,
+    "sha256": "ef4faa1ae79b250d84f79c323b886738a62b3aba8d83e383a2b5cd36a9a7bc9e"
+  },
+  "epoch22.metrics.json": {
+    "bytes": 1602,
+    "sha256": "ece95cf0f152bb2a2761bec1ba3d887801071b8674987544c6a128b100f287ed"
+  },
+  "epoch23.metrics.json": {
+    "bytes": 1631,
+    "sha256": "3ad82ddabda3ed9f2e43b05ec3ae96e670f86af7c8c81ff8fb493b45522da66a"
+  },
+  "epoch24.metrics.json": {
+    "bytes": 1628,
+    "sha256": "fd1d768f3e489f2c66bd288115d5e6cb07f40927c7979d2dc550356675dfce22"
+  },
+  "epoch25.metrics.json": {
+    "bytes": 1642,
+    "sha256": "c797eeb6b74e78ab6e9d0192598b0e5de82c4002ee840550e1119badb403ca5a"
+  },
+  "epoch26.metrics.json": {
+    "bytes": 1634,
+    "sha256": "d462e1997f484ad85faeee242444abad8ffaac6f331c91a351cc8910b29afcb5"
+  },
+  "epoch27.metrics.json": {
+    "bytes": 1644,
+    "sha256": "109c9d5bcb2834cc5703e2800931b9821f9ea8d6bafc47e2128b5288641a582b"
+  },
+  "epoch28.metrics.json": {
+    "bytes": 1637,
+    "sha256": "686dc74192e23e282c86cbd18260690faf15c41d91b3eebdf4063a2d69a8c66f"
+  },
+  "epoch29.metrics.json": {
+    "bytes": 1626,
+    "sha256": "bbfaea9bf3eb2d7273c65ea2d009ba181370797948d243d7a6503fa0b5dbbf9a"
+  },
+  "epoch3.metrics.json": {
+    "bytes": 1621,
+    "sha256": "c4141982dac15bdffdf946560a15781b08990dd2095c2dce2cf8fcf8367ae111"
+  },
+  "epoch30.metrics.json": {
+    "bytes": 1645,
+    "sha256": "cbbeae90561717ab45ecd721a844d676004543b596701a57d422202a946fa5d5"
+  },
+  "epoch4.metrics.json": {
+    "bytes": 1643,
+    "sha256": "810cff0d12e796aed830b8bebb3c0343ff14086e7d363725bc3dfcfbdeac5999"
+  },
+  "epoch5.metrics.json": {
+    "bytes": 1634,
+    "sha256": "d7650306040eca43ed038948192da1d0fc2d67d5f0f669300e145b855a0e5b33"
+  },
+  "epoch6.metrics.json": {
+    "bytes": 1646,
+    "sha256": "c3548fbca60ebb21f4733d5b737b16bee03ebc1457ed7daf37ca6d61bd96d800"
+  },
+  "epoch7.metrics.json": {
+    "bytes": 1632,
+    "sha256": "b703264c54568f158b5b1da917172ee51e7eb6452f1c217c5b9df49428b20488"
+  },
+  "epoch8.metrics.json": {
+    "bytes": 1632,
+    "sha256": "f9da188e8a79d804c81c1a2f460448e290d24137f8751db6d30917adb42b48d6"
+  },
+  "epoch9.metrics.json": {
+    "bytes": 1625,
+    "sha256": "2484e5f1fd22b69b4fdd5c60471bf583c7c5adbc96f97322c0f6e307903d3b3c"
+  },
+  "ilif_repro_fold1.yaml": {
+    "bytes": 4923,
+    "sha256": "e1bc7b25781c370218f005256192327064b54a31db9cc91347d5810889fae1d4"
+  },
+  "last.pt": {
+    "bytes": 1380235165,
+    "sha256": "73b6181331c22b03e6da19fcd77ed2ea409ba171ab7e33c69d59b9da4be79aa3"
+  },
+  "metrics_best.json": {
+    "bytes": 1598,
+    "sha256": "a0170f4b6026834e52c9b8c70cc45fc87a5ffefbbc012ce5c00a2ee1adf860c5"
+  },
+  "run.log": {
+    "bytes": 436577,
+    "sha256": "53df43afe1f3a152515819d01a555c29ef7bf0ea7e2340552460656cfc69db57"
+  },
+  "split_documents.json": {
+    "bytes": 5173,
+    "sha256": "c55afa928978d99f9f4cfea3666f2181291c9e538f24afa1d11cb77a3700ced9"
+  },
+  "supervisor.log": {
+    "bytes": 1066300,
+    "sha256": "9efc6d6d015fae1b1fa112dde5e884f658dee37e74ad9e7d2e3ffd9c9e34b51e"
+  },
+  "test_best.jsonl": {
+    "bytes": 1330785,
+    "sha256": "978f44b01c99c4c0683f08ab57a8365621d66fc175dfedebe57e5e9d57a13631"
+  },
+  "test_epoch1.jsonl": {
+    "bytes": 1320466,
+    "sha256": "a000c54b39431d11e48276657add0844639ce3180142558b451c956acdbdf259"
+  },
+  "test_epoch10.jsonl": {
+    "bytes": 1330785,
+    "sha256": "de49d91fb7b09a350229b95b8708f419fb878335c18983862053d9cdf74964e9"
+  },
+  "test_epoch11.jsonl": {
+    "bytes": 1330785,
+    "sha256": "f97bf8bdf0479c0a2af94af509d81e1df0eb6473a53a0fa219d323ff100dcd64"
+  },
+  "test_epoch12.jsonl": {
+    "bytes": 1330785,
+    "sha256": "ed08d4eb90fff9e30e6b7842af744cd2ee755a1d8025051dd24ea3773778163f"
+  },
+  "test_epoch13.jsonl": {
+    "bytes": 1330785,
+    "sha256": "d69c02bda2ea557a5cf6718b1401bca76b0543a03a032e32a5a010b15de049db"
+  },
+  "test_epoch14.jsonl": {
+    "bytes": 1330785,
+    "sha256": "9a82f2224ff73e954dd396ef37e1d590fed9cad83bdf2e308659fff1b6b9dc4a"
+  },
+  "test_epoch15.jsonl": {
+    "bytes": 1330785,
+    "sha256": "85a67d51c2e05bd2e65d0ca092a11efd1000426a574627744fc536eba592fc99"
+  },
+  "test_epoch16.jsonl": {
+    "bytes": 1330785,
+    "sha256": "f735b90eb4b618d47d4bd38a1c26ea520b3d9dcaffe0a57115f8ac577aac78ea"
+  },
+  "test_epoch17.jsonl": {
+    "bytes": 1330785,
+    "sha256": "9c5ff7580cbbb2c37ef3ff763508c9067e2b545e5aef9927d860f87d85e59458"
+  },
+  "test_epoch18.jsonl": {
+    "bytes": 1330785,
+    "sha256": "62bb3b50133c111ba0eab9d53618374f4cbc2ad8b028ff8a0ad59af4a8614538"
+  },
+  "test_epoch19.jsonl": {
+    "bytes": 1330785,
+    "sha256": "06969428eb935469dc00dd2550e0bab97ba780a9203ffb394d67d2776b3fe8bb"
+  },
+  "test_epoch2.jsonl": {
+    "bytes": 1320466,
+    "sha256": "783f3baf402d0b0c05cd1d5d8ad7816b99e7cdea4c4bea73f4bfc056827a6d60"
+  },
+  "test_epoch20.jsonl": {
+    "bytes": 1330785,
+    "sha256": "6b3b62ab960c086905a64a5f40fc2bc8927122a91c69319d78450e1c56fd05b0"
+  },
+  "test_epoch21.jsonl": {
+    "bytes": 1330785,
+    "sha256": "3749e59b09fd3e804f3cf6fdf5a60bc1f17fdaadf53d9a5ad7446857932f6faf"
+  },
+  "test_epoch22.jsonl": {
+    "bytes": 1330785,
+    "sha256": "978f44b01c99c4c0683f08ab57a8365621d66fc175dfedebe57e5e9d57a13631"
+  },
+  "test_epoch23.jsonl": {
+    "bytes": 1330785,
+    "sha256": "983474e98f72cdfa9d5f74a9564c3fb05412aba1b8ae0c85ab913f9087d1d0f3"
+  },
+  "test_epoch24.jsonl": {
+    "bytes": 1330785,
+    "sha256": "d5c909a4b8d96c18f4a787d35f250f8814c0350eddafae806516e03adc5ea93b"
+  },
+  "test_epoch25.jsonl": {
+    "bytes": 1330785,
+    "sha256": "abef11a557cb376276fe14aec6e4f480535e64c39ed91ec2cc2dd4c2716bb2d7"
+  },
+  "test_epoch26.jsonl": {
+    "bytes": 1330785,
+    "sha256": "fa9721fe9ae85d1f8538b165f54aa6b0c35e80fde15d73d3267ddecc24545aa3"
+  },
+  "test_epoch27.jsonl": {
+    "bytes": 1330785,
+    "sha256": "ab6eb9418f6cffe2be6fb370dc3cfe7bce04ca3380b1d5986954fc5bbd90fb53"
+  },
+  "test_epoch28.jsonl": {
+    "bytes": 1330785,
+    "sha256": "12919ad95cb4f2ad74c2359cbb9a7779a7b8fa25e9f2a25ce69130cd50c00d6e"
+  },
+  "test_epoch29.jsonl": {
+    "bytes": 1330785,
+    "sha256": "9fce836cf6e8def43c903f5836ebdbc2daa55e5908e2e92f596e0ee712572a5b"
+  },
+  "test_epoch3.jsonl": {
+    "bytes": 1320466,
+    "sha256": "21557519909abf2b9c0ae0fad30bccad6d315d122b2e0b3d44bc2b0280bfcc9b"
+  },
+  "test_epoch30.jsonl": {
+    "bytes": 1330785,
+    "sha256": "708ed4dd5d3a0b53d3f9ff3088037941a21819919003d7ad002ae57285459a9d"
+  },
+  "test_epoch4.jsonl": {
+    "bytes": 1320466,
+    "sha256": "4553f46b2d86c9aa3d6fd302f5cb2521755c539271629c50e4162bcbbf6708c6"
+  },
+  "test_epoch5.jsonl": {
+    "bytes": 1320466,
+    "sha256": "588ec9fe03acd8497725024ebc92e69e80f6e0f25a5f0a538090ffda0d34bc31"
+  },
+  "test_epoch6.jsonl": {
+    "bytes": 1320466,
+    "sha256": "4ea110560ec4bb0b316cc8db502f2ab984e5f4bf22a591dde90ea36fbf646acb"
+  },
+  "test_epoch7.jsonl": {
+    "bytes": 1320466,
+    "sha256": "44d00eb3eb8b4f594f3afb65e4de11370feb0794538e09484576abc7764366bf"
+  },
+  "test_epoch8.jsonl": {
+    "bytes": 1320466,
+    "sha256": "1c153761af9502a9ffcd159bc0b5c4bfc0701bd2bed027bc3e74d76a56bd651a"
+  },
+  "test_epoch9.jsonl": {
+    "bytes": 1320466,
+    "sha256": "cc4b0fa2f7a95f7b3dfac54beeae647f2a4857baf0b5024af17e050e1a2c4e48"
+  }
+}

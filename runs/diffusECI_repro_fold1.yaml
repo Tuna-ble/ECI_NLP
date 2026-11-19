@@ -1,0 +1,45 @@
+# Reproduce DiffusECI on ESC v0.9, fold 1 (W2-TV1-01). Format: runs/TEMPLATE.yaml (docs/contracts.md section 6).
+# Training finished (4 sessions, exit 0); per-pair test predictions done 2026-11-17 (runs/evidence/diffusECI_repro_fold1/).
+# Sources: Kaggle notebook diffuseci-fold0, Versions 1-4, cell 6 output (run_meta.txt of all 4 sessions, tail of train.log);
+# prediction session: TV1's notebook diffuseci-fold0 4e7572 (TASK='predict', SPLITS='test', repo 316dfac), files in runs/evidence/.
+model: diffusECI
+setting: original
+data: esc_v0.9                 # tommasoc80/EventStoryLine@46edefe, annotated_data/v0.9
+upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3
+repo_commit: 378d134           # sessions 2-4 (378d13445861944b5e02d28628dad6336c7b7d48); session 1 used 28bb078 (only docs / run card changed in between)
+fold: 1                        # plan numbering; = upstream fold 0 (dev_md5 0373a1c920 checked in sessions 1-3; session 4 resumed the same run dir)
+seed: 1741                     # main.py:59
+hardware: {gpu: "Tesla T4 15360 MiB (machine has 2 x T4, --devices 0 uses one)", ram_gb: null, platform: "Kaggle"}   # machine RAM not recorded; peak used 19.7 GB (session 2)
+time: {train_min: 2173, infer_min: 9.8}   # train: 589 + 533 + 545 + 506 min = 36.2 h wall time, incl. dev validation every epoch and the final test of session 4; infer: predict_pairs.py on test (9,514 pairs, DDIM 100 steps, T4), 10.1 min incl. loading
+params: {total: 433267714, trainable: 433267714}   # = Lightning summary 1,733.071 MB / 4 bytes; encoder 355,359,744 + diffusion 69,514,240 + proj 6,293,504 + predictor 2,100,226 (counted by building DiffusIEModel with the roberta-large config)
+peak_vram_gb: 14.53            # 14,877 MiB (sessions 2-4); session 1 14,687 MiB
+checkpoint: "Kaggle output of notebook diffuseci-fold0, Version 4 (TV4): /kaggle/working/ECI_NLP/diffusECI/runs/v0.9_intra_inter_fold0/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=17-hp_metric=0.63.ckpt (best, weights only, 1,733,259,337 bytes); last.ckpt (full state, 4,889,296,412 bytes)"
+log: "same run dir: train.log, run_meta.txt, gpu_mem_s<N>.csv, ram_mem_s<N>.csv"
+llm: null
+sessions:
+  - {n: 1, version: 1, account: TV1, repo_commit: 28bb078, epochs: "0-9",   minutes: 589, exit: 3, peak_vram_mib: 14687, peak_ram_mib: 9997,  budget_min: 600}
+  - {n: 2, version: 2, account: TV1, repo_commit: 378d134, epochs: "10-17", minutes: 533, exit: 3, peak_vram_mib: 14877, peak_ram_mib: 19744, budget_min: 600}
+  - {n: 3, version: 3, account: TV1, repo_commit: 378d134, epochs: "18-26", minutes: 545, exit: 3, peak_vram_mib: 14877, peak_ram_mib: 19505, budget_min: 570}
+  - {n: 4, version: 4, account: TV4, repo_commit: 378d134, epochs: "27-34 + test", minutes: 506, exit: 0, peak_vram_mib: 14877, peak_ram_mib: 19534, budget_min: 600}
+results:                       # repo metric (+1 smoothing, trainer.py:121-136); the report table uses per-pair predictions (scripts/predict_fold.sh)
+  dev_f1_best: 0.6325          # epoch 17 (P 0.6071, R 0.6603); no better epoch in sessions 3-4 (epochs 18-34)
+  dev_best_updates: [[0.6080, 0.5534, 0.5794], [0.7048, 0.5203, 0.5986], [0.6613, 0.5652, 0.6094], [0.5801, 0.6656, 0.6199], [0.5697, 0.6859, 0.6224], [0.6071, 0.6603, 0.6325]]   # (P, R, F1) of each "Best result is updated" line, in order
+  dev_f1_per_epoch_session1: [0.552, 0.579, 0.599, 0.573, 0.609, 0.603, 0.602, 0.596, 0.607, 0.600]
+  test_f1: 0.4051              # "RESULT IN FOLD 0" (main.py:222): best checkpoint epoch 17 on topics 37/41, P 0.3792, R 0.4349
+  test_per_pair:               # scripts/predict_fold.sh (no smoothing, unit = unordered pair, gold = repo label = manifest v0.2 label)
+    all:   {p: 0.3782, r: 0.4338, f1: 0.4041, tp: 236, n_pred: 624, n_gold: 544, n: 9514}
+    intra: {p: 0.4803, r: 0.3547, f1: 0.4080, tp: 61,  n_pred: 127, n_gold: 172, n: 1348}
+    inter: {p: 0.3521, r: 0.4704, f1: 0.4028, tp: 175, n_pred: 497, n_gold: 372, n: 8166}
+    repo_metric_f1_all: 0.4051282051282052   # same predictions, +1 smoothing: identical to test_f1 printed by main.py
+    files: runs/evidence/diffusECI_repro_fold1/
+notes: >-
+  roberta-large; effective batch 16 (8x2 grad-accum); paper says base / batch 32 (code and params.log use large / 16).
+  mode intra_inter (--intra --inter), roberta-large, hyper-parameters of params.log:28-35 (scripts/run_fold.sh),
+  35 epochs, --batch_size 8 --gradient_accumulation_steps 2 (effective 16; batch 16 OOM on T4), fp16.
+  One run for fold 0 only (TV4 decision 2026-11-14); Intra / Inter are obtained by filtering per-pair predictions
+  by pair_type (scripts/predict_pairs.py), which differs from the original protocol (separate runs).
+  Run split over 4 Kaggle sessions with patch P4 (last.ckpt resume, DIFFUSECI_TIME_BUDGET_MIN -> exit 3 PAUSED);
+  each session restores the output of the previous version (session 4 on TV4's account); Lightning does not save
+  RNG state, so shuffling and dropout after each resume differ from an uninterrupted run. One epoch ~60-65 min incl.
+  dev validation (6,281 steps). Peak host RAM 19.7 GB rules out Colab free (12.7 GB). Test F1 0.4051 is far below the
+  best dev F1 0.6325 (and the paper's 63.5): see report/sections/reproduce_diffusECI.md, cause 1.

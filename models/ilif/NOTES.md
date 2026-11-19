@@ -1,24 +1,12 @@
 # Ghi chú iLIF — W1-TV2-04
 
-## Thư mục kết quả Drive chung của TV2
+## Kết quả W2 đã kiểm — 19/11/2026
 
-[Kết quả Colab/iLIF trên Google Drive](https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing).
+Run T4 fold 1 seed 209 hoàn thành 30 epoch; checkpoint chọn trên dev là epoch 22. F1 existence intra/inter/all: **64.00/39.76/46.79%**; metric upstream nhạy chiều: **61.67/38.09/44.90%**. [Run card](../../runs/ilif_repro_fold1.yaml), [báo cáo cuối](../../report/sections/reproduce_ilif.md), [evidence đã chấm lại](../../runs/evidence/ilif_repro_fold1/README.md). Đây là kết quả một fold trên pickle mặc định ba lớp, không phải trung bình 5 fold hoặc train existence nhị phân.
 
-Người dùng xác nhận ngày 18/11/2026: các kết quả Drive của những lần chạy sau sẽ nằm trong thư mục này. Dùng làm điểm tra cứu chung; khi bàn giao từng run cần ghi thêm tên thư mục con/file và hash từ summary để phân biệt phiên bản. Link được lưu theo người dùng cung cấp; chưa kiểm tra quyền truy cập hay nội dung Drive trực tiếp.
+## Thư mục kết quả TV2 hiện tại (18/11/2026)
 
-## W2-TV2-05 — exporter, đã có kết quả Colab do người dùng cung cấp
-
-**Cập nhật kiểm chứng trực tiếp 18/11:** đã tải JSONL/summary Drive và xác minh hash toàn bộ file. Phát hiện 30 event không liên tục có end/trigger pickle không đúng XML; đã bổ sung `xml_event` và `align_export.py`, tạo bản chuẩn hóa với hash `b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`. Bản này giữ nguyên 70.579 cặp, split và nhãn; toàn bộ span/trigger khớp XML. Chi tiết artifact, hash, kiểm chứng và cách tái tạo nằm ở [bàn giao W2-TV2-05](../../data/checks/ilif_handoff.md). Bản chuẩn hóa chưa upload Drive; có thể tạo từ JSONL Drive bằng align_export (không cần torch). Các ghi nhận ban đầu bên dưới được giữ để truy vết, không thay cho kết quả kiểm chứng mới này.
-
-Ngày 18/11/2026, người dùng chạy lại bản sửa và gửi output PASS: 70.579 cặp, dương intra/inter 1.751/3.727, train/dev/test 186/25/47 tài liệu; JSONL 13.816.314 byte. Ba mẫu có doc_id=1_1ecbplus, Leaves ở [1,2,2], Checks Into ở [1,6,7], left ở [3,3,3], moving ở [3,10,10]. Các mẫu khớp ID/tọa độ XML sau ánh xạ. File JSONL và summary được người dùng lưu trong thư mục Drive chung ở trên; không commit JSONL >5 MB. Chưa có nội dung summary/hash trong repo, chưa xác minh trực tiếp artifact Drive, chưa merge PR.
-
-Chạy trong env iLIF: `python -m models.ilif.adapters.export_pairs --cache-path "$ILIF_DATA_DIR" --output data/checks/ilif_pairs_fold1.jsonl`.
-
-Script giữ split KFold seed 209, raw_label 0/1/2, label=int(raw_label!=0), source=null. process_event.py đã trừ 1 khỏi sentence của NPY trước khi ghi node_event. Biên WordPiece bắt đầu sau [CLS]; exporter cộng độ dài WordPiece từng token câu gốc, tìm biên start/end exclusive rồi đổi end sang inclusive. Biên không khớp gây lỗi. Cần torch để đọc scalar tensor.
-
-Bản xuất trước khi sửa có 13.317.521 byte, ID 1_1 và câu Leaves=0; giữ ghi nhận này để phân biệt với bản đã sửa ở trên. Bản sửa dùng --documents (mặc định data/checks/manifest_v0.9/documents.jsonl), nối ID 1_1 với 1_1ecbplus và tìm từng câu bằng toàn bộ chuỗi token thay vì cộng hằng số. Chỉ bỏ ký tự lỗi U+FFFD khi so câu (32_1 có token XML �unemployed, pickle unemployed); số lượng/thứ tự token giữ nguyên. Trigger đầu ra lấy từ token XML. Không khớp hoặc nhiều câu khớp thì dừng lỗi. Đã kiểm ánh xạ câu thành công trên toàn bộ 258 tài liệu bằng metadata pickle thật. Tài liệu 1_1 ánh xạ các câu 0..7 sang 1..8; mẫu Leaves/Checks Into trùng mẫu DiffusECI về span và trigger.
-
-Tổng dương yêu cầu 1751 intra/3727 inter. Sau export thành công có summary JSON kèm hash. Nếu lệnh lỗi, JSONL có thể dở: không bàn giao và dùng đường dẫn mới khi chạy lại. File >5.000.000 byte giữ Drive, không commit. Code có AI hỗ trợ; chưa có kết quả reproduce mới.
+[Drive tài khoản mới — thư mục kết quả chung](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing). Đây là root mặc định của supervisor Drive API kể từ cập nhật này, theo link người dùng cung cấp. Folder backup riêng đã nhận: https://drive.google.com/drive/folders/1KOSxuLvKCO-XkUnv5bCF1RWEnhBY1Iny . Không thay link/hash artifact lịch sử bằng root mới và không tự di chuyển/xóa dữ liệu.
 
 Mọi đường dẫn `upstream/...:dòng` dưới đây tương đối với `models/ilif/`. Snapshot: `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`. Đây là khảo sát mã và metadata thật, **chưa phải kết quả huấn luyện**.
 

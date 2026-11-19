@@ -1,12 +1,39 @@
 # Phần gốc và phần tự viết — TV2
 
-## W2-TV2-05 — 17/11/2026
+## Sửa theo review PR #19 (19/11/2026)
 
-18/11: đọc trực tiếp artifact Drive và xác minh hash/counts. Thêm xml_event và align_export.py để ánh xạ 30 event không liên tục theo anchor câu/token đầu duy nhất, lấy bounding end/trigger XML; guard từ chối trường hợp không khớp. Nhãn/cặp/split pickle giữ nguyên. Tạo JSONL chuẩn hóa ngoài Git, bổ sung data/checks/ilif_handoff.md và hai summary nhỏ. Kiểm chứng đủ 70.579 dòng/5.334 event/258 tài liệu; chưa upload bản chuẩn hóa lên Drive, chưa merge PR.
+Bỏ AGENTS.md gốc khỏi Git, giữ file và quy tắc riêng của TV2 ở local qua Git info/exclude (không áp đặt cho các thành viên khác). Thêm `runs/evidence/** -text` để giữ byte khi checkout Windows. Sửa UTF-8 trong test và `weights_only=False` cho checkpoint tự tạo trong test; không viết lại commit cũ `5dc08db`, các commit mới theo `loại(phạm_vi): ...`. Giữ ram_gb là dung lượng RAM, không gọi peak. Thêm suy luận dev CPU từ best epoch 22 và raw evidence: existence F1 48.87/29.06/33.36%; aggregate upstream dev khớp run GPU gốc. Adapter cấp phát CPU chỉ áp dụng trong bộ nhớ, không sửa source train/upstream hoặc số liệu test cũ.
 
-Bổ sung ánh xạ doc_id và từng câu sang manifest v0.9, so chuỗi token có xử lý U+FFFD, trigger theo XML; kiểm ánh xạ 258/258 tài liệu cục bộ. Colab bản trước đã xác nhận tổng cặp/nhãn; bản sửa tọa độ chờ chạy lại. Không sửa split/nhãn pickle.
+## W2-TV2-01/03/04 — nghiệm thu thực nghiệm (19/11/2026)
 
-Thêm adapters/export_pairs.py (AI hỗ trợ): đọc pickle tác giả trong env iLIF, xuất raw_label/label, split fold 1, trigger và chuyển biên WordPiece về token câu pickle. Chưa kiểm chứng toàn bộ dữ liệu; ánh xạ doc_id/câu sang manifest cần kiểm tra trên Colab (NOTES.md). Chưa có JSONL được xác nhận. Không sửa upstream/.
+TV2 chạy đủ 30 epoch T4, fold 1 seed 209 trên source `5dc08db`, resume từ epoch 1 của `20643d3`; best epoch 22 theo dev. Đã tải snapshot/receipt Drive, kiểm SHA256/MD5/size và cả 30 tập candidate/gold với pickle tác giả. Thêm script tự viết `verify_reproduce_evidence.py` (AI hỗ trợ) cho audit CPU, không sửa source model/train/scorer trong run. Lưu raw predictions, log/card/split/metrics, audit và hash vào `runs/evidence/ilif_repro_fold1/`; checkpoint binary giữ trên Drive. Run card bàn giao `runs/ilif_repro_fold1.yaml`, báo cáo cuối `report/sections/reproduce_ilif.md`: existence F1 64.00/39.76/46.79%, upstream nhạy chiều 61.67/38.09/44.90%. Điều kiện thực nghiệm đã kiểm trước mở PR; chưa merge, không tự ghi Done. Các mục “nháp/chưa chạy” bên dưới là lịch sử chuẩn bị.
+
+## W2-TV2-04 — nháp báo cáo (18/11/2026)
+
+Thêm report/sections/reproduce_ilif.md trên nhánh riêng tv2/w2-ilif-report, dựa trên nhánh reproduce@02c6987. Đối chiếu paper gốc §4.1, Table 1/4 và Appendix B: số tổng pickle khớp sau tiền xử lý; ghi rõ khác biệt giữa cấu hình mã ba lớp và existence paper. Có bảng số công bố/nhóm, hai metric cùng checkpoint, danh sách bằng chứng/giả thuyết và checklist nhập artifact. Các số reproduce chưa xác nhận để “—”; chưa có F1 mới, chưa đạt nghiệm thu thực nghiệm, không mở PR. Không sửa code/checkpoint/source train.
+
+## Đổi Drive kết quả TV2 (18/11/2026)
+
+Theo người dùng: đổi ROOT_FOLDER_ID của supervisor sang 1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M; cập nhật REPRODUCE.md, NOTES.md và AGENTS.md. Không đổi source model/train runner, không di chuyển/xóa artifact hoặc thay link nguồn lịch sử. Supervisor đang chạy giữ store đã tạo; root mới áp dụng ở lần gọi tiếp theo.
+
+## W2-TV2-01 — sửa durability checkpoint (18/11/2026)
+
+- Sửa bootstrap xác thực: ghim gcloud vào Python kernel bằng CLOUDSDK_PYTHON, kiểm CLI startup trước auth; tránh PATH trỏ vào Miniconda 3.7. Hai regression test kiểm interpreter và giữ lỗi thật khi CLI không khởi động. Chưa có stderr từ phiên Colab lỗi để kết luận nguyên nhân duy nhất; không suppress lỗi auth.
+
+- Nhánh sửa tv2/w2-ilif-checkpoint-durability: không coi torch.save/rename trên Drive mount là checkpoint đã đồng bộ. Worker lưu local/fsync; supervisor kernel Colab upload immutable archive bằng Drive API resumable, kiểm size/server MD5 và receipt trước ACK. Restore kiểm downloaded SHA256/MD5, fallback bản trước khi nội dung hỏng. Chỉ giữ hai epoch xác nhận, xóa vĩnh viễn artifact cũ hơn trong run v2 sau commit; run cũ không đụng tới.
+- Thêm durable_checkpoints.py, colab_durable.py, CHECKPOINTS_V2.md và fault-injection tests. Stream helper nhận env_overrides; Google credentials ở kernel, worker dùng khóa localhost ngẫu nhiên. Notebook thêm API preflight đọc/ghi, new run v2 và restore từ cloud receipt; không tiếp tục từ folder cũ thiếu .pt.
+- Model/loss/optimizer/scheduler/seed/split và upstream giữ nguyên. Source runner đổi nên cần run mới; chưa có thực nghiệm T4/Drive API live sau sửa. Không mở PR cho tới khi thực nghiệm và checkpoint cloud thực được kiểm chứng.
+
+## W2-TV2-01 — chuẩn bị reproduce và resume (18/11/2026)
+
+Chuẩn bị song song W2-TV2-03: thêm score_reproduce.py, EXISTENCE.md và test_existence.py. Đối chiếu metric nhạy chiều với AST upstream trên đủ 9 tổ hợp nhãn; guard best epoch, split, run hoàn thành, trùng cặp và metric đã ghi. Không đổi train runner/merge_labels.py để giữ source hash cho run đang chờ. Chưa có số existence thực nghiệm, không mở PR.
+
+Theo yêu cầu người dùng: đóng PR #12 vì thực nghiệm chưa hoàn thành, ghi quy tắc không mở PR/draft sớm vào AGENTS.md. Đổi cả notebook smoke và reproduce sang Git clone/fetch fast-forward dùng token Colab Secrets hoặc getpass. Token chỉ truyền qua config môi trường của subprocess Git; URL remote sạch, credential helper bị tắt, không in stdout/stderr xác thực. Không dùng token trong URL hoặc lưu vào config/file. Sửa nội dung notebook reproduce còn sót hướng dẫn smoke/ZIP.
+
+- Tự viết (AI hỗ trợ) scripts/run_reproduce.py và run_reproduce.sh: chạy một fold nguyên setting ba lớp, đúng optimizer groups/scheduler và hàm epoch upstream; checkpoint last gồm optimizer/scheduler/RNG ở mỗi epoch; best theo dev upstream (hòa chọn sau), test raw trước gộp nhãn. Kiểm hash source/dữ liệu/cấu hình/split/environment khi resume; giữ last và best hiện tại, xóa best cũ chỉ sau khi lưu last mới.
+- Thêm adapters/merge_labels.py để hậu kiểm existence độc lập và đối chiếu metric nhạy chiều; không thay metric dùng chọn epoch, không sửa upstream/.
+- Thêm colab_reproduce.ipynb và REPRODUCE.md: kiểm resume sau epoch 1 trong lịch đủ 30 epoch rồi tiếp tục; thời gian train/test/dev riêng, raw IDs theo pickle, code hash cho ZIP không Git.
+- Thêm tests/test_reproduce.py: bốn test CPU đã chạy với Python 3.10/torch 1.13.1+cpu; resume dropout training trùng từng tensor, nhóm optimizer khớp AST gốc, existence/capture guard. Kiểm cú pháp Python 3.7, notebook parse, shell và hash upstream đều qua. Chưa chạy runner đầy đủ trên Python 3.7/PyG/T4; chưa có kết quả reproduce mới hay run card completed.
 
 | File | Loại | Mô tả | Lý do | Commit |
 | --- | --- | --- | --- | --- |
