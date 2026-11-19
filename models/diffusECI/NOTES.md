@@ -230,7 +230,7 @@ Nguồn: [run card và số theo từng phiên](https://github.com/Tuna-ble/ECI_
 | DiffusECI `roberta-large`, 1×T4, fp32 | — | — | Không đo theo quyết định của TV4. Mã gốc dùng `16-mixed`. |
 | DiffusECI `roberta-large`, 2×T4, fp16 | — | — | Không đo theo quyết định của TV4. Ưu tiên quota cho reproduce và benchmark. |
 | DiffusECI `roberta-base`, 1×T4, fp16 | 0,441 | ~15,61 | Đo một epoch trên manifest v0.2 fold 1, có diffusion ngay từ đầu. Ước tính ~46,8 giờ cho 3 fold hoặc ~78,0 giờ cho 5 fold. |
-| Baseline `roberta_base`, 1×T4, fp16 | 0,263 | ~9,24 | Đo một epoch trên cùng manifest và T4, tắt diffusion cả train/dev/test. Ước tính ~46,2 giờ cho 5 fold. |
+| Baseline `roberta_base`, 1×T4, fp16 | 0,263 | ~9,24 | Đo một epoch trên cùng manifest và T4, tắt diffusion cả train/dev/test. Ước tính ~27,7 giờ cho 3 fold hoặc ~46,2 giờ cho 5 fold. |
 
 Nếu lấy lần chạy v0.9 làm mốc lập ngân sách tạm, DiffusECI `large` trên một T4 cần khoảng **109 giờ GPU cho 3 fold**
 hoặc **181 giờ GPU cho 5 fold**. Đây là phép nhân từ 2.173 phút/fold.
