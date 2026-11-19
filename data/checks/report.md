@@ -303,4 +303,4 @@ Ví dụ, ở `8_3ecbplus`, cặp “riots”–“Riots” (e2–e3) có quan h
 
 Mã tác giả đọc dữ liệu trung gian `XXX.npy` trong `models/ilif/upstream/features_pkl_process/process.py:54`. Hàm `process_node` đọc trường quan hệ từ từng cặp và mã hóa thành 0/1/2 (`process_event.py:88–96`). Bản xuất của TV2 giữ nhãn pickle khi chuẩn hóa span. Bằng chứng hiện có xác định chênh lệch nằm ở nhãn đầu vào. TODO(verify) cần dữ liệu hoặc quy trình tạo `XXX.npy` của tác giả để truy nguyên vì sao từng quan hệ được gán khác.
 
-**Đề xuất cho G1.** Giữ nhãn pickle khi reproduce iLIF v0.9. Dùng chung nhãn XML và tab của manifest khi so sánh trên v1.5. TV4 quyết định cách xử lý 261 cặp lệch trước khi đóng băng.
+**Quyết định của TV4 ngày 19/11/2026.** Khi reproduce iLIF trên ESC v0.9, dùng nhãn từ pickle gốc của tác giả, kể cả ở 261 cặp khác nhãn. Khi so sánh các mô hình trên ESC v1.5, dùng nhãn của manifest chung (XML và `.tab`) để mọi mô hình được chấm trên cùng bộ nhãn.

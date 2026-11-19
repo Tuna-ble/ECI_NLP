@@ -119,7 +119,8 @@ Thay `ilif_pairs_fold1.jsonl` bằng đường dẫn bản chuẩn hóa của TV
   (`duplicate_rows`); 70.579 cặp chung, `only_repo` = 0, `only_manifest` = 0, `label_agree` = 70.579.
 - Cặp dương của repo: 1.764 intra / 3.841 inter, bằng manifest v0.9.
 - 50 trong 55 cặp hai chiều có nhãn mâu thuẫn (`duplicate_label_conflict`); gộp OR thì khớp 100% (xem `data/checks/report_causes.md`).
-- iLIF **KHÔNG KHỚP** về nhãn. Cả 70.579 cặp ứng viên trùng nhau, 70.318 cặp trùng nhãn. Có 67 cặp chỉ iLIF gán dương và 194 cặp chỉ manifest gán dương. iLIF ít hơn 13 cặp dương intra và 114 cặp dương inter sau khi tính cả hai chiều lệch. Chi tiết và ví dụ trong `data/checks/report_causes.md`. Cách xử lý chờ TV4 chốt ở G1.
+- iLIF **KHÔNG KHỚP** về nhãn. Cả 70.579 cặp ứng viên trùng nhau, 70.318 cặp trùng nhãn. Có 67 cặp chỉ iLIF gán dương và 194 cặp chỉ manifest gán dương. iLIF ít hơn 13 cặp dương intra và 114 cặp dương inter sau khi tính cả hai chiều lệch. Chi tiết và ví dụ trong `data/checks/report_causes.md`.
+- Ngày 19/11/2026, TV4 chốt dùng nhãn pickle gốc khi reproduce iLIF trên v0.9 và dùng nhãn manifest chung (XML và `.tab`) cho mọi mô hình khi so sánh trên v1.5.
 
 ## 5. Cách chia dữ liệu của từng repo (chỉ để giải thích chênh lệch)
 
