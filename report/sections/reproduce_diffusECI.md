@@ -118,6 +118,11 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 
    Số công bố được sinh từ chính mã này (nguồn 1), và nhóm chạy mã nguyên trạng, nên điểm này **không** giải thích chênh lệch giữa số của nhóm và số công bố. Nó chỉ cho thấy mô tả trong paper không khớp với cái mô hình thật sự nhận vào. Adapter manifest (Tuần 3) giữ nguyên hành vi này để số benchmark so được với reproduce. Sửa (giữ thứ tự, cửa sổ ±2) là một thay đổi mô hình, nếu làm thì phải ghi là biến thể riêng.
 
+13. **Phiên bản thư viện, phần cứng và seed.** [phiên bản: bằng chứng, không phải nguồn; GPU và seed: giả thuyết, chưa đo]
+   - **Thư viện:** nhóm cài đúng phần pip của `upstream/env.yaml` do tác giả để lại (Python 3.10, torch 2.0.1 với CUDA 11.7, transformers 4.30.2, pytorch-lightning 2.0.4, diffusers 0.18.2, datasets 2.13.1), không nâng hay hạ gói nào (`scripts/requirements-colab.txt`, SETUP.md). Phiên bản thư viện vì vậy không phải nguồn chênh lệch, trừ khi `env.yaml` khác môi trường tác giả thật sự dùng để chạy `params.log`.
+   - **Phần cứng:** paper không nêu GPU (mục 1). Nhóm chạy trên T4 với `16-mixed` như mã; GPU khác có thể cho sai số làm tròn fp16 khác (cùng loại với nguồn 7).
+   - **Seed:** nhóm chạy **một seed** (1741, `main.py:59`), chưa đo phương sai giữa các seed, nên không biết 23 điểm chênh ở test có bao nhiêu phần là dao động. Suy luận của DiffusECI cũng có yếu tố ngẫu nhiên: DDIM bắt đầu từ `torch.rand` (`trainer.py:114`). Dù test loader của mã có xáo (`data_modules.py:209`) còn `predict_pairs.py` thì không, F1 test của hai bên vẫn trùng từng chữ số (mục 2). Vậy trên checkpoint này, yếu tố ngẫu nhiên lúc suy luận gần như không đổi kết quả.
+
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
