@@ -68,7 +68,7 @@ Kết quả sinh ra là tất định: chạy lại phải cho đúng `SHA256SUM
 | Sự kiện | markable `ACTION_*` hoặc `NEG_ACTION_*` có ít nhất một `token_anchor`; bỏ markable không có anchor | v0.9 ra đúng 5.334 sự kiện như paper |
 | Span | `token_start` = anchor đầu, `token_end` = anchor cuối (inclusive); `trigger` = các token anchor nối bằng dấu cách | 30 sự kiện có anchor không liền nhau, vd. `3_1ecbplus` e1: trigger "Pulls On", span "Pulls Gun On" |
 | `event_id` | `e1, e2, …` theo thứ tự `(sent_id, token_start, token_end, m_id)` | chốt |
-| Cặp ứng viên | **mọi** cặp sự kiện trong cùng tài liệu | khớp DiffusECI trên v0.9 (`data/checks/report.md`); iLIF: chờ W2-TV2-05 |
+| Cặp ứng viên | **mọi** cặp sự kiện trong cùng tài liệu | khớp cả DiffusECI và iLIF trên v0.9. Có 261 cặp khác nhãn iLIF (mục 4) |
 | Nhãn | `label = 1` khi hai sự kiện được nối (không xét chiều) bởi quan hệ `relType` ∈ {PRECONDITION, FALLING_ACTION} từ **một trong hai nguồn**, giống reader của DiffusECI (`diffus_ie/data_modules/data_reader.py`): (1) PLOT_LINK trong file XML; (2) dòng trong file `.tab` cùng tên (`data/raw/esc_<v>_tab/<topic>/<doc>.tab`), tức PLOT_LINK đã mở rộng theo đồng tham chiếu ECB+. Mention trong `.tab` (danh sách `t_id` nối bằng `_`) khớp với sự kiện đầu tiên (thứ tự XML) có đúng danh sách `t_id` của `token_anchor`; dòng không khớp bị bỏ và đếm trong `tab_lines_skipped_not_event_pair`. v1.5 gồm cả link `experts` và `crowd` (TV4 quyết định 08/11/2026). `relType` rỗng (XML) hoặc `null` (`.tab`) → không tính | v0.2 (16/11/2026); xem mục 4 |
 | `source` | chỉ có ở cặp `label = 1`: `"xml"` nếu có PLOT_LINK trong XML, ngược lại `"tab"` (chỉ có nhờ mở rộng đồng tham chiếu). Trường tùy chọn, `common/manifest_io.py` kiểm tra | v0.2 |
 | Dev | 2 topic cuối theo thứ tự số: 37, 41 | chốt theo Khối A; các repo chia khác, xem mục 5 |
@@ -108,12 +108,13 @@ mở rộng theo đồng tham chiếu ECB+). TV1 phát hiện khi làm adapter (
 thiếu khoảng 80% cặp inter.
 
 **Kiểm tra quy tắc tạo cặp (W2-TV4-03):** `data/checks/report.md`, sinh bằng
-`python -m data.scripts.check_pairs --manifest data/checks/manifest_v0.9 --repo diffusECI=data/checks/diffusECI_pairs_fold1.jsonl --out data/checks/report.md`.
+`python -m data.scripts.check_pairs --manifest data/checks/manifest_v0.9 --repo diffusECI=data/checks/diffusECI_pairs_fold1.jsonl --repo ilif=ilif_pairs_fold1.jsonl --out data/checks/report.md`.
+Thay `ilif_pairs_fold1.jsonl` bằng đường dẫn bản chuẩn hóa của TV2, SHA256 bắt đầu bằng `b32dd1875033`.
 - DiffusECI: **KHỚP** trên v0.9. 70.634 dòng của repo = 70.579 cặp không chiều + 55 cặp xuất hiện hai chiều
   (`duplicate_rows`); 70.579 cặp chung, `only_repo` = 0, `only_manifest` = 0, `label_agree` = 70.579.
 - Cặp dương của repo: 1.764 intra / 3.841 inter, bằng manifest v0.9.
 - 50 trong 55 cặp hai chiều có nhãn mâu thuẫn (`duplicate_label_conflict`); gộp OR thì khớp 100% (xem `data/checks/report_causes.md`).
-- iLIF: chờ W2-TV2-05 (chưa có danh sách cặp xuất ra).
+- iLIF **KHÔNG KHỚP** về nhãn. Cả 70.579 cặp ứng viên trùng nhau, 70.318 cặp trùng nhãn. Có 67 cặp chỉ iLIF gán dương và 194 cặp chỉ manifest gán dương. iLIF ít hơn 13 cặp dương intra và 114 cặp dương inter sau khi tính cả hai chiều lệch. Chi tiết và ví dụ trong `data/checks/report_causes.md`. Cách xử lý chờ TV4 chốt ở G1.
 
 ## 5. Cách chia dữ liệu của từng repo (chỉ để giải thích chênh lệch)
 

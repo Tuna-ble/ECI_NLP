@@ -1,15 +1,15 @@
-# Nguồn chênh lệch: cặp hai chiều trong danh sách DiffusECI
+### Cặp hai chiều trong danh sách DiffusECI
 
-Ghi chú đi kèm `data/checks/report.md` (kết luận chung vẫn là **KHỚP**). Số liệu dưới đây tính lại bằng một lệnh Python trên `data/checks/diffusECI_pairs_fold1.jsonl`; hai bộ đếm tương ứng nằm trong report (`duplicate_rows`, `duplicate_label_conflict`).
+Hai bộ đếm `duplicate_rows` và `duplicate_label_conflict` trong báo cáo được tính từ `data/checks/diffusECI_pairs_fold1.jsonl`.
 
-## Quan sát
+#### Quan sát
 
 - 70.634 dòng, gom theo `(doc_id, {span1, span2})` không phân biệt chiều còn 70.579 cặp: **55 cặp xuất hiện hai lần, theo hai chiều** (`duplicate_rows = 55`).
 - **50 cặp** trong số đó có nhãn hai chiều khác nhau: một chiều là `PRECONDITION` (22 cặp) hoặc `FALLING_ACTION` (28 cặp) với `label = 1`, chiều kia là `NoRel` với `label = 0`; cả hai dòng nằm cùng một `split` (38 cặp ở train, 12 ở dev) và cùng một câu (`duplicate_label_conflict = 50`).
 - 5 cặp còn lại có hai nhãn nhân quả (`FALLING_ACTION` và `PRECONDITION`), cùng `label = 1`, không mâu thuẫn.
 - Ví dụ: `1_3ecbplus`, event "treatment" `[4, 26, 26]` và "gone" `[4, 56, 56]`: dòng (gone, treatment) là `NoRel`, dòng (treatment, gone) là `PRECONDITION`.
 
-## Vì sao repo có mẫu theo chiều
+#### Vì sao repo có mẫu theo chiều
 
 Mã DiffusECI lưu quan hệ theo khóa có hướng `"(head, tail)"` (`models/diffusECI/upstream/diffus_ie/data_modules/data_reader.py`). Khi chạy `--intra --inter`:
 
@@ -19,7 +19,23 @@ Mã DiffusECI lưu quan hệ theo khóa có hướng `"(head, tail)"` (`models/d
 
 Cả 50 cặp mâu thuẫn đều cùng câu, khớp với cơ chế trên. Mô tả này cũng có trong `models/diffusECI/NOTES.md` (mục 2, và mục 4 điểm 4; v1.5: 57 cặp, 45 mâu thuẫn). Chưa chạy lại mã gốc để xác nhận từng cặp: TODO(verify) rằng mọi cặp mâu thuẫn đúng do đường đi trên.
 
-## Kết luận
+#### Kết luận cho DiffusECI
 
 - Gộp hai chiều bằng OR (nhãn = 1 nếu chiều nào có quan hệ nhân quả) thì danh sách DiffusECI khớp manifest 100% (`n_common = 70.579`, `label_agree = 70.579`), nên **không đổi kết luận KHỚP**.
 - Nhưng đây là **mẫu mâu thuẫn trong dữ liệu train/dev của DiffusECI**: 50 cặp dương bị nhân đôi thành 1 dương + 1 âm (0,07% số dòng). Khi giải thích chênh lệch lúc reproduce (số mẫu 70.634 so với 70.579 cặp của manifest, và F1 chấm theo mẫu có chiều so với theo cặp không chiều), ghi đây là một nguồn chênh lệch; ảnh hưởng ước tính nhỏ (tối đa khoảng 50 mẫu).
+
+### Chênh nhãn giữa pickle iLIF và manifest v0.9
+
+File iLIF chuẩn hóa có SHA256 `b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`. Cả 70.579 cặp ứng viên đều khớp theo tài liệu và span. Có 261 cặp khác nhãn trên 37 tài liệu. Bảng dưới đếm các cặp khác nhãn theo `pair_type`, nhãn nhị phân iLIF và `source` của manifest.
+
+| Loại cặp | Chỉ iLIF gán dương | Chỉ manifest gán dương, nguồn XML | Chỉ manifest gán dương, nguồn tab | Chênh số dương iLIF − manifest |
+|---|---:|---:|---:|---:|
+| Intra | 15 | 20 | 8 | −13 |
+| Inter | 52 | 25 | 141 | −114 |
+| Tổng | 67 | 45 | 149 | −127 |
+
+Ví dụ, ở `8_3ecbplus`, cặp “riots”–“Riots” (e2–e3) có quan hệ từ file tab và mang nhãn 0 trong pickle. Theo chiều ngược lại, riêng `18_4ecbplus` có 49 cặp chỉ iLIF gán dương. Cặp “Shot”–“news” (e1–e3, token XML 35 và 49) có raw_label 2 trong iLIF. Danh sách tab v0.9 của tài liệu có 6 dòng, không dòng nào chứa token 49.
+
+Mã tác giả đọc dữ liệu trung gian `XXX.npy` trong `models/ilif/upstream/features_pkl_process/process.py:54`. Hàm `process_node` đọc trường quan hệ từ từng cặp và mã hóa thành 0/1/2 (`process_event.py:88–96`). Bản xuất của TV2 giữ nhãn pickle khi chuẩn hóa span. Bằng chứng hiện có xác định chênh lệch nằm ở nhãn đầu vào. TODO(verify) cần dữ liệu hoặc quy trình tạo `XXX.npy` của tác giả để truy nguyên vì sao từng quan hệ được gán khác.
+
+**Đề xuất cho G1.** Giữ nhãn pickle khi reproduce iLIF v0.9. Dùng chung nhãn XML và tab của manifest khi so sánh trên v1.5. TV4 quyết định cách xử lý 261 cặp lệch trước khi đóng băng.
