@@ -25,9 +25,9 @@ notes: >-
   last encoder layer, concatenated, 2-layer MLP). TV4 selected roberta-base for both the baseline and DiffusECI in
   the v1.5 benchmark, with five folds per model. Both use the same data path (adapters/from_manifest.py), context
   window, metric and shared hyper-parameters (params.log:28-35 via scripts/run_fold.sh):
-  35 epochs (30 + 5 of encoder_warm_up, which only changes DiffusECI), encoder_lr 3e-6, head_lr 5e-5,
-  --batch_size 8 --gradient_accumulation_steps 2 (effective 16). These values were tuned for DiffusECI with
-  roberta-large and are kept as is, so the baseline is not tuned. Run: notebook colab_run.ipynb with TASK='train',
+  35 epochs (30 + 5 of encoder_warm_up, which only changes DiffusECI), diff_lr / head_lr 5e-5 and encoder_lr 5e-5
+  (TV4 2026-11-19: params.log with the paper's lr for base; run_fold.sh sets it for roberta-base), batch: 16,
+  grad_accum: 1 (the v0.9 reproduce used 8 x 2). No lr search for either model. Run: notebook colab_run.ipynb with TASK='train',
   SETTING='manifest', MANIFEST_FOLD=1, BASELINE='roberta' (= BASELINE=roberta MANIFEST_DIR=data/manifest
   MANIFEST_FOLD=1 bash scripts/run_fold.sh intra_inter); predictions: section 7 (scripts/predict_fold.sh) ->
   predictions/roberta_base/fold1.jsonl. Reference: paper ablation "RoBERTa" (Table 3) P 39.3 / R 45.5 / F1 42.2 on
