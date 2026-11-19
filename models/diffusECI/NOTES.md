@@ -175,11 +175,12 @@ Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`dat
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
-**1. Backbone: `roberta-large`** (theo `arguments.py:24` và `params.log:13`). Tài liệu nhóm (phân công 3.2, đặc tả 1.2, `ai_rules.md`) ghi large từ 2026-11-14; chỉ sprint 1 cũ còn ghi base (TV4, 2026-11-16).
-- [ĐÃ KIỂM 2026-11-16] Paper (mục Hyperparameters) ghi **RoBERTa-base**, 12 lớp, cùng batch 32, ε_θ 8 lớp, lr 5e-5, khác `params.log` (large, batch 16, `diff_depth` 2). Vì `params.log` khớp số công bố, vẫn giữ **large theo mã**; báo cáo ghi khác biệt này (reproduce_diffusECI.md, nguồn 11). Ablation "RoBERTa" của paper (Table 3: 42,2 F1 Intra+Inter) nhiều khả năng là bản base.
-- [TV4 CHỐT 2026-11-16] Baseline “RoBERTa” (bỏ diffusion) giữ **`roberta-base`**, trình bày là **baseline PLM-base**, không gọi là ablation của DiffusECI (khác backbone với lần chạy DiffusECI dùng large). Mốc tham khảo gần nhất là ablation "RoBERTa" 42,2 F1 của paper (nhiều khả năng cũng base).
-- Bảng tài nguyên ghi rõ: DiffusECI dùng large, baseline RoBERTa dùng base, iLIF dùng BERT-base.
-- [ĐÃ KIỂM] Batch 16 hết VRAM trên T4; dùng batch 8 × tích luỹ 2 (đỉnh 14,9 GB VRAM, `runs/diffusECI_repro_fold1.yaml`).
+**1. Backbone** (mã dùng `roberta-large`: `arguments.py:24`, `params.log:13`). Tài liệu nhóm (phân công 3.2, đặc tả 1.2, `ai_rules.md`) ghi large từ 2026-11-14; chỉ sprint 1 cũ còn ghi base (TV4, 2026-11-16).
+- [ĐÃ KIỂM 2026-11-16] Paper (mục Hyperparameters) ghi **RoBERTa-base**, 12 lớp, batch 32, ε_θ 8 lớp, lr 5e-5, khác `params.log` (large, batch 16, `diff_depth` 2). Vì `params.log` khớp số công bố, **reproduce v0.9 giữ large theo mã**; báo cáo ghi khác biệt này (reproduce_diffusECI.md, nguồn 11). Ablation "RoBERTa" của paper (Table 3: 42,2 F1 Intra+Inter) nhiều khả năng là bản base.
+- [TV4 CHỐT 2026-11-18, thay quyết định 2026-11-16] **Benchmark v1.5 dùng `roberta-base` cho cả DiffusECI và baseline RoBERTa** (DiffusECI tắt diffusion), mỗi mô hình 5 fold (mục 12). Hai mô hình cùng backbone và cùng siêu tham số nền, nên so sánh trên benchmark là **bật/tắt diffusion**; chỉ khi so với lần reproduce (large) mới khác backbone.
+- Siêu tham số `params.log:28-35` được tune cho large và giữ nguyên trên benchmark, **chưa tune cho base** (vd. `encoder_lr` 3e-6, trong khi paper ghi lr 5e-5 cho bản base). Báo cáo benchmark phải ghi điều này.
+- Bảng tài nguyên ghi rõ: DiffusECI reproduce dùng large; DiffusECI và baseline trên benchmark dùng base; iLIF dùng BERT-base.
+- [ĐÃ KIỂM] Batch 16 hết VRAM trên T4 với large; dùng batch 8 × tích luỹ 2 (đỉnh 14,9 GB VRAM, `runs/diffusECI_repro_fold1.yaml`). Với base, đỉnh khoảng 5 GB (mục 12).
 
 **2. Reproduce theo đúng mã gốc**: test = topic 37/41, dev = KFold(5) trên tài liệu còn lại, seed 1741. Benchmark v1.5 chạy theo manifest.
 - Chính tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`) → số trong paper có thể đến từ cách chia khác với mã. Đây là một nguồn chênh lệch, đưa vào mục giải thích chênh lệch (D7).
