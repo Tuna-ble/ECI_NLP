@@ -27,8 +27,9 @@ MODEL_NAMES = {"diffusECI": "DiffusECI", "ilif": "iLIF"}
 METHODS = ("exact", "start", "trigger", "unmatched", "ambiguous")
 EXAMPLE_METHODS = ("start", "trigger", "unmatched", "ambiguous")
 MISMATCH_KINDS = ("only_repo", "only_manifest", "repo1_man0", "repo0_man1")
-VERDICT_COUNTERS = ("unmatched", "ambiguous", "unknown_doc", "only_repo", "only_manifest", "repo1_man0",
-                    "repo0_man1")
+PAIR_VERDICT_COUNTERS = ("unmatched", "ambiguous", "unknown_doc", "only_repo", "only_manifest")
+LABEL_VERDICT_COUNTERS = ("repo1_man0", "repo0_man1")
+VERDICT_COUNTERS = PAIR_VERDICT_COUNTERS + LABEL_VERDICT_COUNTERS
 MAX_METHOD_EXAMPLES = 10
 TOP_DOCS = 20
 DETAIL_DOCS = 5
@@ -279,6 +280,8 @@ def analyze_model(docs, man_pairs, rows):
     result["counters"] = counters
     result["per_doc"] = per_doc
     result["match"] = not bad
+    result["pairs_match"] = not any(counters[k] for k in PAIR_VERDICT_COUNTERS)
+    result["labels_match"] = not any(counters[k] for k in LABEL_VERDICT_COUNTERS)
     result["nonzero_verdict_counters"] = OrderedDict(bad)
     result["repo_splits"] = OrderedDict((sp, sorted(ids)) for sp, ids in sorted(split_docs.items()))
     private = {"mismatches": mismatches, "repo_pairs": repo_pairs, "pos_keys": pos_keys}
@@ -318,11 +321,19 @@ def fmt_pair_detail(kind, doc, a, b, private, man_pairs):
     return "- `%s` %s %s-%s | repo: %s | manifest: %s" % (kind, doc.doc_id, a, b, repo, mf)
 
 
+def _part_verdict(res, names):
+    # type: (Dict[str, Any], Tuple[str, ...]) -> str
+    bad = [(k, v) for k, v in res["nonzero_verdict_counters"].items() if k in names]
+    if not bad:
+        return "KHỚP"
+    return "KHÔNG KHỚP (" + ", ".join("%s=%d" % kv for kv in bad) + ")"
+
+
 def verdict_text(res):
     # type: (Dict[str, Any]) -> str
-    if res["match"]:
-        return "KHỚP"
-    return "KHÔNG KHỚP (" + ", ".join("%s=%d" % kv for kv in res["nonzero_verdict_counters"].items()) + ")"
+    """Verdict on the candidate pair set and on the labels, reported separately."""
+    return "tập cặp %s; nhãn %s" % (_part_verdict(res, PAIR_VERDICT_COUNTERS),
+                                    _part_verdict(res, LABEL_VERDICT_COUNTERS))
 
 
 def split_summary(docs_by_split):
@@ -379,10 +390,21 @@ def build_report(command, inputs, docs, man_pairs, splits, results, privates, ca
         L.append("- %s: **%s**" % (MODEL_NAMES[m], verdict_text(results[m])))
     if "ilif" not in results:
         L.append("- iLIF: chưa có dữ liệu (chờ W2-TV2-05)")
-    all_match = all(results[m]["match"] for m in present)
     L.append("")
-    L.append("**Kết luận chung: %s** (dựa trên: %s)" % (
-        "KHỚP" if all_match else "KHÔNG KHỚP", ", ".join(MODEL_NAMES[m] for m in present)))
+
+    def _who(key, value):
+        # type: (str, bool) -> str
+        return ", ".join(MODEL_NAMES[m] for m in present if results[m][key] == value)
+
+    parts = []
+    for key, what in (("pairs_match", "tập cặp ứng viên"), ("labels_match", "nhãn")):
+        ok, ko = _who(key, True), _who(key, False)
+        txt = what + ": " + ("KHỚP với %s" % ok if ok else "")
+        if ko:
+            txt += ("; " if ok else "") + "KHÔNG KHỚP với %s" % ko
+        parts.append(txt)
+    L.append("**Kết luận chung (tự động): %s.** Script chỉ đếm; nguyên nhân và quyết định giữ hay sửa quy tắc nằm ở "
+             "mục \"Nguyên nhân chênh lệch\" (phân tích tay)." % "; ".join(parts))
     L.append("")
 
     for m in present:

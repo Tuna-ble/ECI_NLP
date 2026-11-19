@@ -111,6 +111,8 @@ class CheckPairsTest(unittest.TestCase):
         res = self.run_rows(rows)
         c = res["counters"]
         self.assertFalse(res["match"])
+        self.assertFalse(res["pairs_match"])
+        self.assertFalse(res["labels_match"])
         self.assertEqual(c["only_manifest"], 1)
         self.assertEqual(c["only_repo"], 0)
         self.assertEqual(c["repo0_man1"], 1)
@@ -159,7 +161,8 @@ class CheckPairsTest(unittest.TestCase):
                 outs.append(f.read().replace(name, "X"))
         self.assertEqual(outs[0], outs[1])
         self.assertIn("# Kiểm tra quy tắc tạo cặp (ESC v0.9)", outs[0])
-        self.assertIn("Kết luận chung: KHỚP", outs[0])
+        self.assertIn("Kết luận chung (tự động): tập cặp ứng viên: KHỚP với DiffusECI; nhãn: KHỚP với DiffusECI.",
+                      outs[0])
         self.assertIn("iLIF: chưa có dữ liệu (chờ W2-TV2-05)", outs[0])
         self.assertNotIn(self.tmp, outs[0])
         with open(os.path.join(self.tmp, "a.md.json"), encoding="utf-8") as f:
@@ -178,7 +181,9 @@ class CheckPairsTest(unittest.TestCase):
         with open(out, encoding="utf-8") as f:
             text = f.read()
         self.assertIn("## So chéo DiffusECI và iLIF", text)
-        self.assertIn("Kết luận chung: KHÔNG KHỚP", text)
+        self.assertIn("tập cặp ứng viên: KHỚP với DiffusECI, iLIF; nhãn: KHỚP với DiffusECI; KHÔNG KHỚP với iLIF",
+                      text)
+        self.assertIn("iLIF: **tập cặp KHỚP; nhãn KHÔNG KHỚP (repo0_man1=1)**", text)
         self.assertIn("Số cặp chỉ một mô hình gán nhãn 1: 1", text)
 
 
