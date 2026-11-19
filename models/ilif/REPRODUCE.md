@@ -2,6 +2,8 @@
 
 **Kết quả đã kiểm ngày 19/11/2026:** run T4 hoàn thành 30 epoch, fold 1, seed 209; best theo dev là epoch 22. Existence F1 intra/inter/all = **64.00/39.76/46.79%**. [Run card](../../runs/ilif_repro_fold1.yaml), [evidence và cách chấm lại](../../runs/evidence/ilif_repro_fold1/README.md), [báo cáo W2-TV2-04](../../report/sections/reproduce_ilif.md). Không cần khởi chạy thêm để nghiệm thu fold 1 này.
 
+Theo review TV1, đã chạy thêm dev inference CPU từ best epoch 22: existence F1 **48.87/29.06/33.36%**; aggregate nhạy chiều khớp dev GPU gốc. Xem phương pháp, khác biệt môi trường và raw dev evidence trong báo cáo. Đây là phép đo bổ sung, không resume hoặc train lại.
+
 **Checkpoint v2:** dùng notebook mới và [CHECKPOINTS_V2.md](CHECKPOINTS_V2.md): local staging + Drive API xác minh archive/receipt, giữ hai epoch đã xác nhận. Run mới `repro_w2_seed209_durable_v2`; giữ run cũ thiếu .pt để truy vết. Không resume run cũ bằng bản code mới. Direct DriveFS checkpoints đã bị vô hiệu hóa trong runner.
 
 Nhánh `tv2/w2-ilif-repro`. Dùng `colab_reproduce.ipynb`, không dùng ô training trong notebook smoke. Ba ô đầu cài env theo SETUP.md, ô thứ tư chuẩn bị dữ liệu và train đúng 30 epoch, fold 1, seed 209, batch 1, beta intra/inter 0.3/0.7 như README tác giả. Bộ pickle mặc định ba lớp được kiểm SHA256 trước mỗi run; KFold theo 233 tài liệu, dev riêng 25 tài liệu. Không phụ thuộc PR xuất cặp #11.

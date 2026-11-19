@@ -65,7 +65,8 @@ class ResumeTests(unittest.TestCase):
             atomic_save(torch, path, dict(model=model.state_dict(), optimizer=optimizer.state_dict(),
                         scheduler=scheduler.state_dict(), rng=rng_state(torch, np)))
             model, optimizer, scheduler = self.build()
-            saved = torch.load(str(path), map_location='cpu')
+            # This checkpoint was created by this test and includes NumPy RNG state.
+            saved = torch.load(str(path), map_location='cpu', weights_only=False)
             model.load_state_dict(saved['model'])
             optimizer.load_state_dict(saved['optimizer'])
             scheduler.load_state_dict(saved['scheduler'])
@@ -82,7 +83,7 @@ class ResumeTests(unittest.TestCase):
                               for name in ('pretrained_model', 'mlp', 'CGE')})
         args = Namespace(weight_decay=0.01, t_lr=2e-5)
         source = Path(__file__).resolve().parents[1] / 'upstream/main.py'
-        tree = ast.parse(source.read_text())
+        tree = ast.parse(source.read_text(encoding='utf-8'))
         assignment = next(node for node in ast.walk(tree) if isinstance(node, ast.Assign)
                           and any(isinstance(t, ast.Name) and t.id == 'optimizer_grouped_parameters' for t in node.targets))
         expected = eval(compile(ast.Expression(assignment.value), str(source), 'eval'),
@@ -112,14 +113,14 @@ class ResumeTests(unittest.TestCase):
                         optimizer=optimizer.state_dict(), scheduler=scheduler.state_dict(), rng=rng_state(torch, np)))
             atomic_save(torch, directory / 'best_epoch2.pt', dict(model=model.state_dict()))
             (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(dict(completed_epoch=2,
-                        best_checkpoint=str(directory / 'best_epoch2.pt'))))
+                        best_checkpoint=str(directory / 'best_epoch2.pt'))), encoding='utf-8')
             for name in ('test_best.jsonl', 'metrics_best.json', 'split_documents.json'):
-                (directory / name).write_text('{}')
+                (directory / name).write_text('{}', encoding='utf-8')
             store = MemoryStore()
             publish(store, directory, 2)
             self.assertEqual(restore_latest(store, Path(destination))['epoch'], 2)
             model, optimizer, scheduler = self.build()
-            saved = torch.load(str(Path(destination) / 'last.pt'), map_location='cpu')
+            saved = torch.load(str(Path(destination) / 'last.pt'), map_location='cpu', weights_only=False)
             model.load_state_dict(saved['model'])
             optimizer.load_state_dict(saved['optimizer'])
             scheduler.load_state_dict(saved['scheduler'])

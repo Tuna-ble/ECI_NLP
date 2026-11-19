@@ -13,7 +13,7 @@ from models.ilif.scripts.score_reproduce import score_run
 class ExistenceTests(unittest.TestCase):
     def test_all_nine_class_combinations_against_upstream(self):
         source = Path(__file__).resolve().parents[1] / 'upstream/utils.py'
-        tree = ast.parse(source.read_text())
+        tree = ast.parse(source.read_text(encoding='utf-8'))
         functions = [n for n in tree.body if isinstance(n, ast.FunctionDef)
                      and n.name in ('transfor3to2', 'compute_f1')]
         namespace = {}
@@ -34,11 +34,11 @@ class ExistenceTests(unittest.TestCase):
                      model='ilif', fold=1, epoch=2)]
         card = dict(model='ilif', data='esc_v0.9', setting='original', fold=1, status='completed',
                     epochs=30, completed_epoch=30, best_epoch=2)
-        (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(card))
-        (directory / 'test_best.jsonl').write_text(json.dumps(rows[0]) + '\n')
-        (directory / 'split_documents.json').write_text(json.dumps(dict(train=['2_1'], dev=['37_1'], test=['1_1'])))
+        (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(card), encoding='utf-8')
+        (directory / 'test_best.jsonl').write_text(json.dumps(rows[0]) + '\n', encoding='utf-8')
+        (directory / 'split_documents.json').write_text(json.dumps(dict(train=['2_1'], dev=['37_1'], test=['1_1'])), encoding='utf-8')
         (directory / 'metrics_best.json').write_text(json.dumps(dict(epoch=2, test=evaluate(rows),
-                                        upstream_test=dict(p=0.0, r=0.0, f1=0.0))))
+                                        upstream_test=dict(p=0.0, r=0.0, f1=0.0))), encoding='utf-8')
         return card
 
     def test_complete_run_and_best_epoch_guards(self):
@@ -49,7 +49,7 @@ class ExistenceTests(unittest.TestCase):
             self.assertTrue(result['complete'])
             self.assertEqual(result['metrics']['all']['existence']['f1'], 1.0)
             path = directory / 'test_best.jsonl'
-            path.write_text(path.read_text().replace('"epoch": 2', '"epoch": 3'))
+            path.write_text(path.read_text(encoding='utf-8').replace('"epoch": 2', '"epoch": 3'), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'Mixed epoch'):
                 score_run(directory)
 
@@ -58,7 +58,7 @@ class ExistenceTests(unittest.TestCase):
             directory = Path(temporary)
             card = self.fixture(directory)
             card.update(status='paused', completed_epoch=2)
-            (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(card))
+            (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(card), encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'incomplete'):
                 score_run(directory)
             self.assertFalse(score_run(directory, allow_partial=True)['complete'])

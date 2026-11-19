@@ -49,11 +49,11 @@ class MemoryStore:
 def stage(directory, epoch):
     card = dict(completed_epoch=epoch, epochs=30, best_epoch=epoch,
                 best_checkpoint=str(directory / 'best_epoch{}.pt'.format(epoch)))
-    (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(card))
+    (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(card), encoding='utf-8')
     (directory / 'last.pt').write_bytes(('complete-state-epoch-' + str(epoch)).encode())
     (directory / 'best_epoch{}.pt'.format(epoch)).write_bytes(b'best-state')
     for name in ('test_best.jsonl', 'metrics_best.json', 'split_documents.json'):
-        (directory / name).write_text('{}')
+        (directory / name).write_text('{}', encoding='utf-8')
 
 
 class DurabilityTests(unittest.TestCase):

@@ -47,6 +47,23 @@ Số nhóm lấy từ **test của checkpoint epoch 22 chọn trên dev**, sau k
 
 Test có **10.319 cặp** trên **47 tài liệu**: 1.553 intra (275 dương), 8.766 inter (575 dương). Existence có TP/FP/FN intra = **152/48/123**, inter = **231/356/344**, tổng = **383/404/467**. Khác biệt chiều làm 20 dự đoán đúng existence bị tính FN trong metric upstream; existence all cao hơn **1.89 điểm F1** trên cùng dự đoán, không phải một lần train khác.
 
+### Dev existence bổ sung cho G1 (epoch 22)
+
+Log GPU chỉ lưu dev metric đã gộp theo chiều, không có raw dev predictions để suy ngược existence. Vì vậy đã nạp **best_epoch22.pt** và chạy dev bổ sung trên CPU, không train lại hoặc chọn checkpoint mới.
+
+| Tập / nguồn, cùng checkpoint epoch 22 | Tài liệu / cặp / cặp dương | Intra F1 (%) | Inter F1 (%) | All P / R / F1 (%) |
+| --- | --- | ---: | ---: | --- |
+| Dev topic 37/41 — suy luận bổ sung CPU | 25 / 9.514 / 545 | **48.87** | **29.06** | 26.91 / 43.85 / **33.36** |
+| Test KFold tài liệu — dự đoán gốc GPU | 47 / 10.319 / 850 | **64.00** | **39.76** | 48.67 / 45.06 / **46.79** |
+
+Dev existence TP/FP/FN intra = **76/59/100**, inter = **163/590/206**, tổng = **239/649/306**. Metric nhạy chiều dev tính lại trên CPU là P/R/F1 **26.832018/43.669725/33.240223%**, khớp aggregate GPU gốc tới sai số float <1e-12; có một dự đoán dương sai chiều trên dev. Không có raw dev GPU để khẳng định hai thiết bị trùng từng cặp.
+
+Môi trường bổ sung: Python 3.10.12, torch 1.13.1+cpu, transformers 4.30.2, PyG 2.1.0, 2 CPU threads. BERT-base dựng từ config lưu trong score, nạp strict toàn bộ weights, eval/no_grad. Hai lệnh cấp phát `.cuda()` trong `CGE.group` được chuyển sang input device **trong bộ nhớ**, giữ nguyên phép tính; test đối chiếu với hàm upstream đạt. Hash checkpoint khớp snapshot, cả 9.514 candidate/gold khớp pickle dev ghim; 12 hash source train không đổi. Đây là phép đo CPU bổ sung với khác biệt môi trường được ghi rõ, không phải raw dev GPU gốc.
+
+[Raw dev predictions](../../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.jsonl), [score và cấu hình](../../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.score.json), [audit bổ sung](../../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.audit.json); lệnh tái tạo có trong README evidence.
+
+Quan sát cho G1: existence all trên dev tách topic thấp hơn test KFold tài liệu khoảng **13.44 điểm F1** ở phép đo này. DiffusECI có hướng chia ngược lại: dev KFold khoảng 63.25% theo metric upstream, test topic 37/41 khoảng 40.41% existence ([báo cáo DiffusECI, nguồn 1](reproduce_diffusECI.md)). Hai run gợi ý cần kiểm soát topic leakage khi chốt split benchmark; chúng không phải ablation có kiểm soát. Khác dữ liệu/nhãn, độ đo và môi trường không cho phép quy toàn bộ chênh lệch cho split hoặc xếp hạng hai mô hình từ các số này.
+
 Gộp độc lập `gold_bin=int(gold!=0)`, `pred_bin=int(pred!=0)`. Với lớp nhân quả, P=TP/(TP+FP), R=TP/(TP+FN), F1=2TP/(2TP+FP+FN); mẫu số 0 trả 0. Ví dụ gold=1,pred=2 là TP existence, còn `transfor3to2` đổi pred thành 0 và tạo FN. Cả hai số phải tính từ cùng raw predictions, không suy existence từ log P/R/F1 tổng hợp. Xem [EXISTENCE.md](../../models/ilif/EXISTENCE.md).
 
 ## 4. Bằng chứng cũ và giới hạn suy luận
@@ -73,7 +90,7 @@ Snapshot giữ hai session trong run card: epoch 1 tại `20643d3`, sau đó res
 
 7. **Phiên bản thư viện/phần cứng. [Đã xác nhận môi trường được ghi; độ nhạy chưa đo]** Run card ghi Python 3.7.16, torch 1.13.1+cu117, PyG 2.1.0, CUDA 11.7 và T4. Snapshot không có pip freeze toàn bộ phụ thuộc. Chưa chạy đối chứng nhiều GPU/phiên bản nên không quy một mức chênh cụ thể cho phần cứng hoặc khẳng định toàn bộ môi trường giống máy tác giả.
 
-8. **Checkpoint và resume. [Đã kiểm cơ chế CPU; có artifact GPU sau resume]** CPU test có dropout khớp từng tensor khi khôi phục model/optimizer/scheduler/RNG. Run T4 tiếp tục từ epoch 1 và có dự đoán/metrics đủ epoch 1–30; snapshot cuối chứa last và best. Không khẳng định run GPU resume trùng bit với một run liên tục khi chưa có đối chứng. Checksum của binary được kiểm, chưa nạp lại weights để chạy inference độc lập trong lần audit này.
+8. **Checkpoint và resume. [Đã kiểm cơ chế CPU; có artifact GPU sau resume]** CPU test có dropout khớp từng tensor khi khôi phục model/optimizer/scheduler/RNG. Run T4 tiếp tục từ epoch 1 và có dự đoán/metrics đủ epoch 1–30; snapshot cuối chứa last và best. Không khẳng định run GPU resume trùng bit với một run liên tục khi chưa có đối chứng. Best weights đã được nạp strict để suy luận dev bổ sung trên CPU; chưa có lần inference GPU độc lập trong audit này.
 
 Đã quan sát chênh lệch all **−15.71 điểm F1** với mốc paper và chênh lệch do hai cách tính metric **+1.89 điểm F1** trên cùng dự đoán. Chưa có ablation để phân bổ phần chênh với paper cho từng nguyên nhân còn lại; giữ các giả thuyết tách khỏi kết luận thực nghiệm.
 

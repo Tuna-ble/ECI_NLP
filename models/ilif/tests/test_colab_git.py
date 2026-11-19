@@ -16,7 +16,7 @@ from unittest.mock import patch
 class ColabGitTests(unittest.TestCase):
     def bootstrap(self):
         path = Path(__file__).resolve().parents[1] / 'colab_reproduce.ipynb'
-        cells = json.loads(path.read_text())['cells']
+        cells = json.loads(path.read_text(encoding='utf-8'))['cells']
         code = next(''.join(c['source']) for c in cells if c['cell_type'] == 'code'
                     and 'def clone_private_repo' in ''.join(c['source']))
         tree = ast.parse(code)

@@ -205,5 +205,37 @@
     }
   },
   "evidence": "runs/evidence/ilif_repro_fold1/audit.json",
-  "snapshot_sha256": "f57d0e84f23215f6cd64678af705b83d8ae612ce1fece2ebe54d8011b0639e79"
+  "snapshot_sha256": "f57d0e84f23215f6cd64678af705b83d8ae612ce1fece2ebe54d8011b0639e79",
+  "supplemental_dev": {
+    "epoch": 22,
+    "device": "cpu",
+    "existence": {
+      "intra": {
+        "tp": 76,
+        "fp": 59,
+        "fn": 100,
+        "precision": 0.562962962962963,
+        "recall": 0.4318181818181818,
+        "f1": 0.4887459807073955
+      },
+      "inter": {
+        "tp": 163,
+        "fp": 590,
+        "fn": 206,
+        "precision": 0.21646746347941567,
+        "recall": 0.44173441734417346,
+        "f1": 0.2905525846702317
+      },
+      "all": {
+        "tp": 239,
+        "fp": 649,
+        "fn": 306,
+        "precision": 0.26914414414414417,
+        "recall": 0.43853211009174314,
+        "f1": 0.3335659455687369
+      }
+    },
+    "evidence": "runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.score.json",
+    "method": "Supplemental CPU inference; does not replace original GPU run metrics"
+  }
 }

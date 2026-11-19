@@ -1,5 +1,9 @@
 # Phần gốc và phần tự viết — TV2
 
+## Sửa theo review PR #19 (19/11/2026)
+
+Bỏ AGENTS.md gốc khỏi Git, giữ file và quy tắc riêng của TV2 ở local qua Git info/exclude (không áp đặt cho các thành viên khác). Thêm `runs/evidence/** -text` để giữ byte khi checkout Windows. Sửa UTF-8 trong test và `weights_only=False` cho checkpoint tự tạo trong test; không viết lại commit cũ `5dc08db`, các commit mới theo `loại(phạm_vi): ...`. Giữ ram_gb là dung lượng RAM, không gọi peak. Thêm suy luận dev CPU từ best epoch 22 và raw evidence: existence F1 48.87/29.06/33.36%; aggregate upstream dev khớp run GPU gốc. Adapter cấp phát CPU chỉ áp dụng trong bộ nhớ, không sửa source train/upstream hoặc số liệu test cũ.
+
 ## W2-TV2-01/03/04 — nghiệm thu thực nghiệm (19/11/2026)
 
 TV2 chạy đủ 30 epoch T4, fold 1 seed 209 trên source `5dc08db`, resume từ epoch 1 của `20643d3`; best epoch 22 theo dev. Đã tải snapshot/receipt Drive, kiểm SHA256/MD5/size và cả 30 tập candidate/gold với pickle tác giả. Thêm script tự viết `verify_reproduce_evidence.py` (AI hỗ trợ) cho audit CPU, không sửa source model/train/scorer trong run. Lưu raw predictions, log/card/split/metrics, audit và hash vào `runs/evidence/ilif_repro_fold1/`; checkpoint binary giữ trên Drive. Run card bàn giao `runs/ilif_repro_fold1.yaml`, báo cáo cuối `report/sections/reproduce_ilif.md`: existence F1 64.00/39.76/46.79%, upstream nhạy chiều 61.67/38.09/44.90%. Điều kiện thực nghiệm đã kiểm trước mở PR; chưa merge, không tự ghi Done. Các mục “nháp/chưa chạy” bên dưới là lịch sử chuẩn bị.
