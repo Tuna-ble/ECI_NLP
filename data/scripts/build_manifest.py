@@ -3,7 +3,7 @@
     python -m data.scripts.build_manifest --esc-version v1.5   # -> data/manifest/          (main manifest)
     python -m data.scripts.build_manifest --esc-version v0.9   # -> data/checks/manifest_v0.9/  (pair-rule check only)
 
-Draft rules of manifest v0.2 (fold assignment is NOT final, see data/README.md):
+Rules of manifest v1.0 (frozen at G1, see data/README.md):
 - event   = markable ACTION_* / NEG_ACTION_* with at least one token_anchor; span = first..last anchor (inclusive)
 - pairs   = every unordered pair of events in a document, e1 before e2
 - label   = 1 iff the two events are joined (either direction) by a causal link (relType PRECONDITION or
@@ -34,7 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from common import manifest_io
 
-MANIFEST_VERSION = "0.2"
+MANIFEST_VERSION = "1.0"
 CAUSAL_RELTYPES = ("PRECONDITION", "FALLING_ACTION")
 EVENT_TAG_PREFIXES = ("ACTION_", "NEG_ACTION_")
 N_DEV_TOPICS = 2

@@ -1,6 +1,6 @@
 # Dữ liệu — EventStoryLine (ESC)
 
-Chủ sở hữu: **TV4**. Manifest hiện tại: **v0.2 (nháp)**, sinh từ ESC v1.5. Đóng băng ở G1 thành v1.0.
+Chủ sở hữu: **TV4**. Manifest hiện tại: **v1.0 (đóng băng ở G1, 20/11/2026)**, sinh từ ESC v1.5. Mọi thay đổi theo quy trình contract-change (`docs/contracts.md` mục 10). Bản kiểm tra `data/checks/manifest_v0.9/` giữ v0.2.
 
 ## 1. Nguồn và cách tải
 
@@ -48,7 +48,7 @@ Chỉ ghi những gì đọc được trong repo ESC (README gốc, `annotated_d
   bản v1.5 chỉ có `event_mentions_extended/`. Script tải `event_mentions_extended/` (thư mục mã DiffusECI đọc) để lấy
   nhãn cho manifest, xem mục 3.
 
-## 3. Manifest v0.2 — quy tắc đang dùng
+## 3. Manifest v1.0 — quy tắc đã đóng băng
 
 ```bash
 python -m data.scripts.build_manifest --esc-version v0.9   # -> data/checks/manifest_v0.9/  (chỉ để kiểm tra, Tuần 2)
@@ -61,7 +61,7 @@ python -m data.scripts.build_manifest --esc-version v1.5 --no-tab --out <thư m�
 Mỗi thư mục output gồm `documents.jsonl`, `pairs.jsonl`, `splits.json`, `VERSION`, `SHA256SUMS`, `stats.json`, `STATS.md`.
 Kết quả sinh ra là tất định: chạy lại phải cho đúng `SHA256SUMS`.
 
-| Mục | Quy tắc v0.2 | Trạng thái |
+| Mục | Quy tắc v1.0 | Trạng thái |
 |---|---|---|
 | `doc_id` | thuộc tính `doc_name` bỏ đuôi `.xml`, vd. `1_10ecbplus` | chốt |
 | `topic` | tên thư mục topic, dạng chuỗi | chốt |
@@ -70,8 +70,8 @@ Kết quả sinh ra là tất định: chạy lại phải cho đúng `SHA256SUM
 | Span | `token_start` = anchor đầu, `token_end` = anchor cuối (inclusive); `trigger` = các token anchor nối bằng dấu cách | 30 sự kiện có anchor không liền nhau, vd. `3_1ecbplus` e1: trigger "Pulls On", span "Pulls Gun On" |
 | `event_id` | `e1, e2, …` theo thứ tự `(sent_id, token_start, token_end, m_id)` | chốt |
 | Cặp ứng viên | **mọi** cặp sự kiện trong cùng tài liệu | khớp cả DiffusECI và iLIF trên v0.9. Có 261 cặp khác nhãn iLIF (mục 4) |
-| Nhãn | `label = 1` khi hai sự kiện được nối (không xét chiều) bởi quan hệ `relType` ∈ {PRECONDITION, FALLING_ACTION} từ **một trong hai nguồn**, giống reader của DiffusECI (`diffus_ie/data_modules/data_reader.py`): (1) PLOT_LINK trong file XML; (2) dòng trong file `.tab` cùng tên (`data/raw/esc_<v>_tab/<topic>/<doc>.tab`), tức PLOT_LINK đã mở rộng theo đồng tham chiếu ECB+. Mention trong `.tab` (danh sách `t_id` nối bằng `_`) khớp với sự kiện đầu tiên (thứ tự XML) có đúng danh sách `t_id` của `token_anchor`; dòng không khớp bị bỏ và đếm trong `tab_lines_skipped_not_event_pair`. v1.5 gồm cả link `experts` và `crowd` (TV4 quyết định 08/11/2026). `relType` rỗng (XML) hoặc `null` (`.tab`) → không tính | v0.2 (16/11/2026); xem mục 4 |
-| `source` | chỉ có ở cặp `label = 1`: `"xml"` nếu có PLOT_LINK trong XML, ngược lại `"tab"` (chỉ có nhờ mở rộng đồng tham chiếu). Trường tùy chọn, `common/manifest_io.py` kiểm tra | v0.2 |
+| Nhãn | `label = 1` khi hai sự kiện được nối (không xét chiều) bởi quan hệ `relType` ∈ {PRECONDITION, FALLING_ACTION} từ **một trong hai nguồn**, giống reader của DiffusECI (`diffus_ie/data_modules/data_reader.py`): (1) PLOT_LINK trong file XML; (2) dòng trong file `.tab` cùng tên (`data/raw/esc_<v>_tab/<topic>/<doc>.tab`), tức PLOT_LINK đã mở rộng theo đồng tham chiếu ECB+. Mention trong `.tab` (danh sách `t_id` nối bằng `_`) khớp với sự kiện đầu tiên (thứ tự XML) có đúng danh sách `t_id` của `token_anchor`; dòng không khớp bị bỏ và đếm trong `tab_lines_skipped_not_event_pair`. v1.5 gồm cả link `experts` và `crowd` (TV4 quyết định 08/11/2026). `relType` rỗng (XML) hoặc `null` (`.tab`) → không tính | v1.0 (quy tắc từ v0.2, 16/11/2026); xem mục 4 |
+| `source` | chỉ có ở cặp `label = 1`: `"xml"` nếu có PLOT_LINK trong XML, ngược lại `"tab"` (chỉ có nhờ mở rộng đồng tham chiếu). Trường tùy chọn, `common/manifest_io.py` kiểm tra | v1.0 |
 | Dev | 2 topic cuối theo thứ tự số: 37, 41 | chốt theo Khối A; các repo chia khác, xem mục 5 |
 | 5 fold | 20 topic còn lại theo thứ tự số, mỗi fold 4 topic liên tiếp; train = 16 topic còn lại (xem `STATS.md`) | chốt theo Khối A; các repo chia khác, xem mục 5 |
 | `llm_subset` | Toàn bộ test fold 1: 52 tài liệu, 12.685 cặp. Danh sách theo thứ tự xáo trộn seed 42 | TV4 chốt ngày 20/11/2026 (thay tập con 1 tài liệu chọn ngày 19/11) |
