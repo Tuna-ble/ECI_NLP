@@ -93,6 +93,42 @@ class ResumeTests(unittest.TestCase):
             self.assertEqual(a['weight_decay'], b['weight_decay'])
             self.assertEqual(a.get('lr'), b.get('lr'))
 
+    def test_model_optimizer_rng_survive_verified_snapshot_restore(self):
+        import json
+        from models.ilif.tests.test_durable_checkpoints import MemoryStore
+        from models.ilif.scripts.durable_checkpoints import publish, restore_latest
+        self.seed()
+        model, optimizer, scheduler = self.build()
+        for _ in range(4):
+            self.step(model, optimizer, scheduler)
+        expected = {k: v.clone() for k, v in model.state_dict().items()}
+        self.seed()
+        model, optimizer, scheduler = self.build()
+        for _ in range(2):
+            self.step(model, optimizer, scheduler)
+        with tempfile.TemporaryDirectory() as source, tempfile.TemporaryDirectory() as destination:
+            directory = Path(source)
+            atomic_save(torch, directory / 'last.pt', dict(model=model.state_dict(),
+                        optimizer=optimizer.state_dict(), scheduler=scheduler.state_dict(), rng=rng_state(torch, np)))
+            atomic_save(torch, directory / 'best_epoch2.pt', dict(model=model.state_dict()))
+            (directory / 'ilif_repro_fold1.yaml').write_text(json.dumps(dict(completed_epoch=2,
+                        best_checkpoint=str(directory / 'best_epoch2.pt'))))
+            for name in ('test_best.jsonl', 'metrics_best.json', 'split_documents.json'):
+                (directory / name).write_text('{}')
+            store = MemoryStore()
+            publish(store, directory, 2)
+            self.assertEqual(restore_latest(store, Path(destination))['epoch'], 2)
+            model, optimizer, scheduler = self.build()
+            saved = torch.load(str(Path(destination) / 'last.pt'), map_location='cpu')
+            model.load_state_dict(saved['model'])
+            optimizer.load_state_dict(saved['optimizer'])
+            scheduler.load_state_dict(saved['scheduler'])
+            restore_rng(torch, np, saved['rng'])
+            for _ in range(2):
+                self.step(model, optimizer, scheduler)
+        for name, value in model.state_dict().items():
+            self.assertTrue(torch.equal(value, expected[name]), name)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -12,6 +12,8 @@ import random
 import subprocess
 import sys
 import time
+from urllib.request import Request, urlopen
+from urllib.parse import urlparse
 
 from models.ilif.adapters.merge_labels import evaluate
 from models.ilif.scripts.prepare_data import HASHES, COMMIT
@@ -25,8 +27,26 @@ def atomic_json(path, value):
 
 def atomic_save(torch, path, value):
     temporary = path.with_suffix(path.suffix + '.tmp')
-    torch.save(value, str(temporary))
+    with temporary.open('wb') as handle:
+        torch.save(value, handle)
+        handle.flush()
+        os.fsync(handle.fileno())
     temporary.replace(path)
+
+
+def confirm_remote_epoch(epoch):
+    endpoint = os.environ.get('ILIF_DURABILITY_URL', '')
+    parsed = urlparse(endpoint)
+    key = os.environ.get('ILIF_DURABILITY_KEY', '')
+    if parsed.scheme != 'http' or parsed.hostname != '127.0.0.1' or parsed.path != '/publish' or not key:
+        raise RuntimeError('Verified checkpoint supervisor is not configured')
+    request = Request(endpoint, data=json.dumps(dict(epoch=epoch)).encode(),
+                      headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'}, method='POST')
+    with urlopen(request, timeout=3600) as response:
+        receipt = json.load(response)
+    if receipt.get('epoch') != epoch or not receipt.get('receipt_id'):
+        raise RuntimeError('Invalid remote checkpoint acknowledgment')
+    return receipt
 
 
 def rng_state(torch, np):
@@ -79,6 +99,7 @@ def main():
     parser.add_argument('--cache-path', type=Path, required=True)
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--local-checkpoints', action='store_true', help='Local staging with mandatory Drive API confirmation')
     parser.add_argument('--stop-after-epoch', type=int, help='Pause for a resume check; scheduler still targets --epochs')
     cli = parser.parse_args()
     if cli.epochs < 1 or (cli.stop_after_epoch is not None and not 1 <= cli.stop_after_epoch <= cli.epochs):
@@ -87,13 +108,20 @@ def main():
     if not os.environ.get('ECI_DRIVE_DIR'):
         parser.error('Set ECI_DRIVE_DIR')
     drive = Path(os.environ['ECI_DRIVE_DIR']).resolve()
-    if drive not in output.parents:
-        parser.error('output-dir must be below ECI_DRIVE_DIR')
+    if not cli.local_checkpoints:
+        parser.error('Use the verified Colab supervisor; direct DriveFS checkpoints are disabled')
+    local_root = os.environ.get('ILIF_LOCAL_ROOT')
+    if not local_root or Path(local_root).resolve() not in output.parents or drive in output.parents:
+        parser.error('Checkpoints must be in the supervisor local staging directory, outside Drive mount')
+    if not os.environ.get('ILIF_DURABILITY_URL') or not os.environ.get('ILIF_DURABILITY_KEY'):
+        parser.error('Start via the verified checkpoint supervisor')
     if cli.resume:
         if not (output / 'last.pt').is_file():
             parser.error('--resume requires last.pt in the existing output-dir')
     else:
-        output.mkdir(parents=True, exist_ok=False)
+        output.mkdir(parents=True, exist_ok=True)
+        if any(p.name != 'supervisor.log' for p in output.iterdir()):
+            parser.error('New local run must be empty except supervisor.log')
     card_path = output / 'ilif_repro_fold{}.yaml'.format(cli.fold)
     card = json.loads(card_path.read_text()) if cli.resume and card_path.is_file() else dict(
         model='ilif', setting='original', data='esc_v0.9', upstream_commit=COMMIT,
@@ -184,6 +212,10 @@ def main():
             optimizer.load_state_dict(saved['optimizer'])
             scheduler.load_state_dict(saved['scheduler'])
             progress = saved['progress']
+            best_name = Path(progress['best_checkpoint']).name
+            if not best_name.startswith('best_epoch') or not (output / best_name).is_file():
+                raise ValueError('Restored snapshot lacks its best checkpoint')
+            progress['best_checkpoint'] = str(output / best_name)
             if cli.stop_after_epoch is not None and cli.stop_after_epoch <= progress['completed_epoch']:
                 raise ValueError('stop-after-epoch is already completed; remove it to continue')
             restore_rng(torch, np, saved['rng'])
@@ -250,8 +282,15 @@ def main():
             atomic_json(output / ('epoch{}.metrics.json'.format(epoch)), dict(
                         upstream_train=[float(x) for x in train[:4]],
                         upstream_valid=[float(x) for x in valid[:4]], test=evaluate(rows)))
+            card['status'] = ('completed' if epoch == cli.epochs else
+                              'paused' if cli.stop_after_epoch is not None and epoch >= cli.stop_after_epoch else 'running')
+            card['checkpoint_storage'] = 'local staging; resume authority is verified Drive API receipt'
             atomic_json(card_path, card)
-            logging.info('Epoch %s END; dev F1 %.6f; best epoch %s', epoch, valid[3], progress['best_epoch'])
+            receipt = confirm_remote_epoch(epoch)
+            card.update(durable_epoch=epoch, durable_receipt=receipt['receipt_id'])
+            atomic_json(card_path, card)
+            logging.info('Epoch %s DURABLE; dev F1 %.6f; best epoch %s; receipt %s',
+                         epoch, valid[3], progress['best_epoch'], receipt['receipt_id'])
             if cli.stop_after_epoch is not None and epoch >= cli.stop_after_epoch:
                 break
         card.update(progress)
