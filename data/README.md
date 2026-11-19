@@ -115,8 +115,8 @@ mở rộng theo đồng tham chiếu ECB+). TV1 phát hiện khi làm adapter (
 thiếu khoảng 80% cặp inter.
 
 **Kiểm tra quy tắc tạo cặp (W2-TV4-03):** `data/checks/report.md`, sinh bằng
-`python -m data.scripts.check_pairs --manifest data/checks/manifest_v0.9 --repo diffusECI=data/checks/diffusECI_pairs_fold1.jsonl --repo ilif=ilif_pairs_fold1.jsonl --out data/checks/report.md`.
-Thay `ilif_pairs_fold1.jsonl` bằng đường dẫn bản chuẩn hóa của TV2, SHA256 bắt đầu bằng `b32dd1875033`.
+`python -m data.scripts.check_pairs --manifest data/checks/manifest_v0.9 --repo diffusECI=data/checks/diffusECI_pairs_fold1.jsonl --repo ilif=data/checks/ilif_pairs_fold1.jsonl --out data/checks/report.md`.
+File iLIF là bản chuẩn hóa TV2 bàn giao (`data/checks/ilif_handoff.md`), SHA256 bắt đầu bằng `b32dd1875033`.
 - DiffusECI: **KHỚP** trên v0.9. 70.634 dòng của repo = 70.579 cặp không chiều + 55 cặp xuất hiện hai chiều
   (`duplicate_rows`); 70.579 cặp chung, `only_repo` = 0, `only_manifest` = 0, `label_agree` = 70.579.
 - Cặp dương của repo: 1.764 intra / 3.841 inter, bằng manifest v0.9.
