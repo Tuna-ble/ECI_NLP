@@ -1,5 +1,5 @@
 # Reproduce DiffusECI on ESC v0.9, fold 1 (W2-TV1-01). Format: runs/TEMPLATE.yaml (docs/contracts.md section 6).
-# Training finished (4 sessions, exit 0); per-pair test predictions done 2026-11-17 (runs/evidence/diffusECI_repro_fold1/).
+# Training finished (4 sessions, exit 0); per-pair predictions: test 2026-11-17 (TV1), dev 2026-11-19 (TV4) (runs/evidence/diffusECI_repro_fold1/).
 # Sources: Kaggle notebook diffuseci-fold0, Versions 1-4, cell 6 output (run_meta.txt of all 4 sessions, tail of train.log);
 # prediction session: TV1's notebook diffuseci-fold0 4e7572 (TASK='predict', SPLITS='test', repo 316dfac), files in runs/evidence/.
 model: diffusECI
@@ -12,7 +12,8 @@ seed: 1741                     # main.py:59
 hardware: {gpu: "Tesla T4 15360 MiB (machine has 2 x T4, --devices 0 uses one)", ram_gb: null, platform: "Kaggle"}   # machine RAM not recorded; peak used 19.7 GB (session 2)
 time: {train_min: 2173, infer_min: 9.8}   # train: 589 + 533 + 545 + 506 min = 36.2 h wall time, incl. dev validation every epoch and the final test of session 4; infer: predict_pairs.py on test (9,514 pairs, DDIM 100 steps, T4), 10.1 min incl. loading
 params: {total: 433267714, trainable: 433267714}   # = Lightning summary 1,733.071 MB / 4 bytes; encoder 355,359,744 + diffusion 69,514,240 + proj 6,293,504 + predictor 2,100,226 (counted by building DiffusIEModel with the roberta-large config)
-peak_vram_gb: 14.53            # 14,877 MiB (sessions 2-4); session 1 14,687 MiB
+peak_vram_gb: 14.53            # 14,877 MiB (sessions 2-4); session 1 14,687 MiB. Measured with nvidia-smi memory.used every 10 s
+                               # (run_fold.sh), not torch.cuda.max_memory_allocated as sprint 2 asks; cannot be re-measured
 checkpoint: "Kaggle output of notebook diffuseci-fold0, Version 4 (TV4): /kaggle/working/ECI_NLP/diffusECI/runs/v0.9_intra_inter_fold0/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=17-hp_metric=0.63.ckpt (best, weights only, 1,733,259,337 bytes); last.ckpt (full state, 4,889,296,412 bytes)"
 log: "same run dir: train.log, run_meta.txt, gpu_mem_s<N>.csv, ram_mem_s<N>.csv"
 llm: null
@@ -32,6 +33,13 @@ results:                       # repo metric (+1 smoothing, trainer.py:121-136);
     inter: {p: 0.3521, r: 0.4704, f1: 0.4028, tp: 175, n_pred: 497, n_gold: 372, n: 8166}
     repo_metric_f1_all: 0.4051282051282052   # same predictions, +1 smoothing: identical to test_f1 printed by main.py
     files: runs/evidence/diffusECI_repro_fold1/
+  dev_per_pair:                # same checkpoint (epoch 17) on the 47 KFold dev docs of fold 0; 10,876 examples -> 10,864 pairs
+    all:   {p: 0.6093, r: 0.6556, f1: 0.6316, tp: 613, n_pred: 1006, n_gold: 935, n: 10864}
+    intra: {p: 0.6688, r: 0.6582, f1: 0.6635, tp: 208, n_pred: 311, n_gold: 316, n: 1836}
+    inter: {p: 0.5827, r: 0.6543, f1: 0.6164, tp: 405, n_pred: 695, n_gold: 619, n: 9028}
+    repo_metric_f1_all: 0.6297435897435897   # same predictions, +1 smoothing; train log had 0.6325 at epoch 17 (DDIM sampling noise)
+    infer_min: 10.3            # Kaggle T4, run by TV4 (notebook TASK='predict', SPLITS='dev', repo tv1/w3-predict-notebook)
+    files: runs/evidence/diffusECI_repro_fold1/ (diffusECI_repro_dev.jsonl, .score.json, pairs_dev.jsonl.summary.json)
 notes: >-
   roberta-large; effective batch 16 (8x2 grad-accum); paper says base / batch 32 (code and params.log use large / 16).
   mode intra_inter (--intra --inter), roberta-large, hyper-parameters of params.log:28-35 (scripts/run_fold.sh),
