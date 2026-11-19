@@ -1,0 +1,154 @@
+{
+  "epoch": 22,
+  "split": "dev",
+  "documents": 25,
+  "metrics": {
+    "intra": {
+      "pairs": 1348,
+      "existence": {
+        "tp": 76,
+        "fp": 59,
+        "fn": 100,
+        "precision": 0.562962962962963,
+        "recall": 0.4318181818181818,
+        "f1": 0.4887459807073955
+      },
+      "upstream_direction_sensitive": {
+        "tp": 76,
+        "fp": 59,
+        "fn": 100,
+        "precision": 0.562962962962963,
+        "recall": 0.4318181818181818,
+        "f1": 0.4887459807073955
+      }
+    },
+    "inter": {
+      "pairs": 8166,
+      "existence": {
+        "tp": 163,
+        "fp": 590,
+        "fn": 206,
+        "precision": 0.21646746347941567,
+        "recall": 0.44173441734417346,
+        "f1": 0.2905525846702317
+      },
+      "upstream_direction_sensitive": {
+        "tp": 162,
+        "fp": 590,
+        "fn": 207,
+        "precision": 0.2154255319148936,
+        "recall": 0.43902439024390244,
+        "f1": 0.28902765388046386
+      }
+    },
+    "all": {
+      "pairs": 9514,
+      "existence": {
+        "tp": 239,
+        "fp": 649,
+        "fn": 306,
+        "precision": 0.26914414414414417,
+        "recall": 0.43853211009174314,
+        "f1": 0.3335659455687369
+      },
+      "upstream_direction_sensitive": {
+        "tp": 238,
+        "fp": 649,
+        "fn": 307,
+        "precision": 0.26832018038331457,
+        "recall": 0.43669724770642204,
+        "f1": 0.3324022346368715
+      }
+    }
+  },
+  "checkpoint_sha256": "e2b769ee921a37ac35130679e04e64152419d96ef6e31f307ed2d4320b0bde77",
+  "predictions_sha256": "7ef9ec52e60bd0ae6c4b9f5c5ed2cecc050edf911cf4f37a53d07474d199250b",
+  "environment": {
+    "python": "3.10.12",
+    "torch": "1.13.1+cpu",
+    "pyg": "2.1.0",
+    "transformers": "4.30.2"
+  },
+  "device": "cpu",
+  "bert_config": {
+    "return_dict": true,
+    "output_hidden_states": false,
+    "output_attentions": false,
+    "torchscript": false,
+    "torch_dtype": null,
+    "use_bfloat16": false,
+    "tf_legacy_loss": false,
+    "pruned_heads": {},
+    "tie_word_embeddings": true,
+    "is_encoder_decoder": false,
+    "is_decoder": false,
+    "cross_attention_hidden_size": null,
+    "add_cross_attention": false,
+    "tie_encoder_decoder": false,
+    "max_length": 20,
+    "min_length": 0,
+    "do_sample": false,
+    "early_stopping": false,
+    "num_beams": 1,
+    "num_beam_groups": 1,
+    "diversity_penalty": 0.0,
+    "temperature": 1.0,
+    "top_k": 50,
+    "top_p": 1.0,
+    "typical_p": 1.0,
+    "repetition_penalty": 1.0,
+    "length_penalty": 1.0,
+    "no_repeat_ngram_size": 0,
+    "encoder_no_repeat_ngram_size": 0,
+    "bad_words_ids": null,
+    "num_return_sequences": 1,
+    "chunk_size_feed_forward": 0,
+    "output_scores": false,
+    "return_dict_in_generate": false,
+    "forced_bos_token_id": null,
+    "forced_eos_token_id": null,
+    "remove_invalid_values": false,
+    "exponential_decay_length_penalty": null,
+    "suppress_tokens": null,
+    "begin_suppress_tokens": null,
+    "architectures": null,
+    "finetuning_task": null,
+    "id2label": {
+      "0": "LABEL_0",
+      "1": "LABEL_1"
+    },
+    "label2id": {
+      "LABEL_0": 0,
+      "LABEL_1": 1
+    },
+    "tokenizer_class": null,
+    "prefix": null,
+    "bos_token_id": null,
+    "pad_token_id": 0,
+    "eos_token_id": null,
+    "sep_token_id": null,
+    "decoder_start_token_id": null,
+    "task_specific_params": null,
+    "problem_type": null,
+    "_name_or_path": "",
+    "transformers_version": "4.30.2",
+    "vocab_size": 30522,
+    "hidden_size": 768,
+    "num_hidden_layers": 12,
+    "num_attention_heads": 12,
+    "hidden_act": "gelu",
+    "intermediate_size": 3072,
+    "hidden_dropout_prob": 0.1,
+    "attention_probs_dropout_prob": 0.1,
+    "max_position_embeddings": 512,
+    "type_vocab_size": 2,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-12,
+    "position_embedding_type": "absolute",
+    "use_cache": true,
+    "classifier_dropout": null,
+    "model_type": "bert"
+  },
+  "seconds": 57.76272859100027,
+  "method": "Supplemental CPU inference; strict checkpoint load; CGE group CUDA allocations moved to input device in memory; no source edits"
+}
