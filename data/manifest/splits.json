@@ -1209,7 +1209,9 @@
  ],
  "llm_subset": {
   "fold": 1,
-  "docs": [],
+  "docs": [
+   "1_19ecbplus"
+  ],
   "selection_seed": 42
  }
 }

@@ -53,6 +53,7 @@ Chỉ ghi những gì đọc được trong repo ESC (README gốc, `annotated_d
 ```bash
 python -m data.scripts.build_manifest --esc-version v0.9   # -> data/checks/manifest_v0.9/  (chỉ để kiểm tra, Tuần 2)
 python -m data.scripts.build_manifest --esc-version v1.5   # -> data/manifest/ (chạy sau v0.9 để có cột so sánh)
+python -m data.scripts.select_llm_subset --manifest data/manifest --fold 1 --seed 42 --max-requests 2637 --requests-per-pair 6.495 --write
 python -m common.manifest_io data/manifest                 # kiểm tra schema
 python -m data.scripts.build_manifest --esc-version v1.5 --no-tab --out <thư mục tạm>   # nhãn chỉ từ XML (v0.1), để so
 ```
@@ -73,9 +74,13 @@ Kết quả sinh ra là tất định: chạy lại phải cho đúng `SHA256SUM
 | `source` | chỉ có ở cặp `label = 1`: `"xml"` nếu có PLOT_LINK trong XML, ngược lại `"tab"` (chỉ có nhờ mở rộng đồng tham chiếu). Trường tùy chọn, `common/manifest_io.py` kiểm tra | v0.2 |
 | Dev | 2 topic cuối theo thứ tự số: 37, 41 | chốt theo Khối A; các repo chia khác, xem mục 5 |
 | 5 fold | 20 topic còn lại theo thứ tự số, mỗi fold 4 topic liên tiếp; train = 16 topic còn lại (xem `STATS.md`) | chốt theo Khối A; các repo chia khác, xem mục 5 |
-| `llm_subset` | `{"fold": 1, "docs": [], "selection_seed": 42}`; `docs` để trống | chọn ở Tuần 2 theo ngân sách |
+| `llm_subset` | Toàn bộ 406 cặp của `1_19ecbplus`, thuộc test fold 1, seed 42 | TV4 chốt theo quota Gemini Free Tier ngày 19/11/2026 |
 
 Cùng quy tắc, cùng cách chia topic được áp dụng cho cả hai phiên bản.
+
+**Tập con LLM trên v1.5.** Mỗi lần sinh lại manifest, chạy tiếp lệnh `select_llm_subset --write` đầy đủ ở trên để khôi phục tập con. Script xáo trộn danh sách tài liệu đã sắp theo ID và dừng ở tài liệu đầu tiên vượt trần. Tài liệu đã chọn có **51 cặp intra (8 dương)** và **355 cặp inter (18 dương)**, chiếm 3,20% số cặp test fold 1.
+
+TV4 chọn **Free Tier** cho `gemini-3.5-flash-lite`. Ước tính Dr.ECI dùng 899/200 = 4,495 request/cặp theo run card `runs/dreci_repro_zhang_sample.yaml` trên nhánh `tv3/w2-dreci` (commit `ee4ee47`). Cộng giả định một request/cặp cho mỗi baseline Vanilla và CoT theo `docs/api_budget.md` mục 6 của cùng nhánh, tổng là **6,495 request/cặp**. Trần tái tạo là **2.637 request** cho 406 cặp, làm tròn lên từ 2.636,97. Theo quota TV3 ghi nhận là 500 request/ngày, cần khoảng 6 ngày nếu dùng trọn quota, trước khi tính retry. Theo dõi request thực tế và quota còn lại trước mốc 30/11. TV4 sẽ xem xét chi phí nếu tiến độ buộc phải dùng gói trả phí.
 
 ## 4. Thống kê: v1.5 (manifest) / v0.9 / paper
 
