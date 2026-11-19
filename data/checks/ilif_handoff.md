@@ -4,7 +4,7 @@ Owner: TV2. Reviewer: TV1. Người nhận: TV4 để so quy tắc tạo cặp v
 
 ## Artifact thực đã truy cập
 
-Thư mục kết quả hiện tại (upload bản chuẩn hóa vào đây): https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing
+Thư mục kết quả Drive hiện tại (bản sao tùy chọn): https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing
 
 Thư mục nguồn lịch sử: https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing
 
@@ -51,14 +51,12 @@ Output phải là đường dẫn mới. Chạy lại exporter trực tiếp t�
 
 Cả hai script đọc/ghi văn bản bằng UTF-8 và ghi newline LF, kể cả trên Windows. `align_export` lấy fold từ dữ liệu; seed không thể suy ra từ JSONL nên cần truyền `--seed 209` cho artifact này (bỏ qua thì summary ghi null).
 
-Bản chuẩn hóa đã tạo và kiểm trên máy làm việc: **13.815.350 byte**, SHA256 **`b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`**. Summary được lưu nhỏ trong repo cùng tài liệu này. JSONL >5 MB không commit. Bản chuẩn hóa chưa upload Drive: dùng lệnh tái tạo trên hoặc upload bản chuẩn hóa thay vì bàn giao bản Colab cũ như bản cuối.
+Bản chuẩn hóa cuối được commit trực tiếp theo yêu cầu TV2 ngày 19/11/2026 và đường dẫn reviewer đề xuất:
 
-### File TV2 cần upload
+- [data/checks/ilif_pairs_fold1.jsonl](ilif_pairs_fold1.jsonl): **13.815.350 byte**, SHA256 **`b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`**.
+- [Summary chuẩn hóa](ilif_pairs_fold1.summary.json).
 
-- JSONL chuẩn hóa trên máy làm việc: `/home/tuan/NLP/artifacts/ilif_w2_tv2_05/ilif_pairs_fold1.jsonl`.
-- Summary đi kèm: `/home/tuan/NLP/artifacts/ilif_w2_tv2_05/ilif_pairs_fold1.summary.json`.
-- Đích đề xuất trong Drive hiện tại: `data/checks/ilif_normalized/`. Giữ tên `ilif_pairs_fold1.jsonl` và `.summary.json`; giữ bản Colab cũ làm nguồn lịch sử.
-- Sau upload, bổ sung URL file chuẩn hóa vào tài liệu này và PR #11. Mục bàn giao bản cuối vẫn chờ URL đó; không đánh dấu hoàn thành chỉ vì file đã có cục bộ.
+Đây là bản bàn giao cuối để TV4 lấy trực tiếp từ Git, thay cho bản Colab chưa chuẩn hóa ở Drive. Người dùng cho phép commit JSONL này dù lớn hơn 5 MB; không còn phụ thuộc bước upload Drive. Bản Drive cũ giữ làm nguồn lịch sử. Lệnh ở trên dùng để tái tạo và kiểm hash khi cần.
 
 Manifest documents v0.9 dùng để căn chỉnh có SHA256 `2488224d728f3b150a7dc65619a3ce0952caada944afdb39a0e6575544b9c12c`. Hash pickle gốc được giữ trong `ilif_colab_export.summary.json`.
 
@@ -73,4 +71,4 @@ Manifest documents v0.9 dùng để căn chỉnh có SHA256 `2488224d728f3b150a7
 
 ## Trạng thái nghiệm thu
 
-Code và bản chuẩn hóa đã được tạo/kiểm chứng; TV4 có link nguồn và lệnh tái tạo không cần môi trường iLIF. Còn chờ TV1 review và người có quyền merge PR. Không tự ghi task đã merge; không tự kết luận quy tắc nhãn manifest KHỚP với pickle (đó là nhiệm vụ check_pairs của TV4).
+Code và bản chuẩn hóa đã được tạo/kiểm chứng và lưu trong Git; TV4 có file cuối cùng, link nguồn và lệnh tái tạo không cần môi trường iLIF. Còn chờ TV1 review lại sau sửa và người có quyền merge PR. Không tự ghi task đã merge; không tự kết luận quy tắc nhãn manifest KHỚP với pickle (đó là nhiệm vụ check_pairs của TV4).
