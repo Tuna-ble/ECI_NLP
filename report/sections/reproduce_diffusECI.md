@@ -111,7 +111,7 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 
    Backbone chỉ dùng large cho lần reproduce này. Trên benchmark ESC v1.5, TV4 chốt (2026-11-18) chạy **cả DiffusECI và baseline RoBERTa với `roberta-base`**, mỗi mô hình 5 fold, để vừa ngân sách GPU (NOTES.md mục 11.1 và 12). Hai mô hình cùng backbone và cùng siêu tham số nền, nên so sánh trên benchmark là **bật/tắt diffusion**, gần với ablation "RoBERTa" 42,2 F1 trong paper (Table 3, nhiều khả năng cũng base). Lưu ý:
    - số benchmark của DiffusECI-base **không so trực tiếp** với số reproduce ở đây (large, v0.9, cách chia của mã);
-   - siêu tham số `params.log:28-35` được tune cho large và giữ nguyên trên benchmark, chưa tune cho base (vd. `encoder_lr` 3e-6, trong khi paper ghi lr 5e-5 cho bản base).
+   - **cấu hình DiffusECI-base trên benchmark** (TV4 chốt 2026-11-19, áp dụng nếu G1 chọn base): DiffusECI-base = cấu hình `params.log`, backbone `roberta-base`, `encoder_lr` 5e-5 theo paper. Không dùng ε_θ 8 lớp / batch 32 vì không có log đối chiếu và vì ngân sách. Mã tách learning rate theo 3 nhóm; hai nhóm còn lại đã là 5e-5, nên cả mô hình dùng một lr 5e-5 như paper ghi. Baseline RoBERTa dùng cùng cấu hình, cùng lr. Trên benchmark dùng batch 16 không tích luỹ, còn lần reproduce này dùng 8 × 2 (NOTES.md mục 12). Nếu G1 chọn large thì giữ nguyên `params.log`.
 
 12. **Ngữ cảnh đưa vào mô hình khác mô tả trong paper.** [bằng chứng; ảnh hưởng tới chênh lệch số: không đáng kể]
    Paper viết đầu vào là "a window of five sentences ... two previous and following sentences" quanh mỗi sự kiện, và "the order of the sentences in the input text D will be preserved". Mã (`EREDataModule.transfrom`, `data_modules.py:36-93`) làm khác ở hai điểm (NOTES.md mục 5):
