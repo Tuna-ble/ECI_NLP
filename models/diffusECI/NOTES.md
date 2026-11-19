@@ -164,7 +164,7 @@ Nhánh không diffusion có sẵn trong code: `predictor(concat(h_e1, h_e2))` (`
 2. dùng `--encoder_warm_up` ≥ tổng epoch **và** đặt `use_diff=False` trước khi test.
 Phương án 1 rõ ràng hơn. Lưu ý mô-đun diffusion vẫn được khởi tạo (tốn VRAM, không ảnh hưởng kết quả).
 
-**Đã làm (2026-11-16):** `models/baselines/roberta_pair/no_diffusion.py` theo phương án 1 (vá lớp trong bộ nhớ, không sửa upstream), chạy bằng `BASELINE=roberta bash scripts/run_fold.sh ...`; dự đoán bằng `predict_pairs.py --no-diffusion`, model ID `roberta_base`. Test CPU trên `trainer.py` gốc (`test_no_diffusion.py`): mã gốc gọi mạng diffusion 48 lần và `use_diff = True` sau `load_from_checkpoint` (**xác nhận mục 0.5**); có wrapper thì 0 lần. Backbone: TV4 chốt 2026-11-16 giữ **`roberta-base`** (baseline PLM-base, không gọi là ablation; mục 11.1), `run_fold.sh` mặc định base khi `BASELINE=roberta`. Chi tiết: `models/baselines/roberta_pair/README.md`.
+**Đã làm (2026-11-16):** `models/baselines/roberta_pair/no_diffusion.py` theo phương án 1 (vá lớp trong bộ nhớ, không sửa upstream), chạy bằng `BASELINE=roberta bash scripts/run_fold.sh ...`; dự đoán bằng `predict_pairs.py --no-diffusion`, model ID `roberta_base`. Test CPU trên `trainer.py` gốc (`test_no_diffusion.py`): mã gốc gọi mạng diffusion 48 lần và `use_diff = True` sau `load_from_checkpoint` (**xác nhận mục 0.5**); có wrapper thì 0 lần. Backbone **`roberta-base`**. Trên benchmark v1.5, DiffusECI cũng dùng base (TV4 chốt 2026-11-18, mục 11.1 và 12), nên baseline là chính DiffusECI tắt diffusion, cùng backbone: so sánh bật/tắt diffusion. `run_fold.sh` mặc định base ở setting manifest và khi `BASELINE=roberta`. Chi tiết: `models/baselines/roberta_pair/README.md`.
 
 ## 10. Chạy trên v0.9 / v1.5 / manifest của nhóm cần gì
 
@@ -247,11 +247,12 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
-**1. Backbone: `roberta-large`** (theo `arguments.py:24` và `params.log:13`). Chữ “base” trong tài liệu nhóm là chép từ mô tả đề tài, chưa ai kiểm.
-- [CẦN KIỂM] TV1 đọc mục implementation details của paper để xác nhận. Trang AAAI chặn tải tự động → cần tải PDF thủ công.
-- Baseline “RoBERTa” (bỏ diffusion) dùng **cùng backbone large** thì ablation mới có ý nghĩa.
-- Bảng tài nguyên ghi rõ: DiffusECI dùng large, iLIF dùng BERT-base.
-- [CẦN KIỂM] VRAM T4 16GB có đủ cho large + batch 16 + fp16 không. Nếu không đủ: giảm `--batch_size` và tăng `--gradient_accumulation_steps` để giữ batch hiệu dụng 16, ghi vào run card.
+**1. Backbone** (mã dùng `roberta-large`: `arguments.py:24`, `params.log:13`). Tài liệu nhóm (phân công 3.2, đặc tả 1.2, `ai_rules.md`) ghi large từ 2026-11-14; chỉ sprint 1 cũ còn ghi base (TV4, 2026-11-16).
+- [ĐÃ KIỂM 2026-11-16] Paper (mục Hyperparameters) ghi **RoBERTa-base**, 12 lớp, batch 32, ε_θ 8 lớp, lr 5e-5, khác `params.log` (large, batch 16, `diff_depth` 2). Vì `params.log` khớp số công bố, **reproduce v0.9 giữ large theo mã**; báo cáo ghi khác biệt này (reproduce_diffusECI.md, nguồn 11). Ablation "RoBERTa" của paper (Table 3: 42,2 F1 Intra+Inter) nhiều khả năng là bản base.
+- [TV4 CHỐT 2026-11-18, thay quyết định 2026-11-16] **Benchmark v1.5 dùng `roberta-base` cho cả DiffusECI và baseline RoBERTa** (DiffusECI tắt diffusion), mỗi mô hình 5 fold (mục 12). Hai mô hình cùng backbone và cùng siêu tham số nền, nên so sánh trên benchmark là **bật/tắt diffusion**; chỉ khi so với lần reproduce (large) mới khác backbone.
+- Siêu tham số `params.log:28-35` được tune cho large và giữ nguyên trên benchmark, **chưa tune cho base** (vd. `encoder_lr` 3e-6, trong khi paper ghi lr 5e-5 cho bản base). Báo cáo benchmark phải ghi điều này.
+- Bảng tài nguyên ghi rõ: DiffusECI reproduce dùng large; DiffusECI và baseline trên benchmark dùng base; iLIF dùng BERT-base.
+- [ĐÃ KIỂM] Batch 16 hết VRAM trên T4 với large; dùng batch 8 × tích luỹ 2 (đỉnh 14,9 GB VRAM, `runs/diffusECI_repro_fold1.yaml`). Với base, đỉnh khoảng 5 GB (mục 12).
 
 **2. Reproduce theo đúng mã gốc**: test = topic 37/41, dev = KFold(5) trên tài liệu còn lại, seed 1741. Benchmark v1.5 chạy theo manifest.
 - Chính tác giả để lại `# TODO: Fix the data split to public (val: 2 last topic, train-test: 5 folds)` (`data_preparer.py:127`) → số trong paper có thể đến từ cách chia khác với mã. Đây là một nguồn chênh lệch, đưa vào mục giải thích chênh lệch (D7).
