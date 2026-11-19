@@ -12,5 +12,8 @@
   "changed_event_occurrences": 848,
   "seed": 209,
   "fold": 1,
+  "folds": [
+    1
+  ],
   "normalization": "XML event identity by unique sentence/start; XML bounding span and trigger"
 }

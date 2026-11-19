@@ -74,7 +74,7 @@ def main():
     parser.add_argument('--documents', type=Path,
                         default=Path('data/checks/manifest_v0.9/documents.jsonl'))
     args = parser.parse_args()
-    manifest_docs = [json.loads(line) for line in args.documents.read_text().splitlines() if line.strip()]
+    manifest_docs = [json.loads(line) for line in args.documents.read_text(encoding='utf-8').splitlines() if line.strip()]
     from sklearn.model_selection import KFold
     from transformers import BertTokenizer
     import torch  # Required: node_event boundaries are scalar torch tensors in author pickles.
@@ -90,7 +90,7 @@ def main():
     test = set(test.tolist())
     counts = Counter()
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with args.output.open('x') as handle:
+    with args.output.open('x', encoding='utf-8', newline='\n') as handle:
         for pool, documents in datasets.items():
             for index, doc in enumerate(documents):
                 split = 'dev' if pool == 'dev' else ('test' if index in test else 'train')
@@ -112,7 +112,8 @@ def main():
                    documents_sha256=hashlib.sha256(args.documents.read_bytes()).hexdigest(),
                    tokenizer=args.tokenizer, bytes=args.output.stat().st_size,
                    sha256=hashlib.sha256(args.output.read_bytes()).hexdigest())
-    args.output.with_suffix('.summary.json').write_text(json.dumps(summary, indent=2) + '\n')
+    with args.output.with_suffix('.summary.json').open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(summary, indent=2) + '\n')
     print(json.dumps(summary, indent=2))
 
 

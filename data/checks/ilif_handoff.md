@@ -4,7 +4,9 @@ Owner: TV2. Reviewer: TV1. Người nhận: TV4 để so quy tắc tạo cặp v
 
 ## Artifact thực đã truy cập
 
-Thư mục chung: https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing
+Thư mục kết quả hiện tại (upload bản chuẩn hóa vào đây): https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing
+
+Thư mục nguồn lịch sử: https://drive.google.com/drive/folders/1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_?usp=sharing
 
 Đã mở và tải trực tiếp cả hai file từ `ECI_NLP_shared/data/checks/ilif_export_20261117_172835`:
 
@@ -41,12 +43,22 @@ Tải JSONL Colab ở trên thành `/path/to/colab/ilif_pairs_fold1.jsonl`, ch�
 python -m models.ilif.adapters.align_export \
   --input /path/to/colab/ilif_pairs_fold1.jsonl \
   --documents data/checks/manifest_v0.9/documents.jsonl \
+  --seed 209 \
   --output /path/to/new/ilif_pairs_fold1.jsonl
 ```
 
 Output phải là đường dẫn mới. Chạy lại exporter trực tiếp từ pickle bằng bản mới cũng áp dụng quy tắc này; cần env iLIF cho đường chạy pickle.
 
+Cả hai script đọc/ghi văn bản bằng UTF-8 và ghi newline LF, kể cả trên Windows. `align_export` lấy fold từ dữ liệu; seed không thể suy ra từ JSONL nên cần truyền `--seed 209` cho artifact này (bỏ qua thì summary ghi null).
+
 Bản chuẩn hóa đã tạo và kiểm trên máy làm việc: **13.815.350 byte**, SHA256 **`b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`**. Summary được lưu nhỏ trong repo cùng tài liệu này. JSONL >5 MB không commit. Bản chuẩn hóa chưa upload Drive: dùng lệnh tái tạo trên hoặc upload bản chuẩn hóa thay vì bàn giao bản Colab cũ như bản cuối.
+
+### File TV2 cần upload
+
+- JSONL chuẩn hóa trên máy làm việc: `/home/tuan/NLP/artifacts/ilif_w2_tv2_05/ilif_pairs_fold1.jsonl`.
+- Summary đi kèm: `/home/tuan/NLP/artifacts/ilif_w2_tv2_05/ilif_pairs_fold1.summary.json`.
+- Đích đề xuất trong Drive hiện tại: `data/checks/ilif_normalized/`. Giữ tên `ilif_pairs_fold1.jsonl` và `.summary.json`; giữ bản Colab cũ làm nguồn lịch sử.
+- Sau upload, bổ sung URL file chuẩn hóa vào tài liệu này và PR #11. Mục bàn giao bản cuối vẫn chờ URL đó; không đánh dấu hoàn thành chỉ vì file đã có cục bộ.
 
 Manifest documents v0.9 dùng để căn chỉnh có SHA256 `2488224d728f3b150a7dc65619a3ce0952caada944afdb39a0e6575544b9c12c`. Hash pickle gốc được giữ trong `ilif_colab_export.summary.json`.
 
