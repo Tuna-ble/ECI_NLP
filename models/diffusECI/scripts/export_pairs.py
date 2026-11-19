@@ -1,10 +1,15 @@
 """W2-TV1-04: export the event pairs DiffusECI uses on ESC v0.9, in the pair-check format.
 
-Format: docs/contracts.md section 9 (branch tv4/w1-contracts, temporary contract for week 2):
+Format: sprint 2 (Block B, "pair export for checking"; docs/contracts.md section 9 without "source"):
   data/checks/diffusECI_pairs_fold<k>.jsonl
   {"doc_id", "fold", "split": "train"|"dev"|"test",
    "e1_span": [sent_id, token_start, token_end], "e2_span": [...],
-   "e1_trigger", "e2_trigger", "label": 0|1, "raw_label": "<label string in the repo>"}
+   "e1_trigger", "e2_trigger", "label": 0|1, "raw_label": "<label string in the repo>",
+   "source": "xml"|"tab"|null}
+- source (sprint 2: DiffusECI must fill it): for label 1, "xml" if a causal PLOT_LINK (PRECONDITION /
+  FALLING_ACTION) joins the two mentions in the CAT-XML file in either direction, else "tab" (the label comes
+  only from the coreference-extended .tab file the reader also reads, data_reader.py:154-156); null for
+  label 0. Same rule as the "source" field of the manifest (data/scripts/build_manifest.py).
 
 How the pairs are obtained: the upstream code itself, nothing re-implemented.
 - `data_preparer.load('ESL', intra=True, inter=True)` (the intra_inter setting of the fold-0 run) after
@@ -53,10 +58,16 @@ EXPECTED_DEV_MD5 = {'v0.9': _DEV_MD5, 'v1.5': _DEV_MD5}
 # A difference means the upstream code or the ESC files changed.
 EXPECTED_STATS = {
     'v0.9': {'docs': 258, 'test_docs': 25, 'examples': 70634, 'unordered_pairs': 70579,
-             'pairs_in_both_directions': 55, 'causal_unordered_intra': 1764, 'causal_unordered_inter': 3841},
+             'pairs_in_both_directions': 55, 'causal_unordered_intra': 1764, 'causal_unordered_inter': 3841,
+             # = causal_<type>_source_<src> of data/checks/manifest_v0.9/STATS.md
+             'causal_unordered_intra_xml': 1588, 'causal_unordered_intra_tab': 176,
+             'causal_unordered_inter_xml': 655, 'causal_unordered_inter_tab': 3186},
     'v1.5': {'docs': 258, 'test_docs': 25, 'examples': 66706, 'unordered_pairs': 66649,
-             'pairs_in_both_directions': 57, 'causal_unordered_intra': 2089, 'causal_unordered_inter': 4195},
+             'pairs_in_both_directions': 57, 'causal_unordered_intra': 2089, 'causal_unordered_inter': 4195,
+             'causal_unordered_intra_xml': 1908, 'causal_unordered_intra_tab': 181,
+             'causal_unordered_inter_xml': 666, 'causal_unordered_inter_tab': 3529},
 }
+CAUSAL_RELTYPES = ('PRECONDITION', 'FALLING_ACTION')
 
 
 def stub_missing(name, attrs):
@@ -104,6 +115,18 @@ def xml_spans(path):
     return spans
 
 
+def xml_causal_pairs(path):
+    """Unordered m_id pairs joined by a causal PLOT_LINK in the CAT-XML file (the "xml" source)."""
+    root = ET.parse(path).getroot()
+    relations = root.find('Relations')
+    pairs = set()
+    for r in (relations.findall('PLOT_LINK') if relations is not None else []):
+        src, tgt = r.find('source'), r.find('target')
+        if r.get('relType') in CAUSAL_RELTYPES and src is not None and tgt is not None:
+            pairs.add(frozenset((src.get('m_id'), tgt.get('m_id'))))
+    return pairs
+
+
 def main():
     args = parse_args()
     esc_dir = os.environ.get('ESC_DIR')
@@ -148,8 +171,11 @@ def main():
     rows_of = {}
     stats = collections.Counter()
     unordered = collections.defaultdict(set)
+    source_of = {}   # causal unordered pair -> "xml" | "tab" (direction does not change it)
     for repo_id, doc in docs.items():
-        spans = xml_spans(os.path.join(esc_dir, repo_id + '.xml.xml'))
+        xml_path = os.path.join(esc_dir, repo_id + '.xml.xml')
+        spans = xml_spans(xml_path)
+        xml_causal = xml_causal_pairs(xml_path)
         rows = []
         for key, raw in doc['relations'].items():
             m1, m2 = key.split('-')
@@ -163,14 +189,17 @@ def main():
                     raise RuntimeError(f'{repo_id} m_id={m}: XML sentence {s} != repo sent_id')
                 out.append([s, a, b])
             label = 1 if ESL_LABEL[raw][0] == 0 else 0
+            source = ('xml' if frozenset((m1, m2)) in xml_causal else 'tab') if label else None
             rows.append({'e1_span': out[0], 'e2_span': out[1],
                          'e1_trigger': doc['events'][m1]['mention'], 'e2_trigger': doc['events'][m2]['mention'],
-                         'label': label, 'raw_label': raw})
+                         'label': label, 'raw_label': raw, 'source': source})
             kind = 'intra' if out[0][0] == out[1][0] else 'inter'
             stats[f'examples_{kind}'] += 1
             stats[f'causal_examples_{kind}'] += label
             stats[f'raw_{raw}'] += 1
             unordered[(repo_id, frozenset((m1, m2)))].add(label)
+            if label:
+                source_of[(repo_id, frozenset((m1, m2)))] = source
         rows_of[repo_id] = rows
 
     pair_count = collections.Counter()
@@ -184,6 +213,8 @@ def main():
         m1, m2 = sorted(pair, key=int)
         kind = 'intra' if docs[repo_id]['events'][m1]['sent_id'] == docs[repo_id]['events'][m2]['sent_id'] else 'inter'
         causal_unordered[kind] += max(labels)
+        if max(labels):
+            causal_unordered[f'{kind}_{source_of[(repo_id, pair)]}'] += 1
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -210,6 +241,7 @@ def main():
         'examples': sum(len(r) for r in rows_of.values()),
         'unordered_pairs': len(pair_count), 'pairs_in_both_directions': both_dirs,
         'causal_unordered_intra': causal_unordered['intra'], 'causal_unordered_inter': causal_unordered['inter'],
+        **{f'causal_unordered_{t}_{s}': causal_unordered[f'{t}_{s}'] for t in ('intra', 'inter') for s in ('xml', 'tab')},
         **dict(sorted(stats.items())), 'dev_md5': [md5[k] for k in range(5)],
     }
     print(json.dumps(summary, indent=1))
