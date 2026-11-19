@@ -22,6 +22,7 @@
 #   QUICK       1 = only the first 2 documents of each split, to check the pipeline in a few minutes
 #   BATCH_SIZE  inference batch                                         (default: 8)
 # Output: <run_dir>/predictions/ (pairs_<split>.jsonl, contract files, *.score.json)
+# QUICK output: <run_dir>/predictions/quick/
 set -euo pipefail
 
 RUN_DIR=$(cd "${1:?run dir}" && pwd)
@@ -31,7 +32,6 @@ PYTHON=${PYTHON:-python}
 HOST_PYTHON=${HOST_PYTHON:-$PYTHON}
 export DIFFUSECI_SKIP_TRANKIT=${DIFFUSECI_SKIP_TRANKIT:-1}
 OUT="$RUN_DIR/predictions"
-mkdir -p "$OUT"
 
 case "${BASELINE:-}" in
   '') MODEL_ID=diffusECI; NO_DIFF=() ;;
@@ -50,13 +50,24 @@ fi
 echo "[predict_fold] checkpoint: $CKPT  model: $MODEL_ID"
 
 QUICK_ARGS=(); COVER_TEST=
-if [ "${QUICK:-0}" = 1 ]; then QUICK_ARGS=(--limit-docs 2); COVER_TEST=input; echo "[predict_fold] QUICK: 2 docs per split"; fi
+if [ "${QUICK:-0}" = 1 ]; then
+  QUICK_ARGS=(--limit-docs 2)
+  COVER_TEST=input
+  OUT="$OUT/quick"
+  echo "[predict_fold] QUICK: 2 docs per split"
+fi
 SCORE_FILES=()
 
 if [ -n "${MANIFEST_DIR:-}" ]; then
   : "${MANIFEST_FOLD:?set MANIFEST_FOLD (1..5)}"
   MANIFEST_DIR=$(cd "$MANIFEST_DIR" && pwd)
-  for s in ${SPLITS:-test}; do
+  read -r -a PREDICT_SPLITS <<< "${SPLITS:-test}"
+  if [[ ! " ${PREDICT_SPLITS[*]} " =~ ' test ' ]]; then
+    echo "manifest predictions require test in SPLITS" >&2
+    exit 1
+  fi
+  mkdir -p "$OUT"
+  for s in "${PREDICT_SPLITS[@]}"; do
     "$PYTHON" "$HERE/predict_pairs.py" "${NO_DIFF[@]}" --manifest "$MANIFEST_DIR" --fold "$MANIFEST_FOLD" \
       --split "$s" --ckpt "$CKPT" --batch-size "${BATCH_SIZE:-8}" --out "$OUT/pairs_$s.jsonl" "${QUICK_ARGS[@]}"
   done
@@ -77,6 +88,7 @@ else
     v1.5) MAN="$REPO/data/manifest" ;;
     *) echo "ESC_DIR must end in v0.9 or v1.5, got $VERSION"; exit 1 ;;
   esac
+  mkdir -p "$OUT"
   for s in ${SPLITS:-test dev}; do
     "$PYTHON" "$HERE/predict_pairs.py" "${NO_DIFF[@]}" --split "$s" --fold 0 --ckpt "$CKPT" \
       --batch-size "${BATCH_SIZE:-8}" --out "$OUT/pairs_$s.jsonl" "${QUICK_ARGS[@]}"
