@@ -95,3 +95,14 @@ class SubsetTest(unittest.TestCase):
             with self.assertLogs(level="ERROR"):
                 self.assertEqual(self.cli("--cap-usd", "2", "--write")[0], 1)
         self.assertEqual(self.snapshot(), before)
+
+    def test_free_tier_uses_request_units(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            status = selector.main(["--manifest", str(self.root), "--max-requests", "85",
+                                    "--requests-per-pair", "6.495", "--write"])
+        self.assertEqual(status, 0)
+        self.assertIn("estimated_requests", out.getvalue().splitlines()[0])
+        self.assertEqual(out.getvalue().splitlines()[1].split("\t")[7], "84.435")
+        self.assertEqual(manifest_io.load_splits(self.root)["llm_subset"]["docs"], ["d", "b"])
+        self.assertEqual(self.sums.read_bytes(), self.expected_sums())

@@ -1,4 +1,4 @@
-"""Select a whole-document prefix of shuffled ESC v1.5 fold 1 within a USD cap."""
+"""Select a whole-document prefix of shuffled ESC v1.5 fold 1 within a USD or request cap."""
 import argparse
 from collections import Counter
 from decimal import Decimal, InvalidOperation
@@ -6,19 +6,18 @@ import logging
 from pathlib import Path
 import random
 import sys
-from tempfile import TemporaryDirectory
 
 from common import manifest_io
 from data.scripts.build_manifest import sha256_file
 
 
-def positive_usd(value):
+def positive_amount(value):
     try:
         amount = Decimal(value)
     except InvalidOperation:
-        raise ValueError("Invalid USD amount: %r" % value)
+        raise ValueError("Invalid budget or per-pair estimate: %r" % value)
     if not amount.is_finite() or amount <= 0:
-        raise ValueError("USD amount must be positive and finite: %r" % value)
+        raise ValueError("Budget and per-pair estimate must be positive and finite: %r" % value)
     return amount
 
 
@@ -34,11 +33,11 @@ def fold_counts(root, docs):
     return counts
 
 
-def select_prefix(order, counts, cap, price):
+def select_prefix(order, counts, cap, per_pair):
     selected = []
     totals = Counter()
     for doc in order:
-        if (totals["pairs"] + counts[doc]["pairs"]) * price > cap:
+        if (totals["pairs"] + counts[doc]["pairs"]) * per_pair > cap:
             break
         selected.append(doc)
         totals.update(counts[doc])
@@ -51,6 +50,9 @@ def write_subset(root, splits, selected, fold, seed):
     # Only one selector may update the two files at a time.
     lock = root / ".select_llm_subset.lock"
     lock.mkdir()
+    backup = lock / "previous.json"
+    staged = lock / split_path.name
+    staged_sums = lock / sums_path.name
     try:
         original = split_path.read_bytes()
         if manifest_io.load_splits(root) != splits:
@@ -60,34 +62,33 @@ def write_subset(root, splits, selected, fold, seed):
                    if line.split()[1:] == [b"splits.json"]]
         if len(matches) != 1:
             raise ValueError("Expected exactly one splits.json entry in SHA256SUMS")
-        with TemporaryDirectory(dir=root) as tmp:
-            backup = Path(tmp) / "previous.json"
-            backup.write_bytes(original)
-            staged = Path(tmp) / split_path.name
-            manifest_io.write_json(staged, dict(splits, llm_subset={
-                "fold": fold, "docs": selected, "selection_seed": seed}))
-            checksums[matches[0]] = ("%s  splits.json\n" % sha256_file(staged)).encode("ascii")
-            staged_sums = Path(tmp) / sums_path.name
-            staged_sums.write_bytes(b"".join(checksums))
-            staged.replace(split_path)
-            try:
-                errors = manifest_io.validate_manifest(root)
-                if errors:
-                    raise ValueError(errors[0])
-                staged_sums.replace(sums_path)
-            except BaseException:
-                backup.replace(split_path)
-                raise
+        backup.write_bytes(original)
+        manifest_io.write_json(staged, dict(splits, llm_subset={
+            "fold": fold, "docs": selected, "selection_seed": seed}))
+        checksums[matches[0]] = ("%s  splits.json\n" % sha256_file(staged)).encode("ascii")
+        staged_sums.write_bytes(b"".join(checksums))
+        staged.replace(split_path)
+        try:
+            errors = manifest_io.validate_manifest(root)
+            if errors:
+                raise ValueError(errors[0])
+            staged_sums.replace(sums_path)
+        except BaseException:
+            backup.replace(split_path)
+            raise
     finally:
+        for path in (backup, staged, staged_sums):
+            if path.exists():
+                path.unlink()
         lock.rmdir()
 
 
-def print_row(cap, n_docs, totals, price, fold_pairs):
+def print_row(cap, n_docs, totals, per_pair, fold_pairs):
     n_pairs = totals["pairs"]
     pct = 100.0 * n_pairs / fold_pairs if fold_pairs else 0.0
     print("%s\t%d\t%d\t%d\t%d\t%d\t%d\t%s\t%.2f" % (
         cap, n_docs, n_pairs, totals["intra"], totals["inter"],
-        totals["positive_intra"], totals["positive_inter"], format(n_pairs * price, "f"), pct))
+        totals["positive_intra"], totals["positive_inter"], format(n_pairs * per_pair, "f"), pct))
 
 
 def main(argv=None):
@@ -95,19 +96,30 @@ def main(argv=None):
     parser.add_argument("--manifest", type=Path, default=Path("data/manifest"))
     caps = parser.add_mutually_exclusive_group(required=True)
     caps.add_argument("--cap-usd", help="budget for the selected documents")
-    caps.add_argument("--dry-run-caps", help="comma-separated budgets to compare")
-    parser.add_argument("--cost-per-pair-usd", required=True,
-                        help="combined estimated cost of all LLM methods")
+    caps.add_argument("--dry-run-caps", help="comma-separated USD budgets to compare")
+    caps.add_argument("--max-requests", type=int, help="request quota allocated to the subset")
+    rates = parser.add_mutually_exclusive_group(required=True)
+    rates.add_argument("--cost-per-pair-usd", help="combined estimated cost of all LLM methods")
+    rates.add_argument("--requests-per-pair", help="combined estimated requests for all LLM methods")
     parser.add_argument("--fold", type=int, choices=[1], default=1)
     parser.add_argument("--seed", type=int, choices=[42], default=42)
     parser.add_argument("--write", action="store_true", help="save the selected subset")
     args = parser.parse_args(argv)
     if args.write and args.dry_run_caps is not None:
-        parser.error("--write requires --cap-usd")
+        parser.error("--write requires one budget")
+    request_mode = args.max_requests is not None
+    if request_mode != (args.requests_per_pair is not None):
+        parser.error("--max-requests and --requests-per-pair must be used together")
     try:
-        price = positive_usd(args.cost_per_pair_usd)
-        budgets = [positive_usd(v) for v in (args.dry_run_caps.split(",")
-                   if args.dry_run_caps is not None else [args.cap_usd])]
+        if request_mode:
+            per_pair = positive_amount(args.requests_per_pair)
+            budgets = [positive_amount(args.max_requests)]
+            cap_name, total_name = "max_requests", "estimated_requests"
+        else:
+            per_pair = positive_amount(args.cost_per_pair_usd)
+            values = args.dry_run_caps.split(",") if args.dry_run_caps is not None else [args.cap_usd]
+            budgets = [positive_amount(v) for v in values]
+            cap_name, total_name = "cap_usd", "cost_usd"
         errors = manifest_io.validate_manifest(args.manifest)
         if errors:
             raise ValueError(errors[0])
@@ -122,13 +134,13 @@ def main(argv=None):
         full = Counter()
         for summary in counts.values():
             full.update(summary)
-        print("cap_usd\tdocs\tpairs\tintra\tinter\tpos_intra\tpos_inter\tcost_usd\tpct_fold_pairs")
+        print("%s\tdocs\tpairs\tintra\tinter\tpos_intra\tpos_inter\t%s\tpct_fold_pairs" % (cap_name, total_name))
         any_selected = False
         for cap in budgets:
-            selected, totals = select_prefix(docs, counts, cap, price)
-            print_row(cap, len(selected), totals, price, full["pairs"])
+            selected, totals = select_prefix(docs, counts, cap, per_pair)
+            print_row(cap, len(selected), totals, per_pair, full["pairs"])
             any_selected = any_selected or bool(selected)
-        print_row("full", len(docs), full, price, full["pairs"])
+        print_row("full", len(docs), full, per_pair, full["pairs"])
         if not any_selected:
             raise ValueError("No whole document fits the requested budget(s)")
         if args.write:
