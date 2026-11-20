@@ -8,6 +8,16 @@ Bỏ AGENTS.md gốc khỏi Git, giữ file và quy tắc riêng của TV2 ở l
 
 TV2 chạy đủ 30 epoch T4, fold 1 seed 209 trên source `5dc08db`, resume từ epoch 1 của `20643d3`; best epoch 22 theo dev. Đã tải snapshot/receipt Drive, kiểm SHA256/MD5/size và cả 30 tập candidate/gold với pickle tác giả. Thêm script tự viết `verify_reproduce_evidence.py` (AI hỗ trợ) cho audit CPU, không sửa source model/train/scorer trong run. Lưu raw predictions, log/card/split/metrics, audit và hash vào `runs/evidence/ilif_repro_fold1/`; checkpoint binary giữ trên Drive. Run card bàn giao `runs/ilif_repro_fold1.yaml`, báo cáo cuối `report/sections/reproduce_ilif.md`: existence F1 64.00/39.76/46.79%, upstream nhạy chiều 61.67/38.09/44.90%. Điều kiện thực nghiệm đã kiểm trước mở PR; chưa merge, không tự ghi Done. Các mục “nháp/chưa chạy” bên dưới là lịch sử chuẩn bị.
 
+## W2-TV2-05 — 17/11/2026
+
+Khôi phục mục từ `f3ac578` sau khi nội dung NOTES/CHANGES riêng của #11 bị mất lúc gộp main; giữ nguyên các mục W2-TV2-01/03/04 phía trên. Chỉ sửa tài liệu, không đổi exporter, artifact, model hoặc source train.
+
+Thêm `adapters/export_pairs.py` (AI hỗ trợ): đọc pickle tác giả trong env iLIF, xuất raw_label 0/1/2 và label nhị phân độc lập, giữ KFold seed 209/fold/split, source=null, chuyển biên WordPiece sang token câu pickle. Bổ sung ánh xạ doc_id và từng câu sang manifest v0.9 bằng toàn bộ chuỗi token có xử lý U+FFFD; không giả định độ lệch câu cố định. Đã kiểm ánh xạ 258/258 tài liệu bằng metadata pickle thật. Không sửa split/nhãn pickle hoặc upstream/.
+
+18/11: tải trực tiếp artifact Colab/summary từ Drive cũ `1vpdqia0oi1Lxe4YRknL_SjfYEaHUSEQ_` và xác minh hash/counts. Thêm `xml_event` và `align_export.py`: ánh xạ 30 event không liên tục theo anchor câu/token đầu duy nhất, lấy bounding end inclusive/trigger XML và guard từ chối trường hợp không khớp. Nhãn/cặp/split giữ nguyên. Kiểm đủ 70.579 dòng / 5.334 event / 258 tài liệu; 848 lượt sửa; tổng dương 1.751 intra / 3.727 inter. Link Drive này là nguồn lịch sử của W2-TV2-05, không thay root kết quả mới đã ghi ở NOTES.
+
+19/11, sửa theo review: UTF-8/LF ở cả hai script; summary align_export lấy fold từ input, seed truyền rõ qua `--seed`. Theo yêu cầu người dùng, commit bản chuẩn hóa tại `data/checks/ilif_pairs_fold1.jsonl` dù lớn hơn 5 MB, kèm summary và `ilif_handoff.md`; hash `b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d`, 13.815.350 byte. [PR #11](https://github.com/Tuna-ble/ECI_NLP/pull/11) đã merge tại `90e208e`; không còn chờ upload bản cuối. Khảo sát nhãn so manifest thuộc TV4; không thay nhãn pickle để ép khớp manifest.
+
 ## W2-TV2-04 — nháp báo cáo (18/11/2026)
 
 Thêm report/sections/reproduce_ilif.md trên nhánh riêng tv2/w2-ilif-report, dựa trên nhánh reproduce@02c6987. Đối chiếu paper gốc §4.1, Table 1/4 và Appendix B: số tổng pickle khớp sau tiền xử lý; ghi rõ khác biệt giữa cấu hình mã ba lớp và existence paper. Có bảng số công bố/nhóm, hai metric cùng checkpoint, danh sách bằng chứng/giả thuyết và checklist nhập artifact. Các số reproduce chưa xác nhận để “—”; chưa có F1 mới, chưa đạt nghiệm thu thực nghiệm, không mở PR. Không sửa code/checkpoint/source train.
