@@ -1,0 +1,31 @@
+# DiffusECI (RoBERTa-base), benchmark fold 1. Draft following runs/TEMPLATE.yaml.
+model: diffusECI
+setting: manifest
+data: esc_v1.5 # Frozen manifest v1.0, data/manifest/SHA256SUMS.
+upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3
+repo_commit: TODO # run_meta.txt repo_commit
+fold: 1
+seed: 1741
+hardware: {gpu: "Tesla T4 15360 MiB", ram_gb: TODO, platform: "Kaggle"}
+time: {train_min: TODO, infer_min: TODO} # Training sessions and predict_pairs summary.
+# Counted from a roberta-base DiffusIEModel: encoder 124645632 + diffusion 39159552 + projection 3540480 + predictor 1181954.
+params: {total: 168527618, trainable: 168527618} # runs/diffusECI_w2_base_timing.yaml
+peak_vram_gb: TODO # nvidia-smi for the pinned GPU. Batch-8 timing used about 5 GiB; measure batch 16 separately.
+checkpoint: "Kaggle output: /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ (TODO best epoch)"
+log: "same run dir: train.log, run_meta.txt, gpu_mem_s<N>.csv, ram_mem_s<N>.csv"
+llm: null
+results: # <run>/predictions/diffusECI/fold1.score.json and train.log
+  test_p_r_f1_all: TODO
+  test_p_r_f1_intra: TODO
+  test_p_r_f1_inter: TODO
+  dev_f1_best_repo_metric: TODO
+notes: >-
+  Report as DiffusECI (RoBERTa-base), with diffusion enabled after encoder warm-up. TV4 selected
+  the base backbone for the v1.5 benchmark on 2026-11-18 to fit the GPU budget. Use the intra_inter
+  settings from params.log:28-35 (diff_depth 2, in-context, diff_lr 5e-5, head_lr 5e-5, T=1000,
+  L=100), with encoder_lr 5e-5 set by run_fold.sh per the 2026-11-19 decision. Batch 16,
+  gradient accumulation 1, 35 epochs (5 encoder warm-up, 30 with diffusion). Select the checkpoint
+  by hp_metric (dev F1 on topics 37/41). The benchmark does not include a hyperparameter search.
+  Run colab_run.ipynb with TASK='train', SETTING='manifest', MANIFEST_FOLD=1, BASELINE=''.
+  Section 7 exports predictions/diffusECI/fold1.jsonl. The v0.9 reproduce used roberta-large and
+  a different split, so report it separately. Configurations and timing sources are in NOTES.md section 12.

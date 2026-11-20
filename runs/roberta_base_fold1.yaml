@@ -3,7 +3,7 @@
 # Folds 2-5: copy to runs/roberta_base_fold<k>.yaml and change fold, RUN_TAG, paths.
 model: roberta_base
 setting: manifest
-data: esc_v1.5                 # official benchmark uses frozen manifest v1.0
+data: esc_v1.5                 # Frozen manifest v1.0, data/manifest/SHA256SUMS.
 upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3   # DiffusECI upstream, run without diffusion (models/baselines/roberta_pair/no_diffusion.py)
 repo_commit: TODO              # run_meta.txt "repo_commit"
 fold: 1
