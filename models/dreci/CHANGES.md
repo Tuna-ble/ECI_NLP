@@ -44,3 +44,12 @@ Không chỉnh sửa trực tiếp mã nguồn của tác giả trong `models/dr
 Mọi thay đổi phục vụ dự án phải được triển khai bên ngoài thư mục này. Các thay đổi có khả năng ảnh hưởng kết quả thực nghiệm cần được ghi rõ tệp, nội dung thay đổi và lý do để thuận tiện đối chiếu với phương pháp và kết quả trong paper.
 
 Thông tin repository, commit nguồn và các dữ liệu bị loại khỏi Git được ghi trong `models/dreci/SOURCE.md`.
+
+## 6. W2-TV3-04 — Vanilla and CoT prompts
+
+| File | Baseline | Source | Modification |
+|---|---|---|---|
+| `models/baselines/llm_prompting/prompts/vanilla.txt` | Vanilla | `models/dreci/upstream/baseline/prompt_causal_baseline.py:3-5` | Copied verbatim |
+| `models/baselines/llm_prompting/prompts/cot.txt` | CoT | `models/dreci/upstream/baseline/prompt_causal_baseline.py:8-10` | Copied verbatim |
+
+Tạm thời không sửa gì các file prompt này. Nếu có thay đổi trong các tuần tiếp theo, sẽ được thông báo trong file này.
