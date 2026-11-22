@@ -24,9 +24,9 @@ UPSTREAM_PROMPT = (
     PROJECT_ROOT
     / "models"
     / "dreci"
-    / "upstream"
+    / "scripts"
     / "agent2"
-    / "prompt.py"
+    / "prompt_mediator.py"
 )
 
 
@@ -87,7 +87,7 @@ PARAMS = {
 
 
 
-SAMPLE_LIMIT = int(os.getenv("MEDIATOR_LIMIT", "5"))
+SAMPLE_LIMIT = int(os.getenv("MEDIATOR_LIMIT", "10"))
 
 
 

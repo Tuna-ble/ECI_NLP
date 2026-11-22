@@ -12,7 +12,7 @@ OUTPUT_FILE = PROJECT_ROOT / "output" / "explorer_choose.jsonl"
 
 # Match JSON answers, including answers inside Markdown code fences
 ANSWER_PATTERN = re.compile(
-    r'\{\s*"Answer"\s*:\s*"(Yes|No)"\s*\}',
+    r'(?:\{\s*"Answer"\s*:\s*"|\bAnswer\s*:\s*\**\s*"?)(Yes|No)\b',
     re.IGNORECASE
 )
 
