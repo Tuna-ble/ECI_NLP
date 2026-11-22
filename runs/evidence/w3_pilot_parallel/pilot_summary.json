@@ -1,0 +1,133 @@
+{
+  "repo_commit": "bc56890610f6b042ab340ea893bf23d7fbb072a0",
+  "nproc": 4,
+  "ram_before": "total        used        free      shared  buff/cache   available\nMem:           32098        1363       14692           1       16500       30735\nSwap:              0           0           0",
+  "gpu_devices": [
+    "GPU 0: Tesla T4 (UUID: GPU-5460b58a-9444-d8d2-7411-fe3e5978d3dc)",
+    "GPU 1: Tesla T4 (UUID: GPU-47ad8b8b-483e-ae97-a149-3e88fc8e55d8)"
+  ],
+  "phases": {
+    "A_solo_8x2": {
+      "status": "target_reached",
+      "samples": {
+        "A_f1": {
+          "fold": 1,
+          "gpu": 0,
+          "batch": 8,
+          "accum": 2,
+          "console": "/kaggle/working/pilot_A_f1.out",
+          "progress": [
+            399,
+            5628,
+            5.57
+          ],
+          "exit_before_stop": null,
+          "train_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_pilot-A_f1-20261121-022332/train.log",
+          "gpu_mem_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_pilot-A_f1-20261121-022332/gpu_mem_s1.csv",
+          "samples_per_s": 44.56
+        }
+      },
+      "snapshot": {
+        "gpu": "index, memory.used [MiB], utilization.gpu [%]\n0, 4943 MiB, 89 %\n1, 0 MiB, 0 %",
+        "ram": "total        used        free      shared  buff/cache   available\nMem:           32098        3492       10707          14       18368       28606\nSwap:              0           0           0"
+      }
+    },
+    "B_solo_16x1": {
+      "status": "target_reached",
+      "samples": {
+        "B_f1": {
+          "fold": 1,
+          "gpu": 0,
+          "batch": 16,
+          "accum": 1,
+          "console": "/kaggle/working/pilot_B_f1.out",
+          "progress": [
+            361,
+            2814,
+            2.62
+          ],
+          "exit_before_stop": null,
+          "train_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_pilot-B_f1-20261121-022332/train.log",
+          "gpu_mem_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_pilot-B_f1-20261121-022332/gpu_mem_s1.csv",
+          "samples_per_s": 41.92
+        }
+      },
+      "snapshot": {
+        "gpu": "index, memory.used [MiB], utilization.gpu [%]\n0, 7747 MiB, 100 %\n1, 0 MiB, 0 %",
+        "ram": "total        used        free      shared  buff/cache   available\nMem:           32098        3423       10767          14       18377       28675\nSwap:              0           0           0"
+      }
+    },
+    "P_prep_f2": {
+      "status": "target_reached",
+      "samples": {
+        "P_f2": {
+          "fold": 2,
+          "gpu": 1,
+          "batch": 16,
+          "accum": 1,
+          "console": "/kaggle/working/pilot_P_f2.out",
+          "progress": [
+            35,
+            2947,
+            2.83
+          ],
+          "exit_before_stop": null,
+          "train_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold2_intra_inter_pilot-P_f2-20261121-022332/train.log",
+          "gpu_mem_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold2_intra_inter_pilot-P_f2-20261121-022332/gpu_mem_s1.csv",
+          "samples_per_s": 45.28
+        }
+      },
+      "snapshot": {
+        "gpu": "index, memory.used [MiB], utilization.gpu [%]\n0, 0 MiB, 0 %\n1, 7819 MiB, 89 %",
+        "ram": "total        used        free      shared  buff/cache   available\nMem:           32098        3749       10341          14       18477       28348\nSwap:              0           0           0"
+      }
+    },
+    "C_par": {
+      "status": "target_reached",
+      "samples": {
+        "C_f1": {
+          "fold": 1,
+          "gpu": 0,
+          "batch": 16,
+          "accum": 1,
+          "console": "/kaggle/working/pilot_C_f1.out",
+          "progress": [
+            356,
+            2814,
+            2.62
+          ],
+          "exit_before_stop": null,
+          "train_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_pilot-C_f1-20261121-022332/train.log",
+          "gpu_mem_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_pilot-C_f1-20261121-022332/gpu_mem_s1.csv",
+          "samples_per_s": 41.92
+        },
+        "C_f2": {
+          "fold": 2,
+          "gpu": 1,
+          "batch": 16,
+          "accum": 1,
+          "console": "/kaggle/working/pilot_C_f2.out",
+          "progress": [
+            391,
+            2947,
+            2.87
+          ],
+          "exit_before_stop": null,
+          "train_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold2_intra_inter_pilot-C_f2-20261121-022332/train.log",
+          "gpu_mem_log": "/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold2_intra_inter_pilot-C_f2-20261121-022332/gpu_mem_s1.csv",
+          "samples_per_s": 45.92
+        }
+      },
+      "snapshot": {
+        "gpu": "index, memory.used [MiB], utilization.gpu [%]\n0, 7747 MiB, 97 %\n1, 7825 MiB, 99 %",
+        "ram": "total        used        free      shared  buff/cache   available\nMem:           32098        5459        8527          27       18595       26639\nSwap:              0           0           0"
+      }
+    }
+  },
+  "gain_16x1": -0.05924596050269304,
+  "slowdown_par": {
+    "C_f1": 0.0,
+    "C_f2": -0.09541984732824438
+  },
+  "recommendation": "parallel"
+}

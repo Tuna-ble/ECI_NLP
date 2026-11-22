@@ -383,3 +383,18 @@ for name, baseline in (('diffus-base', ''), ('roberta-no-diffusion', 'roberta'))
 
 Đường dẫn tới `train.log` và `run_meta.txt` của mỗi lượt được in ở dòng `[run_fold] run dir:`.
 
+### Đo thử 2 fold song song trên Kaggle 2 × T4 (W3-TV1-02 bước 2, 2026-11-21)
+
+Notebook `pilot_parallel.ipynb` (ngoài repo), repo `bc56890`, manifest v1.0, DiffusECI `roberta-base`, seed 1741, `num_workers` 8 của mã gốc, mỗi tiến trình một `CUDA_VISIBLE_DEVICES` và một thư mục run riêng. Bằng chứng: `runs/evidence/w3_pilot_parallel/` (`pilot_summary.json` của notebook, `console_excerpts.txt` có SHA256 của 5 log console gốc và bản ghi tiến độ cuối của mỗi tiến trình).
+
+| Pha | Fold, GPU | Batch | it/s | mẫu/s | VRAM (nvidia-smi) |
+|---|---|---|---:|---:|---:|
+| A: một mình | 1, GPU 0 | 8 × 2 | 5,57 | 44,6 | 4.943 MiB |
+| B: một mình | 1, GPU 0 | 16 × 1 | 2,62 | 41,9 | 7.747 MiB |
+| P: một mình (chuẩn bị cache fold 2) | 2, GPU 1 | 16 × 1 | 2,83 | 45,3 | 7.819 MiB |
+| C: song song | 1, GPU 0 | 16 × 1 | 2,62 | 41,9 | 7.747 MiB |
+| C: song song | 2, GPU 1 | 16 × 1 | 2,87 | 45,9 | 7.825 MiB |
+
+- **Song song không chậm hơn:** fold 1 2,62 it/s ở cả B và C (chậm 0%), fold 2 2,87 so với 2,83 khi chạy một mình. RAM khi chạy song song 5,5 / 32 GB. Ngưỡng của TV4 là chậm hơn 30%, nên **chạy song song, không cần patch P5**.
+- **Giới hạn của phép đo:** mỗi pha chỉ đo khoảng 2 phút train ổn định (A 399 bước, B 361, C 356 / 391), không phải 1 giờ liên tục; tốc độ một mình của fold 2 chỉ có 35 bước (pha P chủ yếu để tạo cache trước pha C). Không đo bước dev / test. Kết luận cần kiểm lại bằng thời gian epoch thật của fold 1–2 trong benchmark.
+- **16 × 1 chậm hơn 8 × 2 khoảng 6%** (41,9 so với 44,6 mẫu/s; một epoch train fold 1: 2.814 / 2,62 ≈ 17,9 phút so với 5.628 / 5,57 ≈ 16,8 phút). Vẫn dùng 16 × 1 theo quyết định G1 (cùng batch cho mọi fold v1.5).
