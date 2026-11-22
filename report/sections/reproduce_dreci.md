@@ -30,7 +30,7 @@ Do không tương thích về cấu trúc dữ liệu và định dạng câu tr
 
 1. **Mô hình ngôn ngữ:** Paper sử dụng PaLM 2. Nhóm sử dụng Gemini vì PaLM 2 đã ngừng cung cấp. Trong khi đó, mã nguồn Dr.ECI trong repository gốc gọi `deepseek-chat`. Vì vậy, kết quả hiện tại không dùng cùng model với paper hoặc cấu hình model trong repo gốc.
 
-2. **Giao thức đánh giá:** Số công bố của Dr.ECI sử dụng giao thức đánh giá theo Zhang et al. (2023). Nhóm chọn tập `full_eventstory.csv` tương ứng với giao thức này để đánh giá cả Intra và Inter; không chỉ dùng tập `intra_sent_causality.json` vốn chỉ chứa cặp intra-sentence.
+2. **Giao thức đánh giá:** Số công bố của Dr.ECI sử dụng giao thức đánh giá theo Zhang et al. (2023). Nhóm chọn tập `full_eventstoryline.csv` tương ứng với giao thức này để đánh giá cả Intra và Inter; không chỉ dùng tập `intra_sent_causality.json` vốn chỉ chứa cặp intra-sentence.
 
 3. **Định dạng prompt Mediator và Reasoner:** Nhóm điều chỉnh prompt so với upstream để chuẩn hóa đầu ra. Mediator thay đổi Subquestion 4 và yêu cầu output cuối theo cấu trúc `{"Mediator": [...]}`. Reasoner thay cách biểu diễn kết quả từng rule sang `Met`/`Not met` kèm lý do ngắn, đồng thời bổ sung JSON cuối gồm `Answer` và `Rules`. Các điều chỉnh này thay đổi response framing và cách biểu diễn kết quả, nên reproduction không giữ nguyên hoàn toàn định dạng prompt/output của upstream.
 
@@ -39,7 +39,7 @@ Do không tương thích về cấu trúc dữ liệu và định dạng câu tr
 
 5. **Xử lý các cặp bị Choose loại:** Trong pipeline Dr.ECI, Choose loại các cặp có `q = 0` trước khi chạy Mediator và Reasoner. Khi tính metric trên mẫu ban đầu, các cặp này vẫn được giữ trong tập đánh giá và được gán dự đoán âm (`predict = 0`); gold label không thay đổi. Do đó, các cặp bị loại vẫn nằm trong mẫu số Recall. Cách này tránh việc chỉ tính Recall trên những cặp đã vượt qua Choose và bỏ sót false negative ở bước lọc.
 
-   Trong mẫu 200 cặp, có 51 cặp bị Choose loại (`q = 0`): 43 cặp có gold label 0 và 8 cặp có gold label 1. Các cặp này đóng góp 43 TN và 8 FN vào confusion matrix tổng.
+   Trong mẫu 200 cặp, có 50 cặp bị Choose loại (`q = 0`): 42 cặp có gold label 0 và 8 cặp có gold label 1. Các cặp này đóng góp 42 TN và 8 FN vào confusion matrix tổng.
 
 
 ## 3. Cách diễn giải kết quả

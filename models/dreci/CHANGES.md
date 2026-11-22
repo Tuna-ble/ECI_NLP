@@ -43,7 +43,7 @@ Các điều chỉnh được chia thành thay đổi nội dung prompt và thay
 | Lý do | Chuẩn hóa cách trình bày phản hồi để các bước xử lý tiếp theo có thể sử dụng kết quả nhất quán hơn. |
 | Ảnh hưởng | Có thể ảnh hưởng đến cách Explorer biểu diễn thông tin và nội dung được sử dụng ở các bước tiếp theo. |
 | Tỷ lệ lỗi định dạng trước/sau | Chưa có số liệu đo đối chứng. |
-| Giữ nguyên prompt framing | Giữ phần lớn nhiệm vụ xác định các entities liên quan đến hai sự kiện. Subquestion 4 được viết lại để yêu cầu liệt kê entities ở câu trả lời cuối, đồng thời bổ sung final output format `{"Mediator": [...]}` hoặc `{"Mediator": []}`. Đây là thay đổi cả hướng dẫn nhiệm vụ ở Subquestion 4 và định dạng đầu ra, không chỉ thay đổi cách trình bày JSON. |
+| Giữ nguyên prompt framing | Giữ framing và các subquestion của Explorer; điều chỉnh `vanilla_formal` để câu trả lời cuối chỉ có `{"Answer": "Yes"}` hoặc `{"Answer": "No"}`, không có text bổ sung phía sau. |
 
 ### 4.2. Mediator
 
@@ -54,7 +54,7 @@ Các điều chỉnh được chia thành thay đổi nội dung prompt và thay
 | Lý do | Chuẩn hóa đầu ra mediator thành cấu trúc rõ ràng, thuận tiện cho bước trích xuất và xử lý mediator ở các agent tiếp theo. |
 | Ảnh hưởng | Có thể ảnh hưởng đến cách Mediator trình bày các mediator được xác định và cách chúng được trích xuất từ phản hồi. |
 | Tỷ lệ lỗi định dạng trước/sau | Chưa có số liệu đo đối chứng. |
-| Giữ nguyên prompt framing | Cần đối chiếu diff với upstream để xác nhận framing và nội dung nhiệm vụ có được giữ nguyên hay không; thay đổi định dạng không đồng nghĩa với việc toàn bộ nội dung prompt được giữ nguyên. |
+| Giữ nguyên prompt framing | Giữ phần lớn nhiệm vụ xác định các entities liên quan đến hai sự kiện. Subquestion 4 được viết lại để yêu cầu liệt kê entities ở câu trả lời cuối, đồng thời bổ sung final output format `{"Mediator": [...]}` hoặc `{"Mediator": []}`. Đây là thay đổi cả hướng dẫn nhiệm vụ ở Subquestion 4 và định dạng đầu ra, không chỉ thay đổi cách trình bày JSON. |
 
 ### 4.3. Reasoner
 

@@ -191,7 +191,7 @@ Nếu mẫu số bằng 0, code đặt giá trị tương ứng bằng 0 (`upstr
 
 **Script / cách tính P, R, F1 và confusion matrix:** `Không yêu cầu -> Bỏ qua`
 
-**Số cặp bị Choose loại (`q = 0`):** `51`
+**Số cặp bị Choose loại (`q = 0`):** `50`
 
 ---
 
