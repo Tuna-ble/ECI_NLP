@@ -43,7 +43,7 @@ Các điều chỉnh được chia thành thay đổi nội dung prompt và thay
 | Lý do | Chuẩn hóa cách trình bày phản hồi để các bước xử lý tiếp theo có thể sử dụng kết quả nhất quán hơn. |
 | Ảnh hưởng | Có thể ảnh hưởng đến cách Explorer biểu diễn thông tin và nội dung được sử dụng ở các bước tiếp theo. |
 | Tỷ lệ lỗi định dạng trước/sau | Chưa có số liệu đo đối chứng. |
-| Giữ nguyên prompt framing | Cần đối chiếu diff với upstream để xác nhận phần framing, hướng dẫn nhiệm vụ và nội dung cốt lõi có được giữ nguyên hay không. |
+| Giữ nguyên prompt framing | Giữ phần lớn nhiệm vụ xác định các entities liên quan đến hai sự kiện. Subquestion 4 được viết lại để yêu cầu liệt kê entities ở câu trả lời cuối, đồng thời bổ sung final output format `{"Mediator": [...]}` hoặc `{"Mediator": []}`. Đây là thay đổi cả hướng dẫn nhiệm vụ ở Subquestion 4 và định dạng đầu ra, không chỉ thay đổi cách trình bày JSON. |
 
 ### 4.2. Mediator
 
@@ -65,8 +65,7 @@ Các điều chỉnh được chia thành thay đổi nội dung prompt và thay
 | Lý do | Giúp kết quả đánh giá các rule và câu trả lời cuối cùng được biểu diễn theo định dạng nhất quán, hỗ trợ các bước xử lý và đánh giá kết quả. |
 | Ảnh hưởng | Thay đổi định dạng đầu ra của Reasoner; có thể ảnh hưởng đến cách trích xuất câu trả lời, đánh giá rule và cách các script downstream diễn giải kết quả. |
 | Tỷ lệ lỗi định dạng trước/sau | Chưa có số liệu đo đối chứng. |
-| Giữ nguyên prompt framing | Cần đối chiếu diff với upstream để xác nhận phần framing và nội dung suy luận cốt lõi có được giữ nguyên hay không. |
-
+| Giữ nguyên prompt framing | Giữ nguyên 8 rule đánh giá quan hệ nhân quả và nội dung cốt lõi của các rule. Thay đổi hướng dẫn trả lời từng rule từ JSON/No sang `Met`/`Not met` kèm lý do ngắn; bổ sung cấu trúc final output JSON gồm `Answer` và `Rules`. |
 ### 4.4. Choose — xử lý câu trả lời
 
 | Nội dung | Chi tiết |

@@ -83,12 +83,13 @@ df = gt_df.merge(
     how="left"
 )
 
-# Kiểm tra prediction bị thiếu (Explorer bỏ qua hoặc không có output)
-missing = df["predicted_label"].isna().sum()
+# Identify missing predictions before filling them
+missing_mask = df["predicted_label"].isna()
+missing = missing_mask.sum()
+missing_ids = df.loc[missing_mask, ["item_id", "type"]].copy()
 
-# Explorer bỏ qua mẫu => xem là No (0)
+# Missing predictions are treated as No (0)
 df["predicted_label"] = df["predicted_label"].fillna(0).astype(int)
-
 # Đánh giá toàn bộ ground truth, không loại bỏ mẫu bị thiếu
 eval_df = df.copy()
 
@@ -180,7 +181,7 @@ for dataset_type in ["intra", "inter"]:
 results_df = pd.DataFrame(results)
 
 print("\n\n===== SUMMARY =====")
-display(results_df.round(4))
+print(results_df.round(4).to_string(index=False))
 
 # =========================
 # 8. CHECK MISSING PREDICTIONS
@@ -193,6 +194,9 @@ print(f"Samples evaluated  : {len(eval_df)}")
 print(f"Explorer skipped  : {missing}")
 
 # Những sample chưa có prediction
+# Samples without predictions
 if missing > 0:
     print("\nMissing sample IDs:")
-    display(df[df["predicted_label"].isna()][["item_id", "type"]])
+    print(missing_ids.to_string(index=False))
+else:
+    print("No missing predictions.")

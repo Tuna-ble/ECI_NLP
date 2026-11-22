@@ -233,7 +233,7 @@ Script lấy mẫu từ CSV Zhang, chọn 100 dòng `intra` và 100 dòng `inter
 
 
 ```bash
-python models/dreci/scripts/sample_zhang.py --input "models/dreci/upstream/data/zhang et/full_causal_timebank.csv" --output models/dreci/adapters/zhang_200_sample_seed42.csv
+python models/dreci/scripts/sample_zhang.py --input "models/dreci/upstream/data/zhang et/full_eventstoryline.csv" --output models/dreci/adapters/zhang_200_sample_seed42.csv
 ```
 
 Output CSV:
@@ -242,7 +242,7 @@ Output CSV:
 models/dreci/adapters/zhang_200_sample_seed42.csv
 ```
 
-> **Quan trọng:** `sample_zhang.py` tạo CSV sample. Pipeline Explorer hiện nhận JSON/JSONL theo cấu trúc dữ liệu Explorer, vì vậy CSV sample này không thể truyền thẳng vào `run_experiment.py`/`explorer_ds.py`. Cần adapter/chuyển đổi dữ liệu tương thích trước khi dùng sample Zhang làm input pipeline. Không xem việc chạy 1–200 mẫu đầu của ESC là tương đương với chạy Zhang 200 sample.
+> **Quan trọng:** `sample_zhang.py` tạo CSV sample. Pipeline Explorer hiện nhận JSON/JSONL theo cấu trúc dữ liệu Explorer, vì vậy CSV sample này không thể truyền thẳng vào `run_experiment.py`/`explorer_ds.py`. Cần `adapters/zhang_to_explorer.py` chuyển đổi dữ liệu tương thích trước khi dùng sample Zhang làm input pipeline. Không xem việc chạy 1–200 mẫu đầu của ESC là tương đương với chạy Zhang 200 sample.
 
 
 ## 9. Các file output
