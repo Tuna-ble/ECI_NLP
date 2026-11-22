@@ -1,6 +1,6 @@
 # Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
 
-> Trạng thái: **bản đủ để review** (cập nhật 2026-11-19). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev và F1 test cho Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Chưa có: số chấm bằng `eval/eval.py` chung (chưa có script).
+> Trạng thái: **bản đủ để review** (cập nhật 2026-11-23). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev và F1 test cho Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Mục 3.0 (W3-TV1-04) tóm tắt các nguồn chênh lệch kèm trạng thái kiểm chứng.
 > Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
 
 ## 1. Thiết lập
@@ -59,6 +59,28 @@ Ghi chú:
 ## 3. Nguồn chênh lệch
 
 Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; **[giả thuyết]** chưa kiểm chứng.
+
+### 3.0 Tóm tắt (W3-TV1-04, 2026-11-23)
+
+Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và trích dẫn mã ở đó. "Đã kiểm" nghĩa là đã xác nhận trong mã, dữ liệu hoặc lần chạy của nhóm. Số liệu chỉ lấy từ run card và file đã merge (`runs/diffusECI_repro_fold1.yaml`, `runs/evidence/diffusECI_repro_fold1/`, `report/sections/reproduce_ilif.md`). F1 tính theo %. Ảnh hưởng là so với số công bố, hoặc giữa các số của nhóm khi có ghi rõ.
+
+| # | Nguồn | Kiểm chứng | Ảnh hưởng ước tính |
+|---|---|---|---|
+| 1 | **Dev chia theo tài liệu, test chia theo topic** (dev 63, test 40); số công bố trùng nhật ký tuning `params.log` | Hiện tượng: **đã kiểm** (cùng checkpoint epoch 17: dev 63,25, test 40,51, độ đo repo). Nguyên nhân (topic có trong train hay topic 37/41 vốn khó): **giả thuyết**, chưa tách được. iLIF cũng thấp hơn khi chia theo topic: 33,36 trên topic 37/41, 46,79 trên KFold theo tài liệu (`reproduce_ilif.md`). Số công bố là F1 dev: **giả thuyết** (log Inter có `testing=False`) | **Lớn nhất:** test thấp hơn dev **22,7–22,8 điểm** (63,16 → 40,41 không smoothing). Số công bố 63,5 gần F1 dev của nhóm (63,16 / 63,25). Benchmark v1.5 chia theo topic ở cả 5 fold, nên sẽ tách được hai nguyên nhân: nếu chỉ fold có topic 37/41 thấp thì do topic khó |
+| 2 | Mã dùng topic 37/41 làm test; paper dùng chúng làm dev | **Đã kiểm** (`data_preparer.py:126-154`, TODO của tác giả ở `:127`) | Quyết định số công bố đo trên tập nào (xem dòng 1); bản thân nó không phải một sai số |
+| 3 | Cách chia fold theo `os.listdir` không tái lập được | **Đã kiểm** (6.161 và 6.086 bước/epoch trên hai máy, cùng seed) | Chưa đo. Dev của nhóm khác dev của tác giả; cùng loại dao động với dòng 8 |
+| 4 | Không gian tuning trong mã không chứa giá trị của `params.log` | **Đã kiểm** (`main.py:37-45`) | Chưa đo. Có thể có siêu tham số không được ghi lại |
+| 5 | **+1 smoothing** của độ đo repo | **Đã kiểm** (`trainer.py:121-136`) | **+0,10** trên test (40,51 có smoothing so với 40,41 không smoothing). Không đáng kể |
+| 6 | **55 cặp hai chiều** (50 cặp có nhãn mâu thuẫn giữa hai chiều) | **Đã kiểm** (NOTES.md mục 11.4) | Test topic 37/41: **0** (không có cặp hai chiều). Dev: 12 cặp hai chiều; chấm theo mẫu của repo (10.876 dòng) được 62,94, gộp thành cặp (10.864) được 63,16, tức **+0,22** (`pairs_dev.jsonl.summary.json`, `diffusECI_repro_dev.score.json`). Toàn tập v0.9: tối đa 50 cặp |
+| 7 | Tích luỹ gradient 8 × 2, resume qua 4 phiên (Lightning không lưu trạng thái RNG) | **Giả thuyết**, chưa đo | Dự kiến nhỏ (cùng số bước optimizer và lịch lr) |
+| 8 | Chỉ chạy fold 0 (paper trung bình 5 fold) | **Đã kiểm** (quyết định của TV4) | Chưa đo độ lệch giữa các fold, nên chênh dưới khoảng ±2 điểm chưa đủ để kết luận |
+| 9 | **Mã đọc ESC v1.5, thống kê trong paper khớp v0.9** | Mã cứng v1.5 và số cặp dương của paper khớp v0.9 (1.770 / 3.855 so với 1.764 / 3.841): **đã kiểm**. Số công bố đo trên v1.5: **giả thuyết** | Chưa đo, và không tách được bằng các lần chạy đã có: benchmark v1.5 còn khác ở cách chia (theo topic) và backbone (base) |
+| 10 | Intra / Inter lọc theo `pair_type` từ một lần chạy Intra+Inter (paper chạy ba lần riêng, mỗi lần một bộ siêu tham số) | **Đã kiểm** (`params.log:10-26`) | Chưa đo. Chỉ áp dụng cho hai dòng Intra / Inter: dev Intra 66,35 so với 71,4, dev Inter 61,64 so với 60,9 |
+| 11 | **Paper ghi RoBERTa-base / batch 32; mã dùng large / 16** (nhóm chạy 8 × 2) | **Đã kiểm** (mục Hyperparameters của paper; `arguments.py:24`, `params.log:13`) | Không giải thích được khoảng cách tới số công bố: `params.log` (large, batch 16) khớp số công bố tới 0,1 điểm, và nhóm chạy đúng cấu hình đó. Chênh lệch nằm ở mô tả trong paper, không ở lần chạy |
+| 12 | Cửa sổ ngữ cảnh lệch (2 câu trước / 1 câu sau) và không giữ thứ tự câu | **Đã kiểm** (`data_modules.py:36-93`; 4,5% cặp v0.9 sai thứ tự) | **0** đối với chênh lệch so với số công bố (cùng mã); chỉ là mô tả trong paper không khớp mã |
+| 13 | Phiên bản thư viện, GPU, seed, DDIM bắt đầu từ `torch.rand` | Thư viện theo `env.yaml`: **đã kiểm**. GPU và phương sai giữa các seed: **giả thuyết**. Nhiễu lúc suy luận: **đã đo** | Nhiễu suy luận: **0,28** trên dev (62,97 tính lại so với 63,25 lúc train); **0** trên test (trùng từng chữ số). Phương sai giữa các seed chưa đo |
+
+**Kết luận tạm.** Trên dev, nhóm gần như tái lập số công bố (Intra+Inter 63,16 so với 63,5). Chênh lệch lớn chỉ xuất hiện trên test topic 37/41 (40,41), và đến từ cách chia dữ liệu (dòng 1, 2). Các nguồn đã đo được (5, 6, 13) đều dưới 0,3 điểm. Các nguồn còn lại hoặc không đổi kết quả (11, 12), hoặc chưa đo được bằng các lần chạy hiện có (3, 4, 7, 8, 9, 10).
 
 1. **Số công bố trùng với nhật ký tuning, có thể là F1 dev chứ không phải test.** [bằng chứng + giả thuyết]
    Ba số của paper gần như trùng các dòng `F1:` trong `params.log` (`:14`, `:23`, `:32`). Khối Inter có `testing=False` trong Namespace (`params.log:13`), tức là trung bình F1 dev tốt nhất qua các fold. Hai khối còn lại là `trial.params` của optuna (`main.py:174`), nên nhiều khả năng cũng là F1 dev. Vì vậy nhóm báo cả F1 dev (để so với paper) và F1 test trên topic 37/41.
@@ -131,5 +153,6 @@ Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; 
 - [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
 - [x] Chạy `predict_pairs.py` trên test của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter (2026-11-17, notebook `TASK = 'predict'`, `scripts/predict_fold.sh`, nhánh `tv1/w3-predict-notebook`).
 - [x] Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter (2026-11-19, TV4 chạy trên Kaggle).
-- [ ] Chấm lại bằng `eval/eval.py` chung khi TV4 phát hành (file `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_test.jsonl` đã theo giao ước mục 4).
+- [ ] Chấm lại bằng `eval/eval.py` chung: `eval.py` đã có trên main (PR #23). File reproduce phủ topic 37/41 chứ không phải `test_docs` của một fold manifest, nên chấm qua `models/diffusECI/scripts/score_repro.py` (PR #16, W3-TV1-01). Điền số sau khi PR #16 merge và TV4 đối chiếu xong (W3-TV4-01).
+- [x] Bảng tóm tắt nguồn chênh lệch kèm trạng thái kiểm chứng (mục 3.0, W3-TV1-04).
 - [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
