@@ -14,9 +14,9 @@ PROMPT_PATH = (
     PROJECT_ROOT
     / "models"
     / "dreci"
-    / "upstream"
+    / "scripts"
     / "agent1"
-    / "prompt.py"
+    / "prompt_explorer.py"
 )
 
 spec = importlib.util.spec_from_file_location(
@@ -47,7 +47,6 @@ client = OpenAI(
     base_url=base_url or None
 )
 
-SMOKE_TEST_SIZE = 5
 
 TEMPERATURE = 0
 
@@ -153,7 +152,26 @@ parser.add_argument(
     default=None,
     help="Path to ESC intra-sentence dataset"
 )
+parser.add_argument(
+    "--start",
+    type=int,
+    default=1,
+    help="Starting sample index (1-based, inclusive)"
+)
+
+parser.add_argument(
+    "--end",
+    type=int,
+    default=None,
+    help="Ending sample index (1-based, inclusive)"
+)
 args = parser.parse_args()
+
+if args.start < 1:
+    raise ValueError("--start must be >= 1")
+
+if args.end is not None and args.end < args.start:
+    raise ValueError("--end must be >= --start")
 
 drive_dir = os.getenv("ECI_DRIVE_DIR")
 
@@ -171,14 +189,57 @@ if not input_file_path.exists():
         "Dataset not found: {}".format(input_file_path)
     )
 
+# Đọc dataset
+print(f"Loading dataset from: {input_file_path}")
+
 with open(input_file_path, "r", encoding="utf-8") as f:
+    content = f.read().strip()
+
+if not content:
+    raise ValueError("Dataset is empty")
+
+# Hỗ trợ cả JSON array và JSONL
+try:
+    loaded_data = json.loads(content)
+
+    if isinstance(loaded_data, list):
+        representative_cots_data = loaded_data
+    elif isinstance(loaded_data, dict):
+        representative_cots_data = [loaded_data]
+    else:
+        raise ValueError("Unsupported JSON dataset format")
+
+except json.JSONDecodeError:
     representative_cots_data = [
-        json.loads(line.strip())
-        for line in f
+        json.loads(line)
+        for line in content.splitlines()
         if line.strip()
     ]
 
-print("Total dataset samples:", len(representative_cots_data))
+print(f"Total samples in dataset: {len(representative_cots_data)}")
+
+# Kiểm tra phạm vi mẫu
+if args.start > len(representative_cots_data):
+    raise ValueError(
+        f"Start index {args.start} exceeds dataset size "
+        f"({len(representative_cots_data)})"
+    )
+
+end = (
+    args.end
+    if args.end is not None
+    else len(representative_cots_data)
+)
+
+end = min(end, len(representative_cots_data))
+
+# Lấy batch theo chỉ số 1-based, inclusive
+test_data = representative_cots_data[args.start - 1:end]
+
+print(
+    f"Processing samples {args.start}-{end} "
+    f"({len(test_data)} samples)"
+)
 
 
 def generate_cot_text(item):
@@ -212,12 +273,12 @@ def generate_cot_text(item):
 
     for idx in source_indices:
         words_with_tags[idx] = (
-            f"<source event>{words_with_tags[idx]}</source event>"
+            f"<source event>{words_with_tags[idx]}<source event>"
         )
 
     for idx in target_indices:
         words_with_tags[idx] = (
-            f"<target event>{words_with_tags[idx]}</target event>"
+            f"<target event>{words_with_tags[idx]}<target event>"
         )
 
     text = " ".join(words_with_tags)
@@ -241,7 +302,6 @@ results = []
 
 start_time = time.time()
 
-test_data = representative_cots_data[:SMOKE_TEST_SIZE]
 
 for index, item in tqdm(
         enumerate(test_data),
