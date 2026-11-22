@@ -3,6 +3,17 @@
 > Phạm vi: mô tả pipeline Dr.ECI hiện có trong `models/dreci/scripts/` và đối chiếu với thiết kế gốc trong `models/dreci/upstream/`.
 > Các số dòng dưới đây tham chiếu mã nguồn tại thời điểm khảo sát. Không sửa mã trong `upstream/`.
 
+## Evidence reproduction Zhang 200 sample
+
+Artifacts historical reproduction được tập trung tại:
+
+`runs/evidence/dreci_repro_zhang_sample/`
+
+- `all_reasoner_extracted.csv` và `all_reasoner_extracted.jsonl`: kết quả tổng hợp extracted reasoner.
+- `result/`: log, metrics, stage JSONL và API statistics của các lần chạy cache-hit/cache-miss.
+
+Giữ nguyên các artifacts này như evidence lịch sử; không coi đây là kết quả chạy mới.
+
 ## 1. Các agent, thứ tự chạy và điều kiện dừng sớm
 
 Theo README gốc, Dr.ECI có **4 agent logic** trong 2 giai đoạn: Discovery gồm Causal Explorer và Mediator Detector; Reasoning gồm Direct Reasoner và Indirect Reasoner (`upstream/README.md:20-29`).

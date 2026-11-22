@@ -10,7 +10,7 @@ seed: 42
 llm:
   api_model: gemini-3.5-flash-lite
   calls: 899
-  cache_hits: null
+  cache_hits: null # not recorded / not verified from available evidence
   thinking: "not recorded"
   tokens_in: 412157
   tokens_out: 164179
@@ -19,7 +19,8 @@ llm:
 notes: |
   Reproduction on 200 Zhang sample pairs using Gemini 3.5 Flash Lite.
   Runs were executed using the Gemini Free Tier; cost is recorded as 0.
-  Runtime 9000 seconds is an estimate, not measured runtime.
+  Runtime 9000 seconds is an estimate, not measured runtime; measured runtime is not recorded.
+  Cache hit count and thinking configuration were not recorded/verified.
   Reproduction used a stratified 200-pair Zhang sample (100 intra, 100 inter; seed 42).
   Commit hashes were not recorded at experiment time.
   

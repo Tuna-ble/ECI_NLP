@@ -5,6 +5,23 @@ Tài liệu này hướng dẫn thiết lập môi trường, chuẩn bị dữ 
 > **Lưu ý:** pipeline gọi LLM qua API nên kết quả, thời gian chạy và chi phí có thể thay đổi theo model/provider, trạng thái cache và giới hạn API. Hãy ghi lại cấu hình model và giữ lại các file output của mỗi lần chạy.
 
 
+## Evidence của reproduction lịch sử Zhang 200 sample
+
+Evidence của lần reproduction historical (sample Zhang seed 42) được lưu tại:
+
+```text
+runs/evidence/dreci_repro_zhang_sample/
+├── all_reasoner_extracted.csv
+├── all_reasoner_extracted.jsonl
+└── result/
+    ├── api_stats_when_cache_hit.csv
+    ├── api_stats_when_cache_miss.csv
+    ├── dreci_20261114_223547_cache_miss/
+    └── dreci_20261114_224716_cache_hit/
+```
+
+Các file trong `result/` giữ nguyên log, metrics và stage outputs. Đây là evidence historical, không phải output của hướng dẫn chạy mới.
+
 ## 1. Cấu trúc các file chính
 
 | File | Chức năng |
