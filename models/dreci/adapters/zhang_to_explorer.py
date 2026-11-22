@@ -2,13 +2,10 @@ import csv
 import json
 import re
 import unicodedata
+import argparse
 from pathlib import Path
-# Adapter này là tạm thời, có thể phải chỉnh lại để có thể chạy trên colab
-# File CSV từ bước lấy mẫu
-INPUT_FILE = "C:/Users/hminh/Desktop/NLP-BTL/W02/zhang_200_sample_seed42.csv"
 
-# File JSON đầu ra cho Dr.ECI Explorer
-OUTPUT_FILE = "C:/Users/hminh/Desktop/NLP-BTL/W02/eventstoryline_200.json"
+
 
 # Tiền tố cần loại bỏ khỏi Source sentence
 PREFIX = "causal </s></s> unrelated </s></s>"
@@ -25,13 +22,6 @@ def tokenize(text):
     return TOKEN_PATTERN.findall(text)
 
 
-def normalize(token):
-    """Chuẩn hóa token để so khớp."""
-    return (
-        unicodedata.normalize("NFKC", token)
-        .casefold()
-        .replace("’", "'")
-    )
 
 
 def clean_sentence(text):
@@ -43,9 +33,6 @@ def clean_sentence(text):
 
     return text
 
-
-
-import unicodedata
 
 def normalize_token(token):
     return (
@@ -173,11 +160,20 @@ def convert_row(row):
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Convert Zhang sampled CSV to Dr.ECI Explorer JSONL"
+    )
+    parser.add_argument("--input", required=True, help="Input CSV file")
+    parser.add_argument("--output", required=True, help="Output JSONL file")
+    args = parser.parse_args()
+
+    input_file = Path(args.input)
+    output_file = Path(args.output)
     converted_data = []
 
     # Đọc CSV
     with open(
-        INPUT_FILE,
+        input_file,
         "r",
         encoding="utf-8-sig",
         newline=""
@@ -197,7 +193,7 @@ def main():
 
     # Ghi JSONL
     with open(
-        OUTPUT_FILE,
+        output_file,
         "w",
         encoding="utf-8"
     ) as f:
@@ -210,7 +206,7 @@ def main():
     # Thống kê
     print("Chuyển đổi hoàn tất!")
     print("Tổng số mẫu:", len(converted_data))
-    print("JSONL output:", OUTPUT_FILE)
+    print("JSONL output:", output_file)
 
 
 if __name__ == "__main__":

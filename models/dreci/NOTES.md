@@ -119,7 +119,8 @@ Nếu mẫu số bằng 0, code đặt giá trị tương ứng bằng 0 (`upstr
 
 ## 7. Xác định tập mà paper sử dụng - W2
 - **Tập mà paper sử dụng:** `data/zhang et/full_eventstoryline.csv`
-- **Lý do:** Paper Dr.ECI dùng giao thức kiểm thử của Zhang et al. và báo cáo kết quả EventStoryLine ở cả Intra, Inter và Intra+Inter.
+- **Lý do:** Trong Section 4.1 (Experimental Setup), paper Dr.ECI mô tả rằng tác giả sử dụng dữ liệu testing được công bố trong nghiên cứu trước của Zhang et al. (2023) trên EventStoryLine: “We follow the data disclosed in previous work (Zhang et al., 2023) for testing.”
+- **Link paper:** https://aclanthology.org/2025.coling-main.628.pdf
 ## 8. Chạy thử trên 200 cặp
 
 ### a. Lấy mẫu phân tầng 200 cặp — W2

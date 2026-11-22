@@ -1,7 +1,25 @@
+model: dreci
 setting: original
-model_id: gemini-3.5-flash-lite
-calls: 899
-input_tokens: 412157
-output_tokens: 164179
-cost: 0
-runtime: 9000
+data: zhang_200_sample_seed42
+
+upstream_commit: "TODO"
+repo_commit: "TODO"
+
+seed: 42
+
+llm:
+  api_model: gemini-3.5-flash-lite
+  calls: 899
+  tokens_in: 412157
+  tokens_out: 164179
+  cost_usd: 0
+
+notes: |
+  Reproduction on 200 Zhang sample pairs using Gemini 3.5 Flash Lite.
+  Runs were executed using the Gemini Free Tier; cost is recorded as 0.
+  Runtime 9000 seconds is an estimate, not measured runtime.
+  Reproduction was conducted on a 200-pair Zhang sample (seed 42).
+  Runs used Gemini Free Tier (cost_usd: 0).
+  Commit hashes were not recorded at experiment time.
+  
+  
