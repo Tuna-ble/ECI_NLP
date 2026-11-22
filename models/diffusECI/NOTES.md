@@ -209,6 +209,8 @@ Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều
 
 ⇒ Với cùng phiên bản ESC, adapter đưa vào mô hình đúng input như mã gốc. Từ manifest v0.2, nhãn cũng khớp mã gốc.
 
+**[W3-TV1-02 bước 1, chạy lại 2026-11-23]** trên main `496a2ab` (đã merge vào nhánh), ESC tải bằng `data/scripts/download_esc.py` (checksum `RAW_SHA256SUMS` khớp cả 4 thư mục), fold 1, máy Windows CPU khoảng 50 giây mỗi lần: `data/checks/manifest_v0.9` cho đúng các số của cột "v0.9, manifest v0.2" (70.496 + 83, 0 khác input, 0 cặp manifest thiếu, nhãn 5.555 · 64.974 · 0 · 50); `data/manifest` (v1.0, ESC v1.5) cho đúng cột v1.5 (66.573 + 76, 0 khác, nhãn 6.239 · 60.365 · 0 · 45). Adapter sẵn sàng cho benchmark.
+
 ### 10.2 Từ checkpoint tới file dự đoán `predictions/diffusECI/fold<k>.jsonl` (Tuần 3, 2026-11-16)
 
 ```
