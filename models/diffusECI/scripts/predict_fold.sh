@@ -9,8 +9,11 @@
 #     -> to_predictions.py onto data/checks/manifest_v0.9 with the repo labels (--gold input)
 #   manifest (MANIFEST_DIR + MANIFEST_FOLD, as for training):
 #     predict_pairs.py --manifest on the fold's test_docs -> predictions/<model_id>/fold<k>.jsonl (manifest gold)
-#     -> eval/validate_predictions.py when it exists
-# Then scripts/score_contract.py prints P/R/F1 (unit = unordered manifest pair) for intra / inter / all.
+#     -> python -m eval.validate_predictions -> python -m eval.eval (shared scorer, P/R/F1 intra / inter / all)
+# The original setting is scored with scripts/score_contract.py, an interim tool kept only for the reproduce:
+# eval.py takes gold from the manifest and scores the test_docs of a manifest fold, while the reproduce is scored on
+# topics 37/41 (or the KFold dev docs) against the repo labels. On a manifest file score_contract.py gives the same
+# P/R/F1 as eval.py (no smoothing, one unit = one unordered manifest pair).
 # predict_pairs.py also writes <file>.summary.json with P/R/F1 per upstream example.
 #
 # Optional env:
@@ -76,10 +79,9 @@ if [ -n "${MANIFEST_DIR:-}" ]; then
   mkdir -p "$OUT/$MODEL_ID"
   "$HOST_PYTHON" "$HERE/../adapters/to_predictions.py" --manifest "$MANIFEST_DIR" --fold "$MANIFEST_FOLD" \
     --model-id "$MODEL_ID" --cover "${COVER_TEST:-fold_test}" --input "$OUT/pairs_test.jsonl" --out "$CONTRACT"
-  if [ -f "$REPO/eval/validate_predictions.py" ]; then
-    (cd "$REPO" && "$HOST_PYTHON" -m eval.validate_predictions "$CONTRACT" --manifest "$MANIFEST_DIR")
-  fi
-  SCORE_FILES+=("$CONTRACT")
+  (cd "$REPO" && "$HOST_PYTHON" -m eval.validate_predictions "$CONTRACT" --manifest "$MANIFEST_DIR")
+  # QUICK covers 2 docs only: eval.py warns about the missing pairs (pred = 0), so its numbers mean nothing there
+  (cd "$REPO" && "$HOST_PYTHON" -m eval.eval --pred "$OUT/$MODEL_ID" --manifest "$MANIFEST_DIR"     --folds "$MANIFEST_FOLD" --out "${CONTRACT%.jsonl}.eval.json")
 else
   : "${ESC_DIR:?set ESC_DIR (original setting) or MANIFEST_DIR + MANIFEST_FOLD (manifest setting)}"
   VERSION=$(basename "$ESC_DIR")
@@ -101,7 +103,7 @@ else
   done
 fi
 
-for f in "${SCORE_FILES[@]}"; do
+for f in ${SCORE_FILES[@]+"${SCORE_FILES[@]}"}; do  # original setting only
   "$HOST_PYTHON" "$HERE/score_contract.py" "$f" --json "${f%.jsonl}.score.json"
 done
 echo "[predict_fold] outputs in $OUT"

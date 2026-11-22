@@ -233,7 +233,7 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 
 ### 10.3 Một lệnh sau khi train: `scripts/predict_fold.sh` và mục 7 của notebook (Tuần 3, 2026-11-16)
 
-`bash scripts/predict_fold.sh <run dir>` với cùng biến môi trường như `run_fold.sh` (`ESC_DIR`, hoặc `MANIFEST_DIR` + `MANIFEST_FOLD`; `BASELINE=roberta`): tìm checkpoint tốt nhất (file `.ckpt` duy nhất không phải `last.ckpt`) → `predict_pairs.py` → `to_predictions.py` → `eval/validate_predictions.py` (nếu repo có) → `scripts/score_contract.py` (P/R/F1 intra / inter / all, đơn vị là cặp manifest không thứ tự; tạm dùng tới khi có `eval/eval.py` chung).
+`bash scripts/predict_fold.sh <run dir>` với cùng biến môi trường như `run_fold.sh` (`ESC_DIR`, hoặc `MANIFEST_DIR` + `MANIFEST_FOLD`; `BASELINE=roberta`): tìm checkpoint tốt nhất (file `.ckpt` duy nhất không phải `last.ckpt`) → `predict_pairs.py` → `to_predictions.py` → P/R/F1 intra / inter / all (đơn vị là cặp manifest không thứ tự, không smoothing). Setting manifest: `python -m eval.validate_predictions` rồi `python -m eval.eval --folds <k>` (script chấm chung, ghi `fold<k>.eval.json`). Setting original: `scripts/score_contract.py`, công cụ tạm chỉ giữ cho reproduce, vì `eval.py` lấy gold từ manifest và chỉ chấm `test_docs` của một fold manifest, còn reproduce chấm topic 37/41 (hoặc dev KFold) bằng nhãn repo. Trên cùng một file fold manifest hai script cho cùng P/R/F1 (kiểm 2026-11-23, mục 10.4).
 
 | Setting | Dự đoán | File giao ước | Gold |
 |---|---|---|---|
@@ -245,6 +245,12 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 Đã kiểm trên CPU bằng `predict_pairs.py` giả (sinh dòng từ reader gốc hoặc manifest), các bước còn lại chạy thật: reproduce QUICK và đầy đủ (9.514 cặp test, 10.876 mẫu dev → 10.864 cặp), manifest fold 2 và 3 cho cả `diffusECI` và `roberta_base` (file qua `validate_predictions`); chạy chính code của ô 5 và mục 7 của notebook với `get_ipython` giả cho `TASK = 'predict'` (manifest + baseline, reproduce) và `TASK = 'train'` với `exit_status` 3 (bỏ qua mục 7) và 0 (chạy mục 7).
 
 **[ĐÃ CHẠY 2026-11-17] trên Kaggle:** notebook `TASK = 'predict'`, `SETTING = 'reproduce'`, `SPLITS = 'test'`, `BRANCH = 'tv1/w3-predict-notebook'` (`316dfac`), Add Input output phiên 4 (`restore ... (4 sessions)`). QUICK rồi chạy đầy đủ không lỗi, cả phiên khoảng 15 phút GPU (mục 7: 846 giây). Ra `diffusECI_repro_test.jsonl` 9.514 cặp, P/R/F1 all 0,3782 / 0,4338 / 0,4041.
+
+### 10.4 Chấm điểm bằng `eval/eval.py` (W3-TV1-00, 2026-11-23)
+
+Sprint 3 yêu cầu `predict_fold.sh` chấm bằng script chung. Setting manifest giờ chạy `python -m eval.validate_predictions` rồi `python -m eval.eval --pred <run>/predictions/<model_id> --folds <k>` (từ thư mục gốc repo, ghi `<run>/predictions/<model_id>/fold<k>.eval.json`). `scripts/score_contract.py` chỉ còn dùng cho reproduce (lý do ở mục 10.3).
+
+Kiểm trên CPU, manifest v1.0: `predict_fold.sh` chạy thật với `predict_pairs.py` giả (dự đoán ngẫu nhiên trên các cặp manifest của fold), fold 1 và 3, `diffusECI` và `roberta_base`. Cả 4 file qua `validate_predictions` (0 lỗi, 0 cảnh báo), và P/R/F1 intra / inter / all của `eval.py` trùng với `score_contract.py` ở cả 4 file (vd. fold 1 `diffusECI`: all 52,53 / 67,07 / 58,92 ở cả hai bên). `QUICK=1` (fold 2) chạy hết chuỗi: `eval.py` cảnh báo 8.710 / 10.559 cặp thiếu được tính là pred = 0, như dự kiến với 2 tài liệu.
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 

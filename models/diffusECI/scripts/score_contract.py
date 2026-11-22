@@ -1,7 +1,10 @@
 """P / R / F1 of the causal class on prediction-contract files (docs/contracts.md section 4).
 
-Interim scorer for TV1's runs until the shared eval/eval.py exists: one unit = one unordered manifest pair
-(both directions of upstream already merged by adapters/to_predictions.py), no smoothing, split by pair_type.
+Interim scorer, kept only for the reproduce (setting original): eval/eval.py is the shared scorer and takes gold from
+the manifest on the test_docs of a manifest fold, so it cannot score the reproduce files (topics 37/41 or the KFold dev
+docs, repo labels via --gold input). predict_fold.sh scores manifest runs with `python -m eval.eval`.
+One unit = one unordered manifest pair (both directions of upstream already merged by adapters/to_predictions.py),
+no smoothing, split by pair_type; on a manifest fold file it gives the same P/R/F1 as eval.py.
 
 Usage (any Python 3.7+, standard library only):
   python models/diffusECI/scripts/score_contract.py <contract.jsonl> [more ...] [--json out.json]
