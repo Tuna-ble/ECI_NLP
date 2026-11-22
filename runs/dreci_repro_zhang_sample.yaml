@@ -1,0 +1,25 @@
+model: dreci
+setting: original
+data: zhang_200_sample_seed42
+
+upstream_commit: "d7ac76a9719740228e712bfe07aba04981d87e5b"
+repo_commit: "f65af504476d8b01eade471d717fb8eee95e5e0b"
+
+seed: 42
+
+llm:
+  api_model: gemini-3.5-flash-lite
+  calls: 899
+  cache_hits: null
+  thinking: "not recorded"
+  tokens_in: 412157
+  tokens_out: 164179
+  cost_usd: 0
+
+notes: |
+  Reproduction on 200 Zhang sample pairs using Gemini 3.5 Flash Lite.
+  Runs were executed using the Gemini Free Tier; cost is recorded as 0.
+  Runtime 9000 seconds is an estimate, not measured runtime.
+  Reproduction used a stratified 200-pair Zhang sample (100 intra, 100 inter; seed 42).
+  Commit hashes were not recorded at experiment time.
+  
