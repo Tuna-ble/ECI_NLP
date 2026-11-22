@@ -1,13 +1,14 @@
-# Ước tính ngân sách API — W1-TV3-04
+# Ngân sách API thực tế và đề xuất kích thước tập con LLM — W2-TV3-03
 
-**Ngày lập:** 14/11/2026  
+**Cập nhật:** 19/11/2026  
 **Phạm vi:** Dr.ECI, Vanilla và CoT  
 **Đơn vị tiền tệ:** USD  
-**Trạng thái:** Ước tính dựa trên lần chạy thực nghiệm 5 cặp; cần cập nhật khi có manifest ESC v1.5 của TV4.
+**Trạng thái:** Ngân sách đã cập nhật theo số liệu thực nghiệm và tập `llm_subset` đã chốt trong `manifest-v1.0`. Chi phí Dr.ECI vẫn là ước tính theo số liệu đo trên tập Zhang và giả định về độ dài ngữ cảnh. Cần cập nhật lại sau khi có adapter và log chạy thực tế trên ESC v1.5.
 
 ## 1. Kết luận về nhà cung cấp thực nghiệm
 
-**Dr.ECI trong lần chạy thực nghiệm của nhóm đang sử dụng Gemini API, không phải DeepSeek API.** Việc đổi nhà cung cấp đã được nhóm/TV4 chấp thuận ngày 16/11 với các điều kiện trên.  
+> **Lưu ý:** Mục 1–10 là nội dung phiên bản W1; các số liệu, quyết định và kết luận hiện hành đã được cập nhật/thay thế tại Mục 11. Khi có mâu thuẫn, ưu tiên Mục 11.
+ 
 **Dr.ECI trong lần chạy thực nghiệm của nhóm đang sử dụng Gemini API, không phải DeepSeek API.** Nhóm lựa chọn Gemini vì hiện tại có thể sử dụng miễn phí trong hạn mức Free Tier. Đây là lựa chọn nhằm hạn chế chi phí trong giai đoạn phát triển và thử nghiệm, chưa phải quyết định sử dụng lâu dài.
 
 Nhóm chưa muốn chuyển sang model trả phí ở thời điểm hiện tại vì việc chạy thử, điều chỉnh prompt và thực nghiệm trên quy mô lớn có thể phát sinh chi phí API đáng kể.
@@ -175,6 +176,8 @@ Ngày tra cứu giá: **16/11/2026**.
 Giá API có thể thay đổi; cần kiểm tra lại trang giá chính thức trước khi nạp ngân sách hoặc chạy trên quy mô lớn.
 ## 10. Gemini Free Tier — Rate Limits và Workload Estimation
 
+**Lưu ý:** Các ước tính tại mục này là phiên bản sơ bộ và đã được cập nhật bằng số liệu thực nghiệm, manifest và workload tính toán tại Mục 11. Khi có sự khác biệt, sử dụng số liệu tại Mục 11 làm căn cứ chính.
+
 ### 10.1. Hạn mức API
 
 Theo thông tin hiển thị trong Google AI Studio của project đang sử dụng:
@@ -249,3 +252,314 @@ Giả sử bắt đầu chạy từ ngày 16/11/2026 và có khoảng 14 ngày:
 - Deadline: 30/11/2026.
 - Status: Free Tier alone is insufficient under the current schedule.
 
+# 11. Cập nhật ngày 19/11/2026
+
+**Mục đích:** Cập nhật ngân sách API bằng số liệu đo được từ W2-TV3-01, xác định phạm vi `llm_subset` trên test fold 1 và ước tính workload, chi phí khi chạy Dr.ECI, Vanilla và CoT.
+
+## 11.1. Số liệu thực nghiệm từ W2-TV3-01
+
+Số liệu được lấy từ lần chạy thực nghiệm trên 200 cặp. Tổng số API calls thực tế là 899, không tính cache hit.
+
+| Chỉ số | Giá trị |
+|---|---:|
+| Số cặp đã chạy | 200 |
+| Model ID thực tế | gemini-3.5-flash-lite |
+| API calls thực tế | 899 |
+| Input tokens | 412.157 |
+| Output tokens | 164.179 |
+| Cache hits | 0 |
+| Runtime | ~9.000 giây (ước tính) |
+
+### Token và request trung bình
+
+Công thức tính:
+
+T_in = Tổng input tokens / Số cặp đã chạy
+
+T_out = Tổng output tokens / Số cặp đã chạy
+
+R = Tổng API calls thực tế / Số cặp đã chạy
+
+| Chỉ số trung bình | Giá trị |
+|---|---:|
+| Input tokens/cặp | 2.061 |
+| Output tokens/cặp | 821 |
+| Tổng tokens/cặp | 2.882 |
+| API requests/cặp | 4,495 (~4,5) |
+
+Không tính cache hit là API request mới. Token usage được lấy theo số liệu API trả về; chưa khẳng định đã phản ánh riêng và đầy đủ toàn bộ thought/reasoning tokens.
+
+## 11.2. Model ID, đơn giá và ngày tra cứu
+
+**Ngày tra cứu giá/quota:** 19/11/2026.
+
+**Model ID:** `gemini-3.5-flash-lite`.
+
+Đơn giá tham chiếu:
+
+| Model ID | Input / 1 triệu tokens (USD) | Output / 1 triệu tokens (USD) | Ghi chú |
+|---|---:|---:|---|
+| gemini-3.5-flash-lite | 0,30 | 2,50 | Paid Tier |
+| gemini-3.5-flash-lite | 0,00 | 0,00 | Free Tier |
+
+Nguồn giá chính thức: https://ai.google.dev/gemini-api/docs/pricing
+
+Giá Paid Tier được sử dụng làm cơ sở tham chiếu để ước tính chi phí. Lần chạy thực nghiệm hiện tại đang tận dụng hạn mức miễn phí, do đó các phép tính chi phí không đồng nghĩa với số tiền thực tế nhóm đã chi trả.
+
+Model ID và đơn giá cần được đối chiếu lại với cấu hình và log thực tế trước khi chạy trên quy mô lớn.
+
+## 11.3. Token và chi phí của Dr.ECI, Vanilla và CoT
+
+### 11.3.1. Số liệu token dùng để tính
+
+| Phương pháp | Số cặp đo | Input tokens tổng | Output tokens tổng | Input tokens/cặp | Output tokens/cặp | Requests/cặp |
+|---|---:|---:|---:|---:|---:|---|
+| Dr.ECI | 200 | 412.157 | 164.179 | 2.061 | 821 | 4,495 |
+| Vanilla (proxy) | 200 | 91.590 | 32.835 | 458 | 183 | 1 |
+| CoT | 200 | Ước tính | Ước tính | 916 | 366 | 2 |
+
+Số liệu Dr.ECI được đo từ W2-TV3-01 trên 200 cặp, với tổng cộng 899 API requests.
+
+Token Vanilla được sử dụng làm proxy từ token trung bình trên mỗi request Dr.ECI. CoT được giả định sử dụng hai requests/cặp, với lượng token ước tính gấp đôi proxy Vanilla.
+
+Token của Vanilla là số liệu ước tính (proxy), được suy ra từ dữ liệu Dr.ECI, không phải số token đo trực tiếp từ log chạy Vanilla.
+
+Token Vanilla và CoT hiện chưa phải số đo thực tế. Đặc biệt, request thứ hai của CoT có thể chứa thêm kết quả từ request thứ nhất, khiến lượng input tokens thực tế cao hơn giả định hiện tại.
+
+### 11.3.2. Công thức chi phí
+
+Với đơn giá USD trên một triệu tokens:
+
+C_pair = (T_in × P_in + T_out × P_out) / 1.000.000
+
+Trong đó:
+
+- T_in: input tokens trung bình trên một cặp.
+- T_out: output tokens trung bình trên một cặp.
+- P_in: đơn giá input trên một triệu tokens.
+- P_out: đơn giá output trên một triệu tokens.
+
+Đơn giá Gemini 3.5 Flash-Lite được sử dụng:
+
+- Input: 0,30 USD/1 triệu tokens.
+- Output: 2,50 USD/1 triệu tokens.
+
+### 11.3.3. Chi phí ước tính trên mỗi cặp
+
+| Phương pháp | Chi phí/cặp (USD) | Requests/cặp |
+|---|---:|---:|
+| Dr.ECI – kịch bản thấp (3 requests) | 0,0017825 | 3 |
+| Dr.ECI – kịch bản cao (4,495 requests đo được; làm tròn 4,5) | 0,0026708 | 4,495 (~4,5) |
+| Vanilla (proxy) | 0,0005949 | 1 |
+| CoT (ước tính) | 0,0011898 | 2 |
+| **Tổng nếu chạy cả ba – kịch bản thấp** | **0,0035672** | **6** |
+| **Tổng nếu chạy cả ba – kịch bản cao** | **0,0044555** | **7–7,5** |
+
+Chi phí Dr.ECI ở kịch bản thấp được ước tính tỷ lệ theo 3/4,495 × 0,0026708 ≈ 0,0017825 USD/cặp; kịch bản cao giữ mức 4,495 requests/cặp đo được (xấp xỉ 4,5). Chi phí CoT được tính theo giả định hai requests/cặp, mỗi request có lượng token tương đương proxy Vanilla. Đây là ước tính sơ bộ. Request thứ hai của CoT có thể chứa thêm nội dung từ kết quả request đầu, nên lượng input tokens và chi phí thực tế có thể cao hơn.
+
+Nếu model ID hoặc đơn giá khác nhau giữa các agent/phương pháp, cần tính chi phí từng thành phần theo model tương ứng rồi cộng lại. Không dùng chung một đơn giá nếu chưa xác nhận các thành phần sử dụng cùng model.
+
+### 11.3.4. Giới hạn và giả định về token/context
+
+Token trung bình mỗi cặp Dr.ECI được đo trên mẫu Zhang et al., trong đó ngữ cảnh thường dài 1–2 câu. Đối với các cặp inter trong manifest ESC v1.5, độ dài ngữ cảnh phụ thuộc vào cách adapter W2-TV3-01 xây dựng prompt và có thể dài hơn ngữ cảnh của mẫu Zhang.
+
+Token/cặp hiện tại chỉ là giả định dùng để ước tính ngân sách ban đầu, không đảm bảo phản ánh chính xác token tiêu thụ khi chạy trên toàn bộ test fold 1.
+
+Vanilla sử dụng token proxy của Dr.ECI trên mỗi request. CoT được giả định sử dụng hai requests và lượng token gấp đôi proxy Vanilla. Cần cập nhật token trung bình, chi phí và workload sau khi adapter hoàn thiện và có log chạy thực tế.
+
+## 11.4. Số cặp theo topic trong test fold 1 — manifest-v1.0
+
+**Nguồn:** `data/manifest/pairs.jsonl`  
+**Phiên bản manifest:** v1.0  
+**Dataset:** ESC v1.5  
+**Fold được thống kê:** test fold 1
+
+| Topic | Số cặp intra | Số cặp inter | Tổng số cặp |
+|---|---:|---:|---:|
+| 1 | 780 | 3.773 | 4.553 |
+| 3 | 768 | 5.201 | 5.969 |
+| 4 | 224 | 709 | 933 |
+| 5 | 224 | 1.006 | 1.230 |
+| **Tổng** | **1.996** | **10.689** | **12.685** |
+
+Test fold 1 gồm 52 tài liệu thuộc 4 topic: topic 1 có 21 tài liệu, topic 3 có 11 tài liệu, topic 4 có 10 tài liệu và topic 5 có 10 tài liệu.
+
+Các số 1, 3, 4, 5 trong bảng là mã topic, không phải mã tài liệu. Số cặp intra/inter được tổng hợp theo từng topic từ manifest `manifest-v1.0` của ESC v1.5.
+
+## 11.5. Xác định phạm vi chạy theo ngân sách và quota API
+
+### 11.5.1. Quyết định chọn tập con
+
+Ngày 20/11/2026, nhóm đã chốt sử dụng toàn bộ test fold 1 làm tập `llm_subset`.
+
+Quy mô tập dữ liệu được lựa chọn:
+
+| Chỉ số | Giá trị |
+|---|---:|
+| Số topic | 4 |
+| Số tài liệu | 52 |
+| Số cặp intra | 1.996 |
+| Số cặp inter | 10.689 |
+| Tổng số cặp | 12.685 |
+
+Tập dữ liệu bao gồm các topic 1, 3, 4 và 5. Các số này là mã topic, không phải mã tài liệu.
+
+Nguồn dữ liệu: `data/manifest/splits.json`.
+
+Phiên bản manifest: `manifest-v1.0`.
+
+### 11.5.2. Công thức tính chi phí
+
+Nếu chạy cả Dr.ECI, Vanilla và CoT trên cùng tập dữ liệu:
+
+Cost = Pairs × (C_DrECI + C_Vanilla + C_CoT)
+
+Trong đó:
+
+- Pairs: tổng số cặp cần xử lý.
+- C_DrECI: chi phí Dr.ECI trên một cặp.
+- C_Vanilla: chi phí Vanilla trên một cặp.
+- C_CoT: chi phí CoT trên một cặp.
+
+Tổng số API requests dự kiến:
+
+Requests = Pairs × (R_DrECI + R_Vanilla + R_CoT)
+
+Trong đó R là số API requests trung bình trên mỗi cặp của phương pháp tương ứng.
+
+### 11.5.3. Ước tính số API requests
+
+Dựa trên số liệu thực nghiệm Dr.ECI và cấu trúc gọi API của các phương pháp:
+
+| Phương pháp | Requests/cặp | Ghi chú |
+|---|---:|---|
+| Dr.ECI | 3–4,5 | Ước tính theo số liệu thực nghiệm; W2-TV3-01 đo được 899 requests/200 cặp (~4,495 requests/cặp) |
+| Vanilla | 1 | Một lời gọi API cho mỗi cặp |
+| CoT | 2 | Hai lời gọi API cho mỗi cặp |
+| **Tổng** | **6–7,5** | Tùy số requests thực tế của Dr.ECI |
+
+CoT sử dụng hai lời gọi API cho mỗi cặp. Lời gọi thứ hai sử dụng câu trả lời từ lời gọi đầu tiên làm một phần đầu vào, vì vậy lượng input tokens của lời gọi thứ hai có thể lớn hơn. Chi phí CoT hiện là ước tính sơ bộ và cần được cập nhật bằng token thực tế khi có log chạy.
+
+### 11.5.4. Phạm vi chạy đã chốt
+
+Nhóm đã quyết định sử dụng toàn bộ test fold 1 gồm 52 tài liệu và 12.685 cặp. Vì vậy, không tiếp tục sử dụng kết luận N = 0 hoặc xem số lượng tài liệu được chạy là chưa chốt.
+
+Việc lựa chọn toàn bộ test fold 1 được ghi nhận trong `data/manifest/splits.json`, với tag `manifest-v1.0`.
+
+
+## 11.6. Ước tính chi phí Dr.ECI trên toàn bộ tập Zhang et al.
+
+Tổng số cặp theo yêu cầu: **9.978 cặp**.
+
+Sử dụng chi phí Dr.ECI ước tính từ số liệu thực nghiệm W2-TV3-01.
+
+Công thức:
+
+Cost_Zhang = 9.978 × C_DrECI_pair
+
+Requests_Zhang = 9.978 × R_DrECI_pair
+
+| Chỉ số | Kết quả |
+|---|---:|
+| Tổng số cặp | 9.978 |
+| Chi phí Dr.ECI/cặp | 0,0026708 USD |
+| **Tổng chi phí Dr.ECI** | **26,6492424 USD (~26,65 USD)** |
+| Requests Dr.ECI/cặp đo thực tế | 899/200 = 4,495 |
+| **Tổng API requests ước tính** | **44.851 requests** |
+| RPD sử dụng để ước tính | 500 requests/ngày |
+| **Số ngày tối thiểu theo RPD** | **~90 ngày** |
+
+Ghi chú: Chi phí được ước tính theo token trung bình/cặp và đơn giá model ghi tại mục 11.2–11.3. Số requests được tính theo trung bình 4,495 requests/cặp từ lần chạy 200 cặp, do đó tổng requests là workload ước tính, không nhất thiết là số nguyên requests thực tế cho từng cặp.
+
+Đây là ước tính chi phí và workload để xem xét ngân sách, không có nghĩa nhóm đã chạy hoặc phải chạy thực tế toàn bộ 9.978 cặp ở giai đoạn này.
+
+## 11.7. Workload và ngân sách dự kiến cho toàn bộ test fold 1
+
+Theo manifest-v1.0 của ESC v1.5, test fold 1 gồm 52 tài liệu thuộc 4 topic (1, 3, 4 và 5). Tổng số cặp là 12.685, gồm 1.996 cặp intra và 10.689 cặp inter.
+
+Nhóm đã chốt sử dụng toàn bộ test fold 1 làm tập `llm_subset`, do đó workload được tính trên toàn bộ 12.685 cặp.
+
+### 11.7.1. Workload API requests
+
+Giả định chạy cả Dr.ECI, Vanilla và CoT trên toàn bộ tập cặp:
+
+| Phương pháp | Requests/cặp | Tổng requests |
+|---|---:|---:|
+| Dr.ECI – kịch bản thấp | 3 | 38.055 |
+| Dr.ECI – kịch bản cao | 4,5 | 57.082 |
+| Vanilla | 1 | 12.685 |
+| CoT | 2 | 25.370 |
+| **Tổng – kịch bản thấp** | **6** | **76.110** |
+| **Tổng – kịch bản cao** | **7,5** | **95.137,5 (~95.138)** |
+
+Workload dự kiến cho toàn bộ test fold 1 nằm trong khoảng **76.110–95.138 API requests**.
+
+### 11.7.2. Chi phí dự kiến
+
+Chi phí được tính theo đơn giá Gemini 3.5 Flash-Lite Paid Tier và token trung bình/cặp tại mục 11.3.
+
+| Phương pháp | Chi phí/cặp (USD) | Tổng chi phí 12.685 cặp (USD) |
+|---|---:|---:|
+| Dr.ECI – kịch bản thấp (3 requests) | 0,0017825 | 22,6111889 (~22,61) |
+| Dr.ECI – kịch bản cao (4,495 requests; ~4,5) | 0,0026708 | 33,879098 (~33,88) |
+| Vanilla (proxy) | 0,0005949 | 7,5463065 |
+| CoT (ước tính) | 0,0011898 | 15,092613 |
+| **Tổng – kịch bản thấp** | **0,0035672** | **45,2501084 (~45,25)** |
+| **Tổng – kịch bản cao** | **0,0044555** | **56,5180175 (~56,52)** |
+
+### 11.7.3. Ngân sách dự phòng
+
+Đề xuất dành 30% ngân sách dự phòng cho retry, thử nghiệm prompt, lỗi phát sinh và các lần chạy kiểm tra.
+
+Budget_cap = Cost_estimated × 1,30
+
+| Chỉ số | Chi phí (USD) |
+|---|---:|
+| Tổng chi phí ước tính | 56,5180175 |
+| Dự phòng 30% | 16,95540525 |
+| **Ngân sách đề xuất** | **73,47342275 (~73,47 USD)** |
+
+Các con số trên là ước tính theo Paid Tier. Nếu nhóm tiếp tục sử dụng Free Tier, chi phí tiền API có thể không phát sinh trong phạm vi quota miễn phí, nhưng tiến độ chạy sẽ bị giới hạn bởi RPM và RPD.
+
+### 11.7.4. Thời gian chạy theo Free Tier
+
+Theo quota đang ghi nhận là 15 requests/phút và 500 requests/ngày:
+
+| Kịch bản | Tổng requests | Thời gian theo RPM | Thời gian theo RPD |
+|---|---:|---:|---:|
+| Thấp | 76.110 | ~84,6 giờ | ~153 ngày |
+| Cao | 95.137,5 | ~105,7 giờ | ~191 ngày |
+
+Thời gian theo RPM là thời gian lý thuyết nếu gửi requests liên tục ở tốc độ tối đa. Trong thực tế, RPD 500 requests/ngày là giới hạn quyết định tiến độ nếu chỉ sử dụng Free Tier.
+
+Nguồn quota: Hạn mức 15 RPM và 500 RPD được ghi nhận từ trang quota của project trên Google AI Studio, model gemini-3.5-flash-lite, truy cập ngày 22/11/2026 .
+
+### 11.7.5. Kết luận workload
+
+Test fold 1 đã được chốt sử dụng toàn bộ 52 tài liệu, tương ứng 12.685 cặp. Không tiếp tục sử dụng kết luận cũ rằng chưa xác định được N tài liệu hoặc N chưa chốt.
+
+Nếu chạy cả Dr.ECI, Vanilla và CoT trên toàn bộ tập, workload ước tính là 76.110–95.138 API requests, chi phí Paid Tier ước tính khoảng 56,52 USD, hoặc khoảng 73,47 USD khi cộng 30% dự phòng.
+
+Nguồn dữ liệu: `data/manifest/splits.json`.
+
+Phiên bản manifest: `manifest-v1.0`.
+
+
+## 11.8. Giả định, giới hạn và việc cần xác nhận
+
+- [ ] Model ID của từng agent/phương pháp đã được đối chiếu với cấu hình và log thực tế.
+- [x] Token Dr.ECI lấy từ W2-TV3-01; đã phân biệt API request thực tế với cache hit.
+- [ ] Token Vanilla và CoT đã được đo thực tế hoặc được đánh dấu rõ là ước tính/proxy.
+- [x] Đơn giá được ghi theo nguồn giá Gemini chính thức và ngày tra cứu.
+- [x] Free/Paid Tier, RPM và RPD đã được xác minh cho project thực tế trước khi chạy toàn bộ workload.
+- [x] Đã xác nhận manifest `manifest-v1.0` và nguồn dữ liệu `data/manifest/splits.json`. Commit: `b16807c`.
+- [x] Chỉ thống kê tài liệu thuộc test fold 1.
+- [x] Tập `llm_subset` đã chốt gồm toàn bộ test fold 1: 52 tài liệu, 12.685 cặp.
+- [x] Workload đã được tính riêng cho Dr.ECI, Vanilla và CoT.
+- [x] CoT được tính với giả định 2 API requests/cặp.
+- [x] Đã tính workload thấp/cao theo số requests Dr.ECI.
+- [x] Đã tính chi phí dự kiến và ngân sách dự phòng 30%.
+- [ ] Token và chi phí cần cập nhật sau khi có log thực tế của Vanilla và CoT.
+- [ ] Đã bổ sung commit hash của manifest dùng trong thực nghiệm.
+
+**Kết quả cần nộp:** cập nhật nội dung ngân sách trong `docs/api_budget.md`, đồng bộ các giả định về số API requests, chi phí và workload với quyết định sử dụng toàn bộ test fold 1.
