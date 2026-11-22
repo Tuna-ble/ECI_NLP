@@ -24,6 +24,7 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 | `scripts/check_from_manifest.py` | tự viết | so input mô hình (ngữ cảnh, vị trí trigger, nhãn) từ manifest với từ reader gốc, dùng chính `transfrom` của upstream | kiểm adapter trên manifest v0.9 | `db04cb3` |
 | `adapters/to_predictions.py` | tự viết | chuyển đầu ra `predict_pairs.py` sang file dự đoán `contracts.md` mục 4: đổi `m_id` → `event_id` qua span XML, gộp cặp hai chiều, kiểm đủ cặp; cắt `llm_subset.jsonl` | giao ước dự đoán (Tuần 3) | `37e4f52` |
 | `scripts/test_to_predictions.py` | tự viết | test CPU với dự đoán giả cho cả setting manifest và original | kiểm `to_predictions.py` | `82bd9e8` |
+| `scripts/score_repro.py` | tự viết | chạy `eval/validate_predictions.py` và `eval/eval.py` (không sửa) trên file dự đoán reproduce, qua bản sao tạm của manifest có `test_docs` của fold = các tài liệu của file | W3-TV1-01: file reproduce phủ topic 37/41 hoặc dev KFold, không phải `test_docs` của fold manifest | (nhánh `tv1/w3-to-predictions`) |
 
 Chi tiết từng patch ở các mục dưới.
 
