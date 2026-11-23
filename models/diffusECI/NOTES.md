@@ -207,6 +207,29 @@ Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều
 
 ⇒ Với cùng phiên bản ESC, adapter đưa vào mô hình đúng input như mã gốc. Từ manifest v0.2, nhãn cũng khớp mã gốc.
 
+### 10.2 Từ checkpoint tới file dự đoán `predictions/diffusECI/fold<k>.jsonl` (Tuần 3, 2026-11-16)
+
+```
+# 1. dự đoán từng cặp (GPU), cùng tài liệu / cặp / chia như lúc train
+python scripts/predict_pairs.py --manifest data/manifest --fold 3 --ckpt <run>/experiments/.../epoch=*.ckpt \
+    --split test --out <run>/predictions/test.jsonl
+# 2. sang giao ước mục 4 (CPU)
+python adapters/to_predictions.py --manifest data/manifest --fold 3 \
+    --input <run>/predictions/test.jsonl --out predictions/diffusECI/fold3.jsonl
+# 3. llm_subset: cắt từ fold1.jsonl, không chạy riêng (contracts.md mục 4)
+python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset \
+    --input predictions/diffusECI/fold1.jsonl --out predictions/diffusECI/llm_subset.jsonl
+```
+
+- `gold` lấy từ manifest. Mỗi cặp manifest của `test_docs` đúng một dòng, e1 đứng trước e2. Thiếu cặp, hoặc có cặp không thuộc manifest, thì script báo lỗi.
+- Cặp mã gốc tạo theo cả hai chiều được gộp: `pred` = 1 nếu một chiều dự đoán nhân quả, `score` = max (cùng quy tắc với nhãn manifest).
+- **Reproduce v0.9 (setting original):** `predict_pairs.py` không có `--manifest` cho `doc_id` dạng `37/37_1ecbplus` và id là `m_id`. `to_predictions.py --cover dev_topics` (cần `ESC_DIR`) đổi sang id của `data/checks/manifest_v0.9` qua span XML.
+  - **Chú ý gold:** trên manifest v0.1, một mô hình đoán đúng 100% nhãn của mã gốc cho topic 37/41 chỉ đạt **F1 0,62** khi chấm bằng nhãn manifest (298 cặp gốc = 1 nhưng manifest = 0). Vì vậy khi chấm reproduce bằng `eval/eval.py` thì dùng `--gold input` (giữ nhãn của mã gốc), cho tới khi manifest đọc `.tab`.
+- Đã kiểm trên CPU (`scripts/test_to_predictions.py`, dự đoán giả): setting manifest 12.977 cặp test fold 1, gộp hai chiều đúng; setting original 9.514 mẫu → 9.514 cặp của topic 37/41 (không có cặp hai chiều nào trong hai topic này). `llm_subset` của manifest v0.1 đang rỗng.
+- **Chưa chạy trên checkpoint thật** (`--manifest` của `predict_pairs.py` cần GPU).
+- **[W3-TV1-01, 2026-11-23] file reproduce qua `eval/`:** `validate_predictions` và `eval.py` chỉ nhận cặp thuộc `test_docs` của một fold manifest, còn `diffusECI_repro_test.jsonl` phủ topic 37/41 (25 tài liệu) và `diffusECI_repro_dev.jsonl` phủ dev KFold fold 0 (47 tài liệu), nên chạy thẳng thì báo lỗi "not a test doc of fold 1". `scripts/score_repro.py` chạy hai công cụ đó, không sửa, trên bản sao tạm của `data/checks/manifest_v0.9` có `test_docs` của fold 1 = các tài liệu của file. Kết quả: cả hai file 0 lỗi, 0 cảnh báo (đủ cặp, `gold` = nhãn manifest v0.9 ở mọi dòng); `eval.py` cho test 40,80 / 40,28 / 40,41 và dev 66,35 / 61,64 / 63,16 (intra / inter / all), trùng với `score_contract.py` và báo cáo. Báo cáo của `eval.py`: `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_{test,dev}.eval.json`. TV4 dùng cho W3-TV4-01 (so với số repo, bỏ +1 smoothing).
+- **[Review PR #16 của TV2, 2026-11-23] hai lỗ hổng kiểm tra, đã sửa:** (1) `score_repro.py` từng lấy `test_docs` từ chính file dự đoán, nên file mất trọn một tài liệu vẫn qua validate và F1 đổi (TV2 tái hiện: bỏ 703 dòng của một tài liệu test, F1 40,41 → 40,54, 0 lỗi). Nay `--expect` là bắt buộc: `dev_topics` (test = 25 tài liệu topic 37/41 của manifest) hoặc `dev_md5:<hash>` (dev KFold: md5 của danh sách `<topic>/<doc_id>` phải bằng `dev_md5` in trong log train, fold 0 = `0373a1c920`). (2) `to_predictions.py` gộp mọi dòng trùng cặp không thứ tự, kể cả hai dòng cùng chiều có `pred` mâu thuẫn; nay chỉ gộp A→B với B→A, dòng cùng chiều lặp lại thì báo lỗi. Test hồi quy: `scripts/test_score_repro.py`, `scripts/test_to_predictions.py` phần [1]. Số liệu không đổi (test 40,41, dev 63,16).
+
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
 **1. Backbone** (mã dùng `roberta-large`: `arguments.py:24`, `params.log:13`). Tài liệu nhóm (phân công 3.2, đặc tả 1.2, `ai_rules.md`) ghi large từ 2026-11-14; chỉ sprint 1 cũ còn ghi base (TV4, 2026-11-16).
