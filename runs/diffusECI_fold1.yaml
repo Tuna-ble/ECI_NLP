@@ -26,7 +26,8 @@ notes: >-
   Report as DiffusECI (RoBERTa-base), with diffusion enabled after encoder warm-up. TV4 selected
   the base backbone for the v1.5 benchmark on 2026-11-18 to fit the GPU budget. Use the intra_inter
   settings from params.log:28-35 (diff_depth 2, in-context, diff_lr 5e-5, head_lr 5e-5, T=1000,
-  L=100), with encoder_lr 5e-5 set by run_fold.sh per the 2026-11-19 decision. Batch 16,
+  L=100), encoder_lr 3e-6 included (TV4 2026-11-23; the 2026-11-19 value 5e-5 collapsed to all-NoRel
+  after epoch 0, runs/evidence/diffusECI_fold1_lr5e-5/). Batch 16,
   gradient accumulation 1, 35 epochs (5 encoder warm-up, 30 with diffusion). Select the checkpoint
   by hp_metric (dev F1 on topics 37/41). The benchmark does not include a hyperparameter search.
   Run colab_run.ipynb with TASK='train', SETTING='manifest', MANIFEST_FOLD=1, BASELINE=''.
