@@ -5,14 +5,19 @@
 
 ## Evidence reproduction Zhang 200 sample
 
-Artifacts historical reproduction được tập trung tại:
+Artifacts của reproduction lịch sử được lưu tại:
+
 
 `runs/evidence/dreci_repro_zhang_sample/`
 
-- `all_reasoner_extracted.csv` và `all_reasoner_extracted.jsonl`: kết quả tổng hợp extracted reasoner.
-- `result/`: log, metrics, stage JSONL và API statistics của các lần chạy cache-hit/cache-miss.
+- `result/metrics.json` và `result/report.md` ghi nhận run từ sample 1 đến 200, Explorer xử lý 200, Choose chọn 150, Mediator/Get Mediator xử lý 150, Reasoner có 149 record; API calls 899, cache hits 0, input tokens 412,157, output tokens 164,179, runtime 10,191.79 giây.
+- `result/run.log` là log thực thi.
+- Các stage JSONL lưu output từng bước.
+- `all_reasoner_extracted.csv` và `all_reasoner_extracted.jsonl` là kết quả tổng hợp.
 
-Giữ nguyên các artifacts này như evidence lịch sử; không coi đây là kết quả chạy mới.
+Có chênh lệch giữa 150 mẫu chuyển tới Reasoner và 149 record trong `reasoner_ds.jsonl`; chưa xác định nguyên nhân. Không dùng số 150 để khẳng định Reasoner tạo output cho đủ 150 mẫu. Evidence ZIP hiện tại không có API-stat CSV riêng cache-hit/cache-miss hoặc thư mục cache-hit replay.
+
+Giữ nguyên artifacts này như evidence lịch sử; không coi đây là kết quả chạy mới.
 
 ## 1. Các agent, thứ tự chạy và điều kiện dừng sớm
 

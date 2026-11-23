@@ -10,7 +10,7 @@ seed: 42
 llm:
   api_model: gemini-3.5-flash-lite
   calls: 899
-  cache_hits: null # not recorded / not verified from available evidence
+  cache_hits: 0 # value reported by the run metrics/report; not a separate cache-hit replay statistic
   thinking: "not recorded"
   tokens_in: 412157
   tokens_out: 164179
@@ -19,8 +19,8 @@ llm:
 notes: |
   Reproduction on 200 Zhang sample pairs using Gemini 3.5 Flash Lite.
   Runs were executed using the Gemini Free Tier; cost is recorded as 0.
-  Runtime 9000 seconds is an estimate, not measured runtime; measured runtime is not recorded.
-  Cache hit count and thinking configuration were not recorded/verified.
+  Evidence metrics/report record 10,191.79 seconds runtime, 899 API calls, 412,157 input tokens, 164,179 output tokens, and 0 cache hits.
+  Explorer processed 200 samples; Choose selected 150; Mediator/Get Mediator processed 150; Reasoner output contains 149 records. The one-record discrepancy is not explained by the available evidence.
+  Thinking configuration was not recorded.
   Reproduction used a stratified 200-pair Zhang sample (100 intra, 100 inter; seed 42).
-  Commit hashes were not recorded at experiment time.
-  
+  Commit hashes were not recorded at experiment time; repo_commit is identified retrospectively.

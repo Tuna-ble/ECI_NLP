@@ -7,20 +7,44 @@ Tài liệu này hướng dẫn thiết lập môi trường, chuẩn bị dữ 
 
 ## Evidence của reproduction lịch sử Zhang 200 sample
 
-Evidence của lần reproduction historical (sample Zhang seed 42) được lưu tại:
+Evidence của lần reproduction Zhang 200 mẫu (seed 42) được lưu tại:
 
 ```text
 runs/evidence/dreci_repro_zhang_sample/
 ├── all_reasoner_extracted.csv
 ├── all_reasoner_extracted.jsonl
 └── result/
-    ├── api_stats_when_cache_hit.csv
-    ├── api_stats_when_cache_miss.csv
-    ├── dreci_20261114_223547_cache_miss/
-    └── dreci_20261114_224716_cache_hit/
+    ├── explorer_ds.jsonl
+    ├── explorer_choose.jsonl
+    ├── mediator_ds.jsonl
+    ├── get_mediator.jsonl
+    ├── reasoner_ds.jsonl
+    ├── metrics.json
+    ├── report.md
+    └── run.log
 ```
 
-Các file trong `result/` giữ nguyên log, metrics và stage outputs. Đây là evidence historical, không phải output của hướng dẫn chạy mới.
+### Phạm vi và số liệu được ghi nhận
+
+
+| Artifact / trường | Giá trị ghi nhận | Phạm vi |
+|---|---:|---|
+| `metrics.json`, `report.md` — Explorer | 200 mẫu | Đầu vào 200 mẫu |
+| Choose | 150 mẫu | Mẫu được chọn từ Explorer |
+| Mediator / Get Mediator | 150 mẫu | Các mẫu được Choose chuyển tiếp |
+| Reasoner | 149 mẫu trong `reasoner_ds.jsonl` | Có chênh lệch 1 mẫu so với 150 mẫu đầu vào; chưa xác định nguyên nhân |
+| `all_reasoner_extracted.jsonl` | 150 dòng | File tổng hợp extracted reasoner; không đồng nhất số dòng với số record Reasoner stage |
+| API calls | 899 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Input tokens | 412,157 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Output tokens | 164,179 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Cache hits | 0 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Runtime | 10,191.79 giây | Giá trị đo được trong `metrics.json`/`report.md` |
+
+
+Các số liệu trên là giá trị được artifacts của run ghi lại. Số record Reasoner stage (149) không khớp với số mẫu được chọn/chuyển Mediator (150); evidence hiện có chưa giải thích được chênh lệch này. Không suy diễn rằng toàn bộ 150 mẫu đều có Reasoner output.
+
+
+Đây là evidence lịch sử, không phải output của hướng dẫn chạy mới. ZIP hiện tại không chứa các CSV API-stat cache-hit/cache-miss hoặc thư mục replay cache-hit được liệt kê trong tree trước đó; vì vậy không liệt kê chúng như artifact đã commit.
 
 ## 1. Cấu trúc các file chính
 
