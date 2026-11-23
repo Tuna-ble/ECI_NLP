@@ -29,10 +29,8 @@ python -m models.ilif.scripts.score_contract_reproduce \
 python -m models.ilif.adapters.from_manifest --manifest data/checks/manifest_v0.9 --output-dir /tmp/ilif_v09
 python -m models.ilif.scripts.check_manifest --features-dir /tmp/ilif_v09 --out /tmp/ilif_v09_check.json
 python -m models.ilif.adapters.from_manifest --manifest data/manifest --output-dir /tmp/ilif_v15
-python -m unittest models.ilif.tests.test_manifest_adapters analysis.test_make_resource_table -v
+python -m unittest models.ilif.tests.test_manifest_adapters models.ilif.tests.test_manifest_features -v
 python -m unittest discover -s eval/tests -t .
-python -m analysis.make_resource_table --check
-python -m analysis.make_resource_table --out report/tables/resources.md
 ```
 
 Output directories for feature generation must be empty. Generated pickles stay
@@ -75,6 +73,12 @@ are verified, per AGENTS.md. The notebook and source can be committed/pushed
 to make the Colab run possible.
 
 ## Resource table contract
+
+The resource script and its generated table are on the independent branch
+`tv2/w3-resource-table` (worktree `ECI_NLP-w3-resources`), to allow separate
+TV4 review. Run `python -m analysis.make_resource_table --check` and
+`python -m analysis.make_resource_table --out report/tables/resources.md`
+there, or after that branch is merged. It does not depend on GPU experiments.
 
 The table uses only Python 3.7 standard library. Its bounded YAML reader accepts
 the repository's mapping/flow/sequence/block-scalar syntax and JSON cards; it
