@@ -26,6 +26,7 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 | `scripts/test_to_predictions.py` | tự viết | test CPU với dự đoán giả cho cả setting manifest và original | kiểm `to_predictions.py` | `82bd9e8` |
 | `scripts/score_repro.py` | tự viết | chạy `eval/validate_predictions.py` và `eval/eval.py` (không sửa) trên file dự đoán reproduce, qua bản sao tạm của manifest có `test_docs` của fold = tập tài liệu kỳ vọng lấy từ nguồn độc lập với file (`--expect dev_topics` hoặc `dev_md5:<hash>` của log train) | W3-TV1-01: file reproduce phủ topic 37/41 hoặc dev KFold, không phải `test_docs` của fold manifest | (nhánh `tv1/w3-to-predictions`) |
 | `scripts/test_score_repro.py` | tự viết | test hồi quy CPU trên hai file reproduce đã commit: đủ file qua, thiếu một tài liệu / chỉ một tài liệu / thừa tài liệu bị từ chối | review PR #16 của TV2 | (nhánh `tv1/w3-to-predictions`) |
+| `../baselines/roberta_pair/no_diffusion.py`, `test_no_diffusion.py` | tự viết | baseline RoBERTa: vá `DiffusIEModel` trong bộ nhớ để `use_diff = False` ở train / val / test; `run_fold.sh` (`BASELINE=roberta`), `predict_pairs.py --no-diffusion`, `to_predictions.py --model-id` | W3-TV1-03; `trainer.py:33` làm `--use_diffusion` vô tác dụng, sửa thẳng thì DiffusECI mặc định thành baseline | `b7d8cf9`, `69cdb84`, `05a1415` |
 
 Chi tiết từng patch ở các mục dưới.
 

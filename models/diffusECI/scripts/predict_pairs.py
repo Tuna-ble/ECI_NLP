@@ -48,6 +48,8 @@ def parse_args():
                          '(with --manifest: test = fold test_docs, dev = dev_topics)')
     ap.add_argument('--fold', type=int, default=0,
                     help='upstream fold index (0 = "fold 1" in the plan); with --manifest: manifest fold 1..5')
+    ap.add_argument('--no-diffusion', action='store_true',
+                    help='checkpoint of the RoBERTa baseline (BASELINE=roberta): predict without diffusion')
     ap.add_argument('--manifest', default=None,
                     help='manifest folder: rebuild documents and splits with adapters/from_manifest.py')
     ap.add_argument('--out', required=True, help='output .jsonl')
@@ -131,6 +133,10 @@ def main():
     params.batch_size = args.batch_size
     if params.data_name != 'ESL':
         sys.exit(f'only ESL is supported, checkpoint has {params.data_name}')
+    if args.no_diffusion:   # same patch as training: use_diff = False (models/baselines/roberta_pair)
+        sys.path.insert(0, str(HERE.parents[1] / 'baselines' / 'roberta_pair'))
+        from no_diffusion import install
+        install()   # patches DiffusIEModel in place
     model = DiffusIEModel(params)
     model.load_state_dict(ckpt['state_dict'])
     ckpt_epoch = ckpt.get('epoch')
@@ -195,7 +201,7 @@ def main():
             gold = 1 if dm.label_map[m['relation']][0] == CAUSAL else 0
             pred = 1 if label_idx == CAUSAL else 0
             row = dict(m, gold=gold, pred=pred, score=round(score, 6),
-                       model='diffusECI', fold=args.fold, split=args.split)
+                       model='roberta_base' if args.no_diffusion else 'diffusECI', fold=args.fold, split=args.split)
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
             gold_all.append(gold)
             pred_all.append(pred)

@@ -101,7 +101,8 @@ class IdMapper:
         return out
 
 
-def convert(rows, manifest_dir, fold, cover='fold_test', esc_dir=None, allow_missing=False, gold='manifest'):
+def convert(rows, manifest_dir, fold, cover='fold_test', esc_dir=None, allow_missing=False, gold='manifest',
+            model_id=MODEL_ID):
     manifest_dir = Path(manifest_dir)
     mdocs = read_jsonl(manifest_dir / 'documents.jsonl')
     man_events = {d['doc_id']: {(e['sent_id'], e['token_start'], e['token_end']): e['event_id']
@@ -160,7 +161,7 @@ def convert(rows, manifest_dir, fold, cover='fold_test', esc_dir=None, allow_mis
         out.append({'doc_id': p['doc_id'], 'e1': p['e1'], 'e2': p['e2'], 'pair_type': p['pair_type'],
                     'sent_dist': p['sent_dist'], 'gold': p['label'] if gold == 'manifest' else m['repo_gold'],
                     'pred': m['pred'], 'score': score,
-                    'model': MODEL_ID, 'fold': fold})
+                    'model': model_id, 'fold': fold})
     not_in_manifest = set(merged) - used
     if not_in_manifest:
         k = sorted(not_in_manifest, key=str)[0]
@@ -196,6 +197,8 @@ def main():
     ap.add_argument('--out', required=True)
     ap.add_argument('--cover', choices=['fold_test', 'dev_topics', 'input'], default='fold_test')
     ap.add_argument('--allow-missing', action='store_true')
+    ap.add_argument('--model-id', choices=['diffusECI', 'roberta_base'], default=MODEL_ID,
+                    help='contracts.md section 5; roberta_base = models/baselines/roberta_pair')
     ap.add_argument('--gold', choices=['manifest', 'input'], default='manifest',
                     help='input = keep the label of the input (repo label, both directions OR-ed); for the '
                          'original-setting reproduce while the manifest labels differ from the repo ones')
@@ -208,7 +211,7 @@ def main():
         out, stats = llm_subset(rows, args.manifest)
     else:
         out, stats = convert(rows, args.manifest, args.fold, args.cover, os.environ.get('ESC_DIR'),
-                             args.allow_missing, args.gold)
+                             args.allow_missing, args.gold, args.model_id)
     assert all(tuple(r) == FIELDS for r in out)
     write_jsonl(args.out, out)
     print(json.dumps({'out': args.out, **stats}, indent=1))
