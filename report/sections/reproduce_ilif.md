@@ -26,7 +26,7 @@ Nhóm chạy **bộ pickle mặc định ba lớp** và mã tác giả tại `d8
 | Chọn checkpoint | Dev F1 upstream cao nhất; hòa chọn epoch sau như `main.py:224`; không chọn bằng test |
 | Resume | Last state model/optimizer/scheduler và RNG; giữ last và best weights; xem [REPRODUCE.md](../../models/ilif/REPRODUCE.md) |
 | Môi trường đã ghi | Python 3.7.16, torch 1.13.1+cu117, PyG 2.1.0, CUDA 11.7; transformers 4.15.0 là pin của setup, không có pip freeze đầy đủ trong snapshot |
-| Phạm vi | Fold 1 bắt buộc; fold 2–5 chỉ chạy nếu GPU rảnh, không mặc định đã chạy |
+| Phạm vi | G1 chốt chỉ reproduce fold 1 trên v0.9; GPU dành cho 5 fold v1.5 |
 
 Đếm nhãn đã có bằng chứng từ pickle: pool intra/inter dương 1.575/3.358, dev 176/369; tổng 1.751/3.727. Không đổi nhãn để ép khớp manifest XML; so candidate set/nhãn với manifest thuộc kiểm tra G1 của TV4. Việc số tổng khớp Table 4 không chứng minh từng cặp đều khớp XML hoặc bộ `exist/` tương đương với đổi nhãn của bộ mặc định.
 
@@ -82,7 +82,7 @@ Snapshot giữ hai session trong run card: epoch 1 tại `20643d3`, sau đó res
 
 3. **Metric upstream phụ thuộc gold/chiều. [Đã kiểm code, unit test và raw test]** `utils.py:56–73` không gộp gold/pred độc lập. Unit test đối chiếu đủ 9 tổ hợp lớp. Trên checkpoint epoch 22, 20 cặp đúng existence nhưng sai chiều làm F1 all thay đổi từ 44.90% thành 46.79% khi gộp độc lập. Đây là khác cách tính, không phải bằng chứng mô hình học tốt hơn.
 
-4. **Tiền xử lý. [Đã kiểm số tổng; khác biệt từng cặp chưa kiểm hết]** Thống kê pickle khớp số sau tiền xử lý, nên không lấy chênh 1.770→1.751 hoặc 3.855→3.727 làm bằng chứng nhóm dùng sai phiên bản dữ liệu. Pipeline XML→NPY không có trong snapshot; nguyên nhân một cặp cụ thể khác manifest cần kiểm từng tài liệu. Không kết luận coreference/DAG giải thích mọi cặp lệch chỉ từ số tổng.
+4. **Tiền xử lý. [Đã kiểm số tổng và 261 nhãn khác manifest tại G1/Sprint 3; tác động train chưa đo]** Thống kê pickle khớp số sau tiền xử lý, nên không lấy chênh 1.770→1.751 hoặc 3.855→3.727 làm bằng chứng nhóm dùng sai phiên bản dữ liệu. Pipeline XML→NPY không có trong snapshot. Đối chiếu toàn bộ cặp với manifest xác nhận 261 nhãn lệch (67 repo1/man0, 194 repo0/man1), không khác candidate set; danh sách từng cặp trong evidence Sprint 3 ở mục 7. Không kết luận coreference/DAG giải thích mọi cặp lệch chỉ từ số tổng.
 
 5. **Cấu hình README so với mô tả phương pháp. [Đã kiểm khác biệt; ảnh hưởng chưa đo]** Lệnh README chọn beta_intra/inter=0.3/0.7; `CGE.py` truyền hai trọng số vào phép gộp, cần giữ đúng như run card. MLP trong `model.py` là ReLU. Các khác biệt với mốc nguồn ở mục 1 cần nêu khi giải thích; muốn đo ảnh hưởng phải có run đối chứng riêng, không sửa giữa run.
 
@@ -113,3 +113,26 @@ Scorer CPU có thể chạy trực tiếp từ evidence trong Git:
 Audit bổ sung đã đối chiếu cả 30 tập dự đoán với pickle mặc định được kiểm hash: không thiếu/thừa cặp, nhãn và loại intra/inter đúng từng cặp. Đã dựng lại split bằng đúng KFold seed 209, kiểm 12 hash source train, và xác nhận `test_best.jsonl` giống từng byte `test_epoch22.jsonl`. Epoch 22 là argmax dev F1 trên đủ 30 epoch, hòa chọn sau. Scorer độc lập khớp `metrics_best.json`, receipt và metric upstream ghi trong run.
 
 Nhánh bàn giao `tv2/w2-ilif-report` đã tích hợp công cụ từ nhánh reproduce và main. Script audit chỉ đọc artifact trên CPU; không đổi source model/train hoặc scorer dùng trong run. Có AI hỗ trợ code, kiểm dữ liệu và báo cáo; TV2 thực thi run GPU. Điều kiện hoàn tất thực nghiệm đã được kiểm trước khi mở PR; việc review/merge vẫn thuộc reviewer.
+
+## 7. Sprint 3 — bảng giả thuyết và đối chiếu giao ước (24/11/2026)
+
+Bảng này tổng hợp trạng thái kiểm chứng, không phân bổ khoảng cách tới paper cho một nguyên nhân khi chưa có đối chứng. G1 chốt không chạy thêm fold v0.9; benchmark 5 fold dùng v1.5 và split topic, báo riêng.
+
+| Nguồn chênh lệch | Trạng thái kiểm chứng | Điều có thể kết luận |
+| --- | --- | --- |
+| Nhãn pickle so với XML ∪ .tab | Đã kiểm toàn bộ tập cặp | 70579 cặp khớp; 261 nhãn khác (repo1/man0=67, repo0/man1=194). Chưa đo tác động của sửa nhãn khi train. |
+| KFold theo tài liệu so với split theo topic | Đã kiểm code và split; topic leakage là giả thuyết | Test KFold và dev topic là hai tập khác nhau; chưa có ablation kiểm soát độ khó topic. Không quy toàn bộ khoảng cách cho rò rỉ topic. |
+| Existence độc lập so với transfor3to2 | Đã kiểm raw predictions và scorer | Cùng epoch 22: existence 46,79%, metric nhạy chiều 44,90%. Đây là đổi cách chấm, không phải train mới. |
+| Chỉ một fold reproduce | Đã kiểm artifact và quyết định G1 | Chưa đo biến thiên qua fold/seed; không lấy số một fold làm trung bình 5 fold. |
+| Seed 209 và resume | Đã kiểm cấu hình và checkpoint/RNG; độ nhạy chưa đo | Không có run đối chứng nhiều seed hoặc GPU chạy liền để định lượng ảnh hưởng. |
+| Phần cứng và thư viện | Đã ghi T4, Python/torch/PyG trong run card; thiếu pip freeze đầy đủ | Chưa chứng minh môi trường giống toàn bộ máy tác giả và chưa đo ảnh hưởng của thiết bị/phiên bản. |
+
+Nguồn: `runs/evidence/ilif_manifest_preflight/v09_check.json` được sinh bởi `check_manifest.py` từ features mới và bản export pickle W2 đã kiểm hash; `data/checks/report.md`; raw/metrics/split của reproduce ở mục 6. Bảng giả thuyết không bổ sung số đo GPU mới.
+
+### Adapter đầu ra W3-TV2-01
+
+`predictions/ilif/fold1.jsonl` trong evidence reproduce (không phải benchmark) có đủ 10319 cặp / 47 tài liệu theo split gốc. `pred = int(raw_pred != 0)`, score=null vì raw W2 không lưu xác suất. Ánh xạ node → XML event dùng WordPiece/token spans của pickle đã kiểm hash và cùng quy tắc W2; không đoán ID.
+
+Gold pickle khác gold manifest v0.9 ở 110 cặp test. Vì vậy validator/scorer chung chạy trên **bản sao tạm** lấy test docs từ split gốc và nhãn từ export pickle độc lập; không sửa manifest đóng băng hoặc eval/. File qua validate với 0 lỗi, 0 cảnh báo. F1 intra/inter/all bằng gold pickle: **64.0 / 39.76 / 46.79%**, khớp merge_labels.py; cùng dự đoán nếu dùng gold manifest là **64.71 / 41.47 / 48.2%**, chỉ là đối chiếu nhãn, không thay kết quả reproduce.
+
+Lệnh tái kiểm: `python -m models.ilif.scripts.score_contract_reproduce --predictions runs/evidence/ilif_repro_fold1/predictions/ilif/fold1.jsonl --out /tmp/ilif_contract_eval.json`. Báo cáo đầy đủ: `runs/evidence/ilif_repro_fold1/predictions/contract_eval.json`. File và lệnh này sẵn sàng cho TV4 đối chiếu W3-TV4-01; chưa có xác nhận độc lập của TV4.

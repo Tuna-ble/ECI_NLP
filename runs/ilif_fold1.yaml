@@ -1,0 +1,34 @@
+{
+  "model": "ilif",
+  "setting": "manifest",
+  "data": "esc_v1.5",
+  "upstream_commit": "d89b0267051183da52d59ac5bb8d2b3fa775c8eb",
+  "repo_commit": null,
+  "fold": 1,
+  "seed": 209,
+  "hardware": {
+    "gpu": null,
+    "ram_gb": null,
+    "platform": "Colab",
+    "account": "TV2"
+  },
+  "time": {
+    "train_min": null,
+    "infer_min": null,
+    "dev_min": null
+  },
+  "params": {
+    "total": null,
+    "trainable": null
+  },
+  "peak_vram_gb": null,
+  "checkpoint": null,
+  "log": null,
+  "llm": null,
+  "status": "not_started",
+  "notes": "UNEXECUTED TEMPLATE. 30 epochs, fixed manifest v1.0 split; binary labels NONE=0, causal=1. Select by dev existence F1, ties latest. Replace with the actual verified Colab run card after completion. Checkpoints use TV2 Drive folder 1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M; historical runs stay unchanged.",
+  "backbone": "bert-base-uncased",
+  "batch": 1,
+  "grad_accum": 1,
+  "epochs": 30
+}

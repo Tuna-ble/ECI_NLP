@@ -1,0 +1,1858 @@
+{
+  "pairs": 70579,
+  "documents": 258,
+  "missing": 0,
+  "extra": 0,
+  "label_disagreements": 261,
+  "repo1_man0": 67,
+  "repo0_man1": 194,
+  "author_export_sha256": "b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d",
+  "differences": [
+    {
+      "doc_id": "12_8ecbplus",
+      "e1": "e11",
+      "e2": "e12",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "13_4ecbplus",
+      "e1": "e17",
+      "e2": "e19",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "13_4ecbplus",
+      "e1": "e2",
+      "e2": "e19",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "16_5ecbplus",
+      "e1": "e4",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "16_5ecbplus",
+      "e1": "e4",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "16_5ecbplus",
+      "e1": "e7",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e14",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e14",
+      "e2": "e19",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e14",
+      "e2": "e21",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e14",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e16",
+      "e2": "e19",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e16",
+      "e2": "e21",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e16",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e19",
+      "e2": "e21",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e19",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_10ecbplus",
+      "e1": "e21",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e1",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e1",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e1",
+      "e2": "e3",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e1",
+      "e2": "e5",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e1",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e1",
+      "e2": "e7",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e1",
+      "e2": "e8",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e10",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e2",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e2",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e2",
+      "e2": "e3",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e2",
+      "e2": "e5",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e2",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e2",
+      "e2": "e7",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e2",
+      "e2": "e8",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e4",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e5",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e7",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e8",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e3",
+      "e2": "e9",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e4",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e4",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e4",
+      "e2": "e5",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e4",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e4",
+      "e2": "e7",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e4",
+      "e2": "e8",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e5",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e5",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e5",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e5",
+      "e2": "e7",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e5",
+      "e2": "e8",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e5",
+      "e2": "e9",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e6",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e6",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e6",
+      "e2": "e7",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e6",
+      "e2": "e8",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e6",
+      "e2": "e9",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e7",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e7",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e7",
+      "e2": "e8",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e7",
+      "e2": "e9",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e8",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e8",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e8",
+      "e2": "e9",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e9",
+      "e2": "e10",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "18_4ecbplus",
+      "e1": "e9",
+      "e2": "e11",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "19_2ecbplus",
+      "e1": "e15",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "19_2ecbplus",
+      "e1": "e4",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "19_2ecbplus",
+      "e1": "e4",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "19_2ecbplus",
+      "e1": "e4",
+      "e2": "e5",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "19_2ecbplus",
+      "e1": "e5",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "19_2ecbplus",
+      "e1": "e5",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "1_18ecbplus",
+      "e1": "e2",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "1_18ecbplus",
+      "e1": "e2",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "1_18ecbplus",
+      "e1": "e7",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "20_10ecbplus",
+      "e1": "e1",
+      "e2": "e4",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_12ecbplus",
+      "e1": "e7",
+      "e2": "e13",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e13",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e2",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e2",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e2",
+      "e2": "e6",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e2",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e6",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e6",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e6",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e8",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "30_1ecbplus",
+      "e1": "e8",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "32_11ecbplus",
+      "e1": "e1",
+      "e2": "e11",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "32_11ecbplus",
+      "e1": "e1",
+      "e2": "e3",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "32_11ecbplus",
+      "e1": "e1",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "32_11ecbplus",
+      "e1": "e3",
+      "e2": "e11",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "32_11ecbplus",
+      "e1": "e3",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "32_11ecbplus",
+      "e1": "e9",
+      "e2": "e11",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "32_3ecbplus",
+      "e1": "e10",
+      "e2": "e23",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "32_3ecbplus",
+      "e1": "e3",
+      "e2": "e23",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "33_10ecbplus",
+      "e1": "e7",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_10ecbplus",
+      "e1": "e7",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_10ecbplus",
+      "e1": "e9",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_11ecbplus",
+      "e1": "e2",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_11ecbplus",
+      "e1": "e2",
+      "e2": "e4",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_11ecbplus",
+      "e1": "e2",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_11ecbplus",
+      "e1": "e4",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_11ecbplus",
+      "e1": "e4",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "33_11ecbplus",
+      "e1": "e9",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "35_4ecbplus",
+      "e1": "e19",
+      "e2": "e21",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_11ecbplus",
+      "e1": "e15",
+      "e2": "e16",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_13ecbplus",
+      "e1": "e1",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_13ecbplus",
+      "e1": "e3",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_14ecbplus",
+      "e1": "e1",
+      "e2": "e3",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_14ecbplus",
+      "e1": "e1",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_1ecbplus",
+      "e1": "e3",
+      "e2": "e21",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_2ecbplus",
+      "e1": "e1",
+      "e2": "e14",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_2ecbplus",
+      "e1": "e3",
+      "e2": "e14",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "37_2ecbplus",
+      "e1": "e8",
+      "e2": "e14",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "3_10ecbplus",
+      "e1": "e16",
+      "e2": "e27",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_10ecbplus",
+      "e1": "e5",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_10ecbplus",
+      "e1": "e5",
+      "e2": "e27",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e16",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e16",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e22",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e5",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e5",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e5",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e5",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e8",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e8",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_4ecbplus",
+      "e1": "e8",
+      "e2": "e25",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_5ecbplus",
+      "e1": "e3",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e1",
+      "e2": "e11",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e1",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e1",
+      "e2": "e3",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e10",
+      "e2": "e11",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e10",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e11",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e3",
+      "e2": "e11",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_6ecbplus",
+      "e1": "e3",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_7ecbplus",
+      "e1": "e1",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_7ecbplus",
+      "e1": "e1",
+      "e2": "e2",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_7ecbplus",
+      "e1": "e1",
+      "e2": "e6",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_7ecbplus",
+      "e1": "e2",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_7ecbplus",
+      "e1": "e2",
+      "e2": "e6",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_7ecbplus",
+      "e1": "e6",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e1",
+      "e2": "e12",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e1",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e1",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e1",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e1",
+      "e2": "e27",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e12",
+      "e2": "e16",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e12",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e12",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e12",
+      "e2": "e27",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e16",
+      "e2": "e20",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e16",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e16",
+      "e2": "e27",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e20",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e20",
+      "e2": "e27",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "3_8ecbplus",
+      "e1": "e22",
+      "e2": "e27",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_1ecbplus",
+      "e1": "e1",
+      "e2": "e2",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_2ecbplus",
+      "e1": "e2",
+      "e2": "e4",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_2ecbplus",
+      "e1": "e2",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_2ecbplus",
+      "e1": "e4",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_4ecbplus",
+      "e1": "e1",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_4ecbplus",
+      "e1": "e1",
+      "e2": "e2",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_4ecbplus",
+      "e1": "e1",
+      "e2": "e3",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_4ecbplus",
+      "e1": "e2",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_4ecbplus",
+      "e1": "e2",
+      "e2": "e3",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_4ecbplus",
+      "e1": "e3",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "41_6ecbplus",
+      "e1": "e1",
+      "e2": "e2",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "41_6ecbplus",
+      "e1": "e1",
+      "e2": "e6",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "41_6ecbplus",
+      "e1": "e1",
+      "e2": "e7",
+      "original": 1,
+      "manifest": 0
+    },
+    {
+      "doc_id": "41_8ecbplus",
+      "e1": "e1",
+      "e2": "e5",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "5_1ecbplus",
+      "e1": "e3",
+      "e2": "e6",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "5_9ecbplus",
+      "e1": "e1",
+      "e2": "e4",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "7_5ecbplus",
+      "e1": "e1",
+      "e2": "e2",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "7_5ecbplus",
+      "e1": "e1",
+      "e2": "e4",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "7_5ecbplus",
+      "e1": "e1",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "7_5ecbplus",
+      "e1": "e2",
+      "e2": "e4",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "7_5ecbplus",
+      "e1": "e2",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "7_5ecbplus",
+      "e1": "e4",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e13",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e13",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e13",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e13",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e14",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e14",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e14",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e3",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e2",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e24",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e24",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e26",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e3",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e7",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e7",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e7",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e7",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e7",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e7",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e7",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e8",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e8",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e8",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e8",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e8",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e8",
+      "e2": "e9",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e9",
+      "e2": "e13",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e9",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e9",
+      "e2": "e24",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e9",
+      "e2": "e26",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_3ecbplus",
+      "e1": "e9",
+      "e2": "e36",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e14",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e14",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e14",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e14",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e15",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e15",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e15",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e17",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e17",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e18",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e3",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e3",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e3",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e3",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e3",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e3",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e3",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e7",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e7",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e7",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e7",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e7",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e7",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e8",
+      "e2": "e14",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e8",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e8",
+      "e2": "e17",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e8",
+      "e2": "e18",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_4ecbplus",
+      "e1": "e8",
+      "e2": "e22",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e12",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e3",
+      "e2": "e12",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e3",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e3",
+      "e2": "e7",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e3",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e7",
+      "e2": "e12",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e7",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e7",
+      "e2": "e8",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e8",
+      "e2": "e12",
+      "original": 0,
+      "manifest": 1
+    },
+    {
+      "doc_id": "8_9ecbplus",
+      "e1": "e8",
+      "e2": "e15",
+      "original": 0,
+      "manifest": 1
+    }
+  ],
+  "features_provenance": {
+    "manifest_sha256": {
+      "documents.jsonl": "2488224d728f3b150a7dc65619a3ce0952caada944afdb39a0e6575544b9c12c",
+      "pairs.jsonl": "10a0ec2f0bf216835ca0ba6c4e10df3797e6f7a120166da20def76ce12501110",
+      "splits.json": "28268ef434e64d3c5aff77cb613912411498be839dad3939d0ba9a4e844e690c"
+    },
+    "features_sha256": "ceb31dcb8a807ca5610231b858520e5721b9a29510d53c62d7c4c49028541e9d",
+    "features_content_sha256": "5c7bb0a0dd318a6cd67f3efa5db474e7c9626d66fb61dd45632e92c6006cd592",
+    "event_map_sha256": "66fb363d0e798f7411e29d84a1a5523f11a3de90b89a4f8505d5ef18e490ef79",
+    "tokenizer": "bert-base-uncased",
+    "vocab_sha256": "f21ba7d9e039a58203c4dcbab3b89aacd44946d8dba15c12b61666cf93b786c1",
+    "max_length": 105,
+    "labels": {
+      "NONE": 0,
+      "causal": 1
+    },
+    "documents": 258,
+    "pairs": 70579
+  }
+}
