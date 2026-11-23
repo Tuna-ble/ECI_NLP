@@ -24,7 +24,7 @@
 #   SPLITS      "test" or "test dev"                    (default: "test dev" original, "test" manifest)
 #   QUICK       1 = only the first 2 documents of each split, to check the pipeline in a few minutes
 #   BATCH_SIZE  inference batch                                         (default: 8)
-# Output: <run_dir>/predictions/ (pairs_<split>.jsonl, contract files, *.score.json)
+# Output: <run_dir>/predictions/ (pairs_<split>.jsonl, contract files, <model_id>/fold<k>.eval.json for manifest, *.score.json for reproduce)
 # QUICK output: <run_dir>/predictions/quick/
 set -euo pipefail
 

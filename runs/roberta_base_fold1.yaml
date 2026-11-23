@@ -1,5 +1,5 @@
 # RoBERTa baseline (W3-TV1-03), manifest setting, fold 1. Format: runs/TEMPLATE.yaml (docs/contracts.md section 6).
-# DRAFT, filled before the run: fields marked TODO come from run_meta.txt / train.log / <run>/predictions/*.score.json.
+# DRAFT, filled before the run: fields marked TODO come from run_meta.txt / train.log / <run>/predictions/roberta_base/*.eval.json.
 # Folds 2-5: copy to runs/roberta_base_fold<k>.yaml and change fold, RUN_TAG, paths.
 model: roberta_base
 setting: manifest
@@ -11,11 +11,14 @@ seed: 1741                     # upstream main.py:59 (same as DiffusECI)
 hardware: {gpu: "Tesla T4 15360 MiB", ram_gb: TODO, platform: "Kaggle"}   # TODO(verify) ram_gb
 time: {train_min: TODO, infer_min: TODO}   # train: wall_time_min of run_meta.txt (all sessions); infer: predict_pairs summary infer_min
 params: {total: 125827586, trainable: 125827586}   # used by the baseline: roberta-base encoder 124,645,632 + predictor 1,181,954. Lightning reports 168,527,618: it also counts the diffusion network (39,159,552) and proj (3,540,480), built but never used (no gradients)
+backbone: roberta-base
+batch: 16
+grad_accum: 1
 peak_vram_gb: TODO             # run_meta.txt peak_vram_mib / 1024
 checkpoint: "Kaggle output: /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest1.0_fold1_intra_inter_fold1/experiments/ (TODO best epoch)"
 log: "same run dir: train.log, run_meta.txt, gpu_mem_s<N>.csv, ram_mem_s<N>.csv"
 llm: null
-results:                       # TODO: from <run>/predictions/roberta_base/fold1.score.json (scripts/score_contract.py)
+results:                       # TODO: from <run>/predictions/roberta_base/fold1.eval.json (python -m eval.eval)
   test_p_r_f1_all: TODO
   test_p_r_f1_intra: TODO
   test_p_r_f1_inter: TODO
