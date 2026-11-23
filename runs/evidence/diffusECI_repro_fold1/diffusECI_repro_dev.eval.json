@@ -77,5 +77,6 @@
   "file": "runs/evidence/diffusECI_repro_fold1/diffusECI_repro_dev.jsonl",
   "manifest_dir": "data/checks/manifest_v0.9",
   "covered_docs": 47,
-  "note": "scored by eval/eval.py on a copy of the manifest whose fold 1 test_docs = the file docs"
+  "expect": "dev_md5:0373a1c920",
+  "note": "scored by eval/eval.py on a copy of the manifest whose fold 1 test_docs = the expected docs"
 }

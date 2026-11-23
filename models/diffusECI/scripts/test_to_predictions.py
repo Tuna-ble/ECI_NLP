@@ -1,7 +1,8 @@
 """CPU test of adapters/to_predictions.py with synthetic predict_pairs.py output (no checkpoint needed).
 
 1. setting manifest: one row per manifest pair of fold <k> test_docs (ids from from_manifest.load_manifest),
-   pred = manifest label -> contract file must have every test pair once and F1 = 1.
+   pred = manifest label -> contract file must have every test pair once and F1 = 1; a reverse-direction row
+   is merged, a second row with the same direction (conflicting pred) is refused.
 2. setting original: rows built from the upstream reader on ESC (XML m_ids, repo direction, both directions
    for the 55 bidirectional pairs) for the test topics 37/41, pred = repo label -> mapped onto the manifest
    pairs of dev_topics; reports how many repo labels disagree with the manifest.
@@ -60,7 +61,14 @@ def main():
     assert all(tuple(r) == FIELDS for r in out) and len(out) == n_pairs and f1(out) == 1.0
     assert stats['merged_both_directions'] == 1
     assert all(int(r['e1'][1:]) < int(r['e2'][1:]) for r in out)
-    print('[1] manifest setting OK:', json.dumps(stats))
+    # same ordered pair twice (overlapping shards / two runs), conflicting pred: must be refused, not merged
+    neg = next(r for r in rows if r['gold'] == 0)
+    try:
+        convert(rows + [dict(neg, pred=1, score=0.9)], args.manifest, args.fold)
+        raise AssertionError('same-direction duplicate was merged')
+    except ValueError as e:
+        assert 'duplicate prediction' in str(e), e
+    print('[1] manifest setting OK:', json.dumps(stats), '| same-direction duplicate refused')
 
     # 3. llm_subset from the fold file; while splits.json has no llm_subset docs yet, use a copy of the
     #    manifest whose llm_subset = the first 3 test docs of the fold
