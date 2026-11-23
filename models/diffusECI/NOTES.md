@@ -356,7 +356,7 @@ theo fold 1. Số `large` ở trên dùng giao thức v0.9 và chỉ làm mốc 
 Nguồn: [log trích và SHA256 của bốn file gốc](../../runs/evidence/w2_roberta_timing/timing_excerpts.txt),
 [run card DiffusECI-base](../../runs/diffusECI_w2_base_timing.yaml), [run card baseline](../../runs/roberta_base_w2_timing.yaml).
 
-Trên Kaggle, chọn T4, đặt `BRANCH = 'tv1/w3-predict-notebook'` ở mục 3 của `colab_run.ipynb`, chạy mục 1–4,
+Trên Kaggle, chọn T4, đặt `BRANCH = 'tv1/w3-predict-notebook'` (lúc đo, 19/11; nhánh đã merge vào main qua PR #18 và đã xoá, nay dùng `'main'`) ở mục 3 của `colab_run.ipynb`, chạy mục 1–4,
 rồi chạy cell dưới đây thay cho mục 5. Hai lượt dùng chung môi trường và cache.
 
 ```python
