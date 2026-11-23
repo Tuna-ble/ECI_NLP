@@ -34,7 +34,7 @@ Mục tiêu: người khác làm theo file này là chạy được DiffusECI tr
 | `ECI_DRIVE_DIR` | ✔ | | thư mục lưu lâu dài, vd. `/content/drive/MyDrive/ECI_NLP` |
 | `PYTHON` | | `python` | python của env: `/content/ie_env/bin/python` |
 | `N_FOLD` | | `1` | số fold chạy (1 = fold 0, mức bắt buộc; 5 = đủ) |
-| `MODEL` | | `roberta-large` | backbone (nhóm đã chốt large, NOTES mục 11.1) |
+| `MODEL` | | `roberta-large` cho reproduce, `roberta-base` cho manifest hoặc baseline | backbone theo quyết định của TV4 ở NOTES mục 12 |
 | `RUN_TAG` | | ngày-giờ | hậu tố tên thư mục run |
 | `CACHE_ROOT` | | `/content/cache` | cache dữ liệu đã token hoá (để local cho nhanh, tự tạo lại được) |
 | `DIFFUSECI_SKIP_TRANKIT` | | `1` | bỏ trankit (POS/dep không được dùng; `CHANGES.md` P1) |

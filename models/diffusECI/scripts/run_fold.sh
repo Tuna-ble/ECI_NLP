@@ -11,7 +11,7 @@
 # Optional env:
 #   PYTHON         python of the env from setup_env.sh   (default: python)
 #   N_FOLD         folds to run, 1..5                    (default: 1 = fold 0 only)
-#   MODEL          backbone                              (default: roberta-large; roberta-base when BASELINE=roberta)
+#   MODEL          backbone                              (default: roberta-base for manifest or baseline; roberta-large for reproduce)
 #   RUN_TAG        suffix of the run folder              (default: date-time)
 #   CACHE_ROOT     tokenized-data cache (local is faster)(default: /content/cache)
 #   DIFFUSECI_SKIP_TRANKIT  1 = skip trankit POS/dep (unused fields; see CHANGES.md P1)  (default: 1)
@@ -34,21 +34,23 @@ if [ -n "${MANIFEST_DIR:-}" ]; then
   : "${MANIFEST_FOLD:?set MANIFEST_FOLD (1..5)}"
   MANIFEST_DIR=$(cd "$MANIFEST_DIR" && pwd)
   N_FOLD=1
+  DEFAULT_MODEL=roberta-base
   ENTRY=("$HERE/../adapters/from_manifest.py" --manifest "$MANIFEST_DIR" --fold "$MANIFEST_FOLD" --run --)
 else
   : "${ESC_DIR:?set ESC_DIR}"
+  DEFAULT_MODEL=roberta-large
   ENTRY=("$UPSTREAM/main.py")
 fi
 case "${BASELINE:-}" in
   '') RUN_PREFIX= ;;
   roberta) ENTRY=("$HERE/../../baselines/roberta_pair/no_diffusion.py" "${ENTRY[@]}"); RUN_PREFIX=roberta_
-           MODEL=${MODEL:-roberta-base} ;;
+           DEFAULT_MODEL=roberta-base ;;
   *) echo "unknown BASELINE: $BASELINE"; exit 1 ;;
 esac
 : "${ECI_DRIVE_DIR:?set ECI_DRIVE_DIR}"
 PYTHON=${PYTHON:-python}
 N_FOLD=${N_FOLD:-1}
-MODEL=${MODEL:-roberta-large}
+MODEL=${MODEL:-$DEFAULT_MODEL}
 RUN_TAG=${RUN_TAG:-$(date +%Y%m%d-%H%M)}
 CACHE_ROOT=${CACHE_ROOT:-/content/cache}
 export DIFFUSECI_SKIP_TRANKIT=${DIFFUSECI_SKIP_TRANKIT:-1}
@@ -77,6 +79,12 @@ case "$MODE" in
         --diffusion_train_step 1000 --diffusion_inference_step 100" ;;
   *) echo "unknown mode: $MODE"; exit 1 ;;
 esac
+# params.log was tuned for roberta-large. TV4 decision 2026-11-19 (NOTES.md 11.1, 12): with roberta-base only
+# encoder_lr changes, to the paper's 5e-5 (diff_lr and head_lr of intra_inter are already 5e-5). Last value wins
+# in argparse, and extra args are appended after HP, so they can still override it.
+if [ "$MODEL" = roberta-base ]; then
+  HP="$HP --encoder_lr 5e-5"
+fi
 
 if [ -n "${MANIFEST_DIR:-}" ]; then                 # e.g. manifest1.0_fold3
   DATA_TAG="manifest$(cat "$MANIFEST_DIR/VERSION" 2>/dev/null | tr -d '[:space:]' || true)_fold$MANIFEST_FOLD"
@@ -100,22 +108,30 @@ EOF
 # Run metadata for the run card. Rerunning the same RUN_TAG resumes training (patch P4):
 # every session appends its own block to run_meta.txt / train.log and has its own memory logs.
 SESSION=$(( $(grep -c '^=== session' "$RUN_DIR/run_meta.txt" 2>/dev/null || true) + 1 ))
+# Two runs in parallel on a 2-GPU machine: pin each with CUDA_VISIBLE_DEVICES=0 / =1 (inside the process the GPU is
+# index 0, so --devices 0 below stays right). nvidia-smi ignores CUDA_VISIBLE_DEVICES, so query only that GPU.
+GPU_SEL=()
+if [ -n "${CUDA_VISIBLE_DEVICES:-}" ]; then GPU_SEL=(-i "$CUDA_VISIBLE_DEVICES"); fi
 {
   echo "=== session $SESSION ==="
   echo "mode: $MODE"; echo "data: $DATA_TAG (${MANIFEST_DIR:-$ESC_DIR})"; echo "model: $MODEL"; echo "n_fold: $N_FOLD"
   echo "repo_commit: $(git -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "start: $(date -Is)"
+  echo "hp: $(echo $HP)"
   echo "extra_args: $*"
-  nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || true
+  echo "cuda_visible_devices: ${CUDA_VISIBLE_DEVICES:-all}"
+  nvidia-smi "${GPU_SEL[@]}" --query-gpu=name,memory.total,driver_version --format=csv,noheader 2>/dev/null || true
   echo "time_budget_min: ${DIFFUSECI_TIME_BUDGET_MIN:-none}"
 } >> "$RUN_DIR/run_meta.txt"
 { uv pip freeze --python "$PYTHON" 2>/dev/null || "$PYTHON" -m pip freeze 2>/dev/null || true; } > "$RUN_DIR/pip_freeze.txt"
 
 # Peak-VRAM log (every 10 s) for the run card
 GPU_LOG="$RUN_DIR/gpu_mem_s$SESSION.csv"
-( nvidia-smi --query-gpu=timestamp,memory.used --format=csv,noheader -l 10 > "$GPU_LOG" 2>/dev/null ) &
+( nvidia-smi "${GPU_SEL[@]}" --query-gpu=timestamp,memory.used --format=csv,noheader -l 10 > "$GPU_LOG" 2>/dev/null ) &
 GPU_PID=$!
-RAM_LOG="$RUN_DIR/ram_mem_s$SESSION.csv"   # host RAM used (MiB) every 10 s: Colab kills at ~12.7 GB (exit 137)
+# host RAM used (MiB) every 10 s: Colab kills at ~12.7 GB (exit 137). Whole machine: with two parallel runs it
+# counts both.
+RAM_LOG="$RUN_DIR/ram_mem_s$SESSION.csv"
 ( while true; do echo "$(date +%T), $(free -m | awk 'NR==2 {print $3}')"; sleep 10; done > "$RAM_LOG" ) &
 RAM_PID=$!
 trap 'kill $GPU_PID $RAM_PID 2>/dev/null || true' EXIT

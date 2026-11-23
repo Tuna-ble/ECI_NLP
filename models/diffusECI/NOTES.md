@@ -165,7 +165,7 @@ Nhánh không diffusion có sẵn trong code: `predictor(concat(h_e1, h_e2))` (`
 2. dùng `--encoder_warm_up` ≥ tổng epoch **và** đặt `use_diff=False` trước khi test.
 Phương án 1 rõ ràng hơn. Lưu ý mô-đun diffusion vẫn được khởi tạo (tốn VRAM, không ảnh hưởng kết quả).
 
-**Đã làm (2026-11-16):** `models/baselines/roberta_pair/no_diffusion.py` theo phương án 1 (vá lớp trong bộ nhớ, không sửa upstream), chạy bằng `BASELINE=roberta bash scripts/run_fold.sh ...`; dự đoán bằng `predict_pairs.py --no-diffusion`, model ID `roberta_base`. Test CPU trên `trainer.py` gốc (`test_no_diffusion.py`): mã gốc gọi mạng diffusion 48 lần và `use_diff = True` sau `load_from_checkpoint` (**xác nhận mục 0.5**); có wrapper thì 0 lần. Backbone: TV4 chốt 2026-11-16 giữ **`roberta-base`** (baseline PLM-base, không gọi là ablation; mục 11.1), `run_fold.sh` mặc định base khi `BASELINE=roberta`. Chi tiết: `models/baselines/roberta_pair/README.md`.
+**Đã làm (2026-11-16):** `models/baselines/roberta_pair/no_diffusion.py` theo phương án 1 (vá lớp trong bộ nhớ, không sửa upstream), chạy bằng `BASELINE=roberta bash scripts/run_fold.sh ...`; dự đoán bằng `predict_pairs.py --no-diffusion`, model ID `roberta_base`. Test CPU trên `trainer.py` gốc (`test_no_diffusion.py`): mã gốc gọi mạng diffusion 48 lần và `use_diff = True` sau `load_from_checkpoint` (**xác nhận mục 0.5**); có wrapper thì 0 lần. Backbone **`roberta-base`**. Trên benchmark v1.5, DiffusECI cũng dùng base (TV4 chốt 2026-11-18, mục 11.1 và 12), nên baseline là chính DiffusECI tắt diffusion, cùng backbone: so sánh bật/tắt diffusion. `run_fold.sh` mặc định base ở setting manifest và khi `BASELINE=roberta`. Chi tiết: `models/baselines/roberta_pair/README.md`.
 
 ## 10. Chạy trên v0.9 / v1.5 / manifest của nhóm cần gì
 
@@ -209,6 +209,8 @@ Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều
 
 ⇒ Với cùng phiên bản ESC, adapter đưa vào mô hình đúng input như mã gốc. Từ manifest v0.2, nhãn cũng khớp mã gốc.
 
+**[W3-TV1-02 bước 1, chạy lại 2026-11-23]** trên main `496a2ab` (đã merge vào nhánh), ESC tải bằng `data/scripts/download_esc.py` (checksum `RAW_SHA256SUMS` khớp cả 4 thư mục), fold 1, máy Windows CPU khoảng 50 giây mỗi lần: `data/checks/manifest_v0.9` cho đúng các số của cột "v0.9, manifest v0.2" (70.496 + 83, 0 khác input, 0 cặp manifest thiếu, nhãn 5.555 · 64.974 · 0 · 50); `data/manifest` (v1.0, ESC v1.5) cho đúng cột v1.5 (66.573 + 76, 0 khác, nhãn 6.239 · 60.365 · 0 · 45). Adapter sẵn sàng cho benchmark.
+
 ### 10.2 Từ checkpoint tới file dự đoán `predictions/diffusECI/fold<k>.jsonl` (Tuần 3, 2026-11-16)
 
 ```
@@ -226,11 +228,33 @@ python adapters/to_predictions.py --manifest data/manifest --fold 1 --llm-subset
 - `gold` lấy từ manifest. Mỗi cặp manifest của `test_docs` đúng một dòng, e1 đứng trước e2. Thiếu cặp, hoặc có cặp không thuộc manifest, thì script báo lỗi.
 - Cặp mã gốc tạo theo cả hai chiều được gộp: `pred` = 1 nếu một chiều dự đoán nhân quả, `score` = max (cùng quy tắc với nhãn manifest).
 - **Reproduce v0.9 (setting original):** `predict_pairs.py` không có `--manifest` cho `doc_id` dạng `37/37_1ecbplus` và id là `m_id`. `to_predictions.py --cover dev_topics` (cần `ESC_DIR`) đổi sang id của `data/checks/manifest_v0.9` qua span XML.
-  - **Chú ý gold:** trên manifest v0.1, một mô hình đoán đúng 100% nhãn của mã gốc cho topic 37/41 chỉ đạt **F1 0,62** khi chấm bằng nhãn manifest (298 cặp gốc = 1 nhưng manifest = 0). Vì vậy khi chấm reproduce bằng `eval/eval.py` thì dùng `--gold input` (giữ nhãn của mã gốc), cho tới khi manifest đọc `.tab`.
-- Đã kiểm trên CPU (`scripts/test_to_predictions.py`, dự đoán giả): setting manifest 12.977 cặp test fold 1, gộp hai chiều đúng; setting original 9.514 mẫu → 9.514 cặp của topic 37/41 (không có cặp hai chiều nào trong hai topic này). `llm_subset` của manifest v0.1 đang rỗng.
-- **Chưa chạy trên checkpoint thật** (`--manifest` của `predict_pairs.py` cần GPU).
+  - **Chú ý gold:** trên manifest v0.1, một mô hình đoán đúng 100% nhãn của mã gốc cho topic 37/41 chỉ đạt **F1 0,62** khi chấm bằng nhãn manifest (298 cặp gốc = 1 nhưng manifest = 0). Manifest v0.2 (PR #7, nhãn XML + `.tab`) cho **F1 1,0000**. Reproduce vẫn chấm bằng `--gold input` (nhãn của mã gốc, TV4 chốt 2026-11-16: setting original dùng nhãn repo); với v0.2 hai nguồn nhãn đã trùng nhau.
+- Đã kiểm trên CPU (`scripts/test_to_predictions.py`, dự đoán giả): setting manifest 12.977 cặp test fold 1 (v0.9), 12.685 (v1.5), gộp hai chiều đúng; setting original 9.514 mẫu → 9.514 cặp của topic 37/41 (không có cặp hai chiều nào trong hai topic này); `llm_subset` (3 tài liệu thử, vì `splits.json` chưa có) cắt đúng, đầu vào thô của `predict_pairs.py` bị từ chối.
+- **Khớp giao ước (PR #8, `tv4/w1-contracts`):** 10 file `fold1..5` (`diffusECI`, `roberta_base`) và một `llm_subset.jsonl` do `to_predictions.py` sinh trên `data/manifest` (v1.5) đều qua `eval/validate_predictions.py`, 0 lỗi, 0 cảnh báo; 23 unit test của TV4 pass trên cùng nhánh.
+- **[ĐÃ CHẠY 2026-11-17] trên checkpoint thật, setting original:** checkpoint `epoch=17` của run reproduce fold 0, Kaggle T4, test 9.514 cặp trong 9,8 phút. Độ đo repo (+1 smoothing) tính lại trên dự đoán = 0,4051282051282052, trùng từng chữ số với `RESULT IN FOLD 0` của `main.py`, nên dự đoán từng cặp khớp đúng bước test gốc (cùng seed, không xáo). Kết quả: `report/sections/reproduce_diffusECI.md`, `runs/evidence/diffusECI_repro_fold1/` (PR #10). Setting manifest và `--no-diffusion` chưa chạy trên GPU.
 - **[W3-TV1-01, 2026-11-23] file reproduce qua `eval/`:** `validate_predictions` và `eval.py` chỉ nhận cặp thuộc `test_docs` của một fold manifest, còn `diffusECI_repro_test.jsonl` phủ topic 37/41 (25 tài liệu) và `diffusECI_repro_dev.jsonl` phủ dev KFold fold 0 (47 tài liệu), nên chạy thẳng thì báo lỗi "not a test doc of fold 1". `scripts/score_repro.py` chạy hai công cụ đó, không sửa, trên bản sao tạm của `data/checks/manifest_v0.9` có `test_docs` của fold 1 = các tài liệu của file. Kết quả: cả hai file 0 lỗi, 0 cảnh báo (đủ cặp, `gold` = nhãn manifest v0.9 ở mọi dòng); `eval.py` cho test 40,80 / 40,28 / 40,41 và dev 66,35 / 61,64 / 63,16 (intra / inter / all), trùng với `score_contract.py` và báo cáo. Báo cáo của `eval.py`: `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_{test,dev}.eval.json`. TV4 dùng cho W3-TV4-01 (so với số repo, bỏ +1 smoothing).
 - **[Review PR #16 của TV2, 2026-11-23] hai lỗ hổng kiểm tra, đã sửa:** (1) `score_repro.py` từng lấy `test_docs` từ chính file dự đoán, nên file mất trọn một tài liệu vẫn qua validate và F1 đổi (TV2 tái hiện: bỏ 703 dòng của một tài liệu test, F1 40,41 → 40,54, 0 lỗi). Nay `--expect` là bắt buộc: `dev_topics` (test = 25 tài liệu topic 37/41 của manifest) hoặc `dev_md5:<hash>` (dev KFold: md5 của danh sách `<topic>/<doc_id>` phải bằng `dev_md5` in trong log train, fold 0 = `0373a1c920`). (2) `to_predictions.py` gộp mọi dòng trùng cặp không thứ tự, kể cả hai dòng cùng chiều có `pred` mâu thuẫn; nay chỉ gộp A→B với B→A, dòng cùng chiều lặp lại thì báo lỗi. Test hồi quy: `scripts/test_score_repro.py`, `scripts/test_to_predictions.py` phần [1]. Số liệu không đổi (test 40,41, dev 63,16).
+
+### 10.3 Một lệnh sau khi train: `scripts/predict_fold.sh` và mục 7 của notebook (Tuần 3, 2026-11-16)
+
+`bash scripts/predict_fold.sh <run dir>` với cùng biến môi trường như `run_fold.sh` (`ESC_DIR`, hoặc `MANIFEST_DIR` + `MANIFEST_FOLD`; `BASELINE=roberta`): tìm checkpoint tốt nhất (file `.ckpt` duy nhất không phải `last.ckpt`) → `predict_pairs.py` → `to_predictions.py` → P/R/F1 intra / inter / all (đơn vị là cặp manifest không thứ tự, không smoothing). Setting manifest: `python -m eval.validate_predictions` rồi `python -m eval.eval --folds <k>` (script chấm chung, ghi `fold<k>.eval.json`). Setting original: `scripts/score_contract.py`, công cụ tạm chỉ giữ cho reproduce, vì `eval.py` lấy gold từ manifest và chỉ chấm `test_docs` của một fold manifest, còn reproduce chấm topic 37/41 (hoặc dev KFold) bằng nhãn repo. Trên cùng một file fold manifest hai script cho cùng P/R/F1 (kiểm 2026-11-23, mục 10.4).
+
+| Setting | Dự đoán | File giao ước | Gold |
+|---|---|---|---|
+| reproduce (`ESC_DIR=.../v0.9`) | test (topic 37/41) và dev (KFold fold 0) | `<run>/predictions/<model>_repro_{test,dev}.jsonl` trên `data/checks/manifest_v0.9` | nhãn repo (`--gold input`) |
+| manifest | test_docs của fold | `<run>/predictions/<model>/fold<k>.jsonl` | nhãn manifest |
+
+`QUICK=1` chỉ lấy 2 tài liệu mỗi tập để thử cả chuỗi trong vài phút. Notebook (`colab_run.ipynb`, mục 5 và 7): `TASK = 'predict'` chỉ chạy dự đoán trên run đã có (Add Input output phiên train cuối); `TASK = 'train'` tự chạy mục 7 khi run train xong hẳn (`exit_status: 0`). Mục 7 chạy `QUICK` trước rồi mới chạy đầy đủ. `SETTING` / `MANIFEST_FOLD` / `BASELINE` chọn setting như trên.
+
+Đã kiểm trên CPU bằng `predict_pairs.py` giả (sinh dòng từ reader gốc hoặc manifest), các bước còn lại chạy thật: reproduce QUICK và đầy đủ (9.514 cặp test, 10.876 mẫu dev → 10.864 cặp), manifest fold 2 và 3 cho cả `diffusECI` và `roberta_base` (file qua `validate_predictions`); chạy chính code của ô 5 và mục 7 của notebook với `get_ipython` giả cho `TASK = 'predict'` (manifest + baseline, reproduce) và `TASK = 'train'` với `exit_status` 3 (bỏ qua mục 7) và 0 (chạy mục 7).
+
+**[ĐÃ CHẠY 2026-11-17] trên Kaggle:** notebook `TASK = 'predict'`, `SETTING = 'reproduce'`, `SPLITS = 'test'`, `BRANCH = 'tv1/w3-predict-notebook'` (`316dfac`), Add Input output phiên 4 (`restore ... (4 sessions)`). QUICK rồi chạy đầy đủ không lỗi, cả phiên khoảng 15 phút GPU (mục 7: 846 giây). Ra `diffusECI_repro_test.jsonl` 9.514 cặp, P/R/F1 all 0,3782 / 0,4338 / 0,4041.
+
+### 10.4 Chấm điểm bằng `eval/eval.py` (W3-TV1-00, 2026-11-23)
+
+Sprint 3 yêu cầu `predict_fold.sh` chấm bằng script chung. Setting manifest giờ chạy `python -m eval.validate_predictions` rồi `python -m eval.eval --pred <run>/predictions/<model_id> --folds <k>` (từ thư mục gốc repo, ghi `<run>/predictions/<model_id>/fold<k>.eval.json`). `scripts/score_contract.py` chỉ còn dùng cho reproduce (lý do ở mục 10.3).
+
+Kiểm trên CPU, manifest v1.0: `predict_fold.sh` chạy thật với `predict_pairs.py` giả (dự đoán ngẫu nhiên trên các cặp manifest của fold), fold 1 và 3, `diffusECI` và `roberta_base`. Cả 4 file qua `validate_predictions` (0 lỗi, 0 cảnh báo), và P/R/F1 intra / inter / all của `eval.py` trùng với `score_contract.py` ở cả 4 file (vd. fold 1 `diffusECI`: all 52,53 / 67,07 / 58,92 ở cả hai bên). `QUICK=1` (fold 2) chạy hết chuỗi: `eval.py` cảnh báo 8.710 / 10.559 cặp thiếu được tính là pred = 0, như dự kiến với 2 tài liệu.
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
@@ -360,3 +384,19 @@ for name, baseline in (('diffus-base', ''), ('roberta-no-diffusion', 'roberta'))
 
 Đường dẫn tới `train.log` và `run_meta.txt` của mỗi lượt được in ở dòng `[run_fold] run dir:`.
 
+### Đo thử 2 fold song song trên Kaggle 2 × T4 (W3-TV1-02 bước 2, 2026-11-21)
+
+Notebook `pilot_parallel.ipynb` (ngoài repo), repo `bc56890`, manifest v1.0, DiffusECI `roberta-base`, seed 1741, `num_workers` 8 của mã gốc, mỗi tiến trình một `CUDA_VISIBLE_DEVICES` và một thư mục run riêng. Bằng chứng: `runs/evidence/w3_pilot_parallel/` (`pilot_summary.json` của notebook, `console_excerpts.txt` có SHA256 của 5 log console gốc và bản ghi tiến độ cuối của mỗi tiến trình).
+
+| Pha | Fold, GPU | Batch | it/s | mẫu/s | VRAM (nvidia-smi) |
+|---|---|---|---:|---:|---:|
+| A: một mình | 1, GPU 0 | 8 × 2 | 5,57 | 44,6 | 4.943 MiB |
+| B: một mình | 1, GPU 0 | 16 × 1 | 2,62 | 41,9 | 7.747 MiB |
+| P: một mình (chuẩn bị cache fold 2) | 2, GPU 1 | 16 × 1 | 2,83 | 45,3 | 7.819 MiB |
+| C: song song | 1, GPU 0 | 16 × 1 | 2,62 | 41,9 | 7.747 MiB |
+| C: song song | 2, GPU 1 | 16 × 1 | 2,87 | 45,9 | 7.825 MiB |
+
+- **Song song không chậm hơn:** fold 1 2,62 it/s ở cả B và C (chậm 0%), fold 2 2,87 so với 2,83 khi chạy một mình. RAM khi chạy song song 5,5 / 32 GB. Ngưỡng của TV4 là chậm hơn 30%, nên **chạy song song, không cần patch P5**.
+- **Giới hạn của phép đo:** mỗi pha chỉ đo khoảng 2 phút train ổn định (A 399 bước, B 361, C 356 / 391), không phải 1 giờ liên tục; tốc độ một mình của fold 2 chỉ có 35 bước (pha P chủ yếu để tạo cache trước pha C). Không đo bước dev / test. Kết luận cần kiểm lại bằng thời gian epoch thật của fold 1–2 trong benchmark.
+- **Notebook (2026-11-23):** `colab_run.ipynb` mục 5 nhận `MANIFEST_FOLD = [1, 2]` (setting manifest): hai tiến trình `run_fold.sh`, `CUDA_VISIBLE_DEVICES` 0 / 1, thư mục run, cache và log console riêng (`$ECI_DRIVE_DIR/diffusECI/console_<run>_<giờ>.out`), fold thứ hai khởi động sau 3 phút để hai tiến trình không cùng tải `roberta-base` vào một HF cache; ô in tiến độ mỗi 10 phút và exit code của từng fold. Mục 6 và 7 lặp qua từng run; mục 7 chỉ dự đoán fold đã train xong (exit 0), lần lượt trên GPU 0. Cần máy 2 GPU (kiểm `nvidia-smi -L`). Đã kiểm trên CPU bằng chính code của ô 5, 6, 7 với `get_ipython`, `nvidia-smi`, `run_fold.sh`, `predict_fold.sh` giả: 2 fold song song (DiffusECI và `BASELINE = 'roberta'`), 1 fold, reproduce, `TASK = 'predict'` cho 2 fold, fold trùng (báo lỗi), một fold PAUSED (mục 7 bỏ qua fold đó).
+- **16 × 1 chậm hơn 8 × 2 khoảng 6%** (41,9 so với 44,6 mẫu/s; một epoch train fold 1: 2.814 / 2,62 ≈ 17,9 phút so với 5.628 / 5,57 ≈ 16,8 phút). Vẫn dùng 16 × 1 theo quyết định G1 (cùng batch cho mọi fold v1.5).

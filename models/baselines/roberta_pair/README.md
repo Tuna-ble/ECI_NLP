@@ -1,6 +1,6 @@
 # Baseline RoBERTa (`roberta_base`, W3-TV1-03)
 
-Baseline này là **DiffusECI bỏ diffusion**, backbone **`roberta-base`** (TV4 chốt 2026-11-16). Báo cáo trình bày nó là **baseline PLM-base, không gọi là ablation** của DiffusECI, vì lần chạy DiffusECI dùng `roberta-large`. Mốc tham khảo gần nhất là ablation "RoBERTa" của paper (Table 3: P 39.3 / R 45.5 / F1 42.2, Intra+Inter, ESC v0.9), nhiều khả năng cũng dùng base. Mô hình lấy vector của hai trigger ở lớp cuối encoder, nối lại, rồi cho qua MLP 2 lớp (`predictor`) như DiffusECI. Nó dùng **chính nhánh không diffusion có sẵn trong mã gốc** (`trainer.py:200-202` train, `231-233` val, `292-294` test). Dữ liệu, cửa sổ ngữ cảnh, siêu tham số và độ đo đều giống DiffusECI; khác biệt là khối diffusion và backbone (base so với large).
+Baseline PLM-base dùng **`roberta-base` và tắt diffusion**. Trong benchmark ESC v1.5, TV4 chốt cả DiffusECI và baseline cùng dùng `roberta-base`, chạy riêng đủ 5 fold trên manifest v1.0. Hai cấu hình dùng chung dữ liệu, cửa sổ ngữ cảnh, siêu tham số nền và độ đo để đối chiếu bật/tắt diffusion. Theo quyết định của TV4 ngày 19/11 (`models/diffusECI/NOTES.md` mục 11.1, 12): cấu hình `params.log` với `encoder_lr` 5e-5 theo paper (`run_fold.sh` tự đặt khi backbone là base), batch 16 không tích luỹ, không dò lr riêng; baseline giữ nguyên batch, số epoch (35) và cách chọn checkpoint theo F1 dev của DiffusECI. Nếu G1 chọn base, baseline được trình bày là **ablation "RoBERTa" ở Table 3** của paper (P 39.3 / R 45.5 / F1 42.2, Intra+Inter, ESC v0.9); nếu G1 chọn large, trình bày là baseline PLM-base. Lần reproduce DiffusECI trên ESC v0.9 dùng `roberta-large`. Baseline lấy vector hai trigger từ lớp cuối encoder, nối lại và đưa qua MLP 2 lớp (`predictor`), dùng nhánh có sẵn trong `trainer.py` (train 200–202, val 231–233, test 292–294).
 
 ## Vì sao cần wrapper, không sửa upstream
 
@@ -14,7 +14,7 @@ Baseline này là **DiffusECI bỏ diffusion**, backbone **`roberta-base`** (TV4
 ## Chạy
 
 ```
-# setting manifest (benchmark), một fold mỗi lần
+# setting manifest (benchmark) sau khi manifest v1.0 được đóng băng, một fold mỗi lần
 BASELINE=roberta MANIFEST_DIR=data/manifest MANIFEST_FOLD=1 bash models/diffusECI/scripts/run_fold.sh intra_inter
 # dự đoán từng cặp rồi sang giao ước mục 4
 python models/diffusECI/scripts/predict_pairs.py --no-diffusion --manifest data/manifest --fold 1 --ckpt ... --out ...
@@ -38,4 +38,4 @@ Test này bắt được một lỗi trong bản đầu của wrapper. Lightning
 ## Tham số và chi phí
 
 - **Số tham số** (đếm bằng cách dựng `DiffusIEModel` với cấu hình `roberta-base`): tổng 168.527.618 (Lightning sẽ báo số này), nhưng **thực dùng 125.827.586** = encoder 124.645.632 + `predictor` 1.181.954. Mạng diffusion (39,2 M) và `proj` (3,5 M) vẫn được khởi tạo nhưng không dùng và không có gradient. Run card ghi số thực dùng và ghi chú số của Lightning.
-- **Chi phí GPU:** chưa đo. Mỗi bước train bỏ được encoder cho câu nhãn và mạng diffusion, và val/test không còn lấy mẫu DDIM 100 bước (khoảng 13 phút/epoch với DiffusECI). Encoder base cũng nhỏ hơn large khoảng 3 lần. Vì vậy baseline sẽ nhanh hơn nhiều so với DiffusECI (khoảng 62 phút/epoch trên T4); cần đo ở lần chạy đầu để TV4 lập ngân sách 5 fold.
+- **Chi phí GPU:** phép đo W2-TV1-02 trên Kaggle T4, manifest v0.2 fold 1, cho **15 phút 48 giây train + dev** trong một epoch và **1 phút 20 giây test**. Ngoại suy 35 epoch theo fold này tương đương **9,24 giờ/fold**. Mục 12 của [NOTES.md](../../diffusECI/NOTES.md#12-thời-gian-huấn-luyện-và-ngân-sách-gpu-cho-g1-w2-tv1-02) ghi nguồn và cách tính.

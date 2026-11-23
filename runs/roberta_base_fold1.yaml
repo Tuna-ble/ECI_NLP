@@ -1,9 +1,9 @@
 # RoBERTa baseline (W3-TV1-03), manifest setting, fold 1. Format: runs/TEMPLATE.yaml (docs/contracts.md section 6).
-# DRAFT, filled before the run: fields marked TODO come from run_meta.txt / train.log / <run>/predictions/*.score.json.
+# DRAFT, filled before the run: fields marked TODO come from run_meta.txt / train.log / <run>/predictions/roberta_base/*.eval.json.
 # Folds 2-5: copy to runs/roberta_base_fold<k>.yaml and change fold, RUN_TAG, paths.
 model: roberta_base
 setting: manifest
-data: esc_v1.5                 # data/manifest, manifest v0.2 today; TODO: v1.0 after G1 (data/manifest/VERSION)
+data: esc_v1.5                 # Frozen manifest v1.0, data/manifest/SHA256SUMS.
 upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3   # DiffusECI upstream, run without diffusion (models/baselines/roberta_pair/no_diffusion.py)
 repo_commit: TODO              # run_meta.txt "repo_commit"
 fold: 1
@@ -11,23 +11,26 @@ seed: 1741                     # upstream main.py:59 (same as DiffusECI)
 hardware: {gpu: "Tesla T4 15360 MiB", ram_gb: TODO, platform: "Kaggle"}   # TODO(verify) ram_gb
 time: {train_min: TODO, infer_min: TODO}   # train: wall_time_min of run_meta.txt (all sessions); infer: predict_pairs summary infer_min
 params: {total: 125827586, trainable: 125827586}   # used by the baseline: roberta-base encoder 124,645,632 + predictor 1,181,954. Lightning reports 168,527,618: it also counts the diffusion network (39,159,552) and proj (3,540,480), built but never used (no gradients)
+backbone: roberta-base
+batch: 16
+grad_accum: 1
 peak_vram_gb: TODO             # run_meta.txt peak_vram_mib / 1024
-checkpoint: "Kaggle output: /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest0.2_fold1_intra_inter_fold1/experiments/ (TODO best epoch)"
+checkpoint: "Kaggle output: /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest1.0_fold1_intra_inter_fold1/experiments/ (TODO best epoch)"
 log: "same run dir: train.log, run_meta.txt, gpu_mem_s<N>.csv, ram_mem_s<N>.csv"
 llm: null
-results:                       # TODO: from <run>/predictions/roberta_base/fold1.score.json (scripts/score_contract.py)
+results:                       # TODO: from <run>/predictions/roberta_base/fold1.eval.json (python -m eval.eval)
   test_p_r_f1_all: TODO
   test_p_r_f1_intra: TODO
   test_p_r_f1_inter: TODO
   dev_f1_best_repo_metric: TODO   # train.log, +1 smoothing, dev = dev_topics 37/41
 notes: >-
   RoBERTa baseline = DiffusECI without the diffusion module (trainer.py non-diffusion branch: trigger vectors of the
-  last encoder layer, concatenated, 2-layer MLP), backbone roberta-base (TV4 decision 2026-11-16: a PLM-base baseline,
-  not called an ablation of DiffusECI, which runs on roberta-large). Same data path (adapters/from_manifest.py), context
-  window, metric and hyper-parameters as DiffusECI intra_inter (params.log:28-35 via scripts/run_fold.sh):
-  35 epochs (30 + 5 of encoder_warm_up, which only changes DiffusECI), encoder_lr 3e-6, head_lr 5e-5,
-  --batch_size 8 --gradient_accumulation_steps 2 (effective 16). These values were tuned for DiffusECI with
-  roberta-large and are kept as is, so the baseline is not tuned. Run: notebook colab_run.ipynb with TASK='train',
+  last encoder layer, concatenated, 2-layer MLP). TV4 selected roberta-base for both the baseline and DiffusECI in
+  the v1.5 benchmark, with five folds per model. Both use the same data path (adapters/from_manifest.py), context
+  window, metric and shared hyper-parameters (params.log:28-35 via scripts/run_fold.sh):
+  35 epochs (30 + 5 of encoder_warm_up, which only changes DiffusECI), diff_lr / head_lr 5e-5 and encoder_lr 5e-5
+  (TV4 2026-11-19: params.log with the paper's lr for base; run_fold.sh sets it for roberta-base), batch: 16,
+  grad_accum: 1 (the v0.9 reproduce used 8 x 2). No lr search for either model. Run: notebook colab_run.ipynb with TASK='train',
   SETTING='manifest', MANIFEST_FOLD=1, BASELINE='roberta' (= BASELINE=roberta MANIFEST_DIR=data/manifest
   MANIFEST_FOLD=1 bash scripts/run_fold.sh intra_inter); predictions: section 7 (scripts/predict_fold.sh) ->
   predictions/roberta_base/fold1.jsonl. Reference: paper ablation "RoBERTa" (Table 3) P 39.3 / R 45.5 / F1 42.2 on
