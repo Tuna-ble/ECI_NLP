@@ -104,3 +104,19 @@ Chi tiết từng patch ở các mục dưới.
 **Ảnh hưởng tới kết quả:** lịch learning rate, epoch, warm-up, checkpoint tốt nhất được khôi phục đúng. Lightning không lưu trạng thái RNG, nên thứ tự xáo dữ liệu và dropout ở các epoch sau khi resume khác với khi chạy liền một mạch (cùng phân phối, khác mẫu). Ghi số phiên trong run card.
 
 **Kiểm tra:** `scripts/test_resume_toy.py` chạy `main.py` đã vá với mô hình đồ chơi trên Lightning 2.0.4 (CPU): phiên 1 có ngân sách → dừng sau epoch 2, mã 3; phiên 2 → tiếp từ epoch 3, giữ F1 dev tốt nhất 0,9 của epoch 1, test nạp đúng trọng số epoch 1; phiên 3 (đã xong) → chỉ test. Cũng xác nhận đoạn giải phóng RAM của P2 chạy không lỗi.
+
+## P5 — Dừng sớm vì dev F1 < 0,1 thành lỗi (mã thoát 4)
+
+**File:** `main.py`, `diffus_ie/models/trainer.py`
+
+| Thêm | Tác dụng |
+|---|---|
+| `trainer.py` `on_validation_epoch_end`: khi luật gốc `if F1 < 0.1: trainer.should_stop = True` chạy, lưu `self.low_f1_stop = (epoch, F1)` và in `[early_stop] dev F1 ... < 0.1 at epoch ...` | biết vì sao train dừng |
+| `main.py`: sau `trainer.fit`, fold nào có `low_f1_stop` thì ghi lại; trường hợp này **không** coi là PAUSED (kể cả khi ngân sách thời gian cũng dừng cùng epoch) | không resume một run đã sập |
+| `main.py`: cuối `run()`, sau test và sau khi ghi `result_*.log` như mã gốc, có fold dừng sớm thì in lại `[early_stop]` và `sys.exit(4)` | `run_fold.sh` ghi `exit_status: 4`, notebook bỏ qua mục 7 và báo lỗi |
+
+**Lý do:** run DiffusECI-base fold 1 ngày 23/11 (`encoder_lr` 5e-5) đoán toàn NoRel, luật gốc dừng train sau mỗi epoch nhưng `main.py` vẫn test rồi thoát mã 0, nên Kaggle báo "Successfully ran" và notebook còn chạy mục 7 trên mô hình đã sập (`runs/evidence/diffusECI_fold1_lr5e-5/`). TV4 (23/11) yêu cầu phân biệt PAUSED do hết thời gian phiên (mã 3, bình thường) với dừng sớm do F1 < 0,1 (lỗi).
+
+**Ảnh hưởng tới kết quả:** không. Luật dừng, việc chọn checkpoint, test và `result_*.log` giữ nguyên như mã gốc; chỉ khác mã thoát và một dòng log. (Tên P5 trước đây dự phòng cho biến môi trường `num_workers`; phép đo song song 21/11 cho thấy không cần, NOTES.md mục 12.)
+
+**Kiểm tra:** `scripts/test_resume_toy.py` với `TOY_F1_SEQ=0.30,0.05`: mô hình đồ chơi áp cùng luật, epoch 1 có F1 0,05 → dừng, test vẫn chạy, mã thoát 4; có thêm `DIFFUSECI_TIME_BUDGET_MIN` dừng cùng epoch thì vẫn là 4, không phải 3. Chuỗi mặc định (không có epoch < 0,1) vẫn cho kết quả P4 như cũ.

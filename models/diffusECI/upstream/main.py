@@ -105,6 +105,7 @@ def run(trial: optuna.trial.Trial = None, args = None):
     f1s = []
     ps = []
     rs = []
+    early_stops = []   # patch P5: folds stopped by the upstream rule dev F1 < 0.1 (trainer.py)
     for i in range(int(args.n_fold)):
         print(f"TRAINING AND TESTING IN FOLD {i}: ")
         
@@ -165,7 +166,11 @@ def run(trial: optuna.trial.Trial = None, args = None):
             if resume_from:
                 print(f"[resume] continuing from {resume_from}")
             trainer.fit(model, datamodule=dm, ckpt_path=resume_from)
-            if budget_callback is not None and budget_callback.stopped:
+            # patch P5: an early stop is an error, not a pause: test as upstream does, then exit 4 at the end
+            low_f1 = getattr(model, 'low_f1_stop', None)
+            if low_f1 is not None:
+                early_stops.append((i, *low_f1))
+            elif budget_callback is not None and budget_callback.stopped:
                 print(f"[resume] PAUSED at epoch {trainer.current_epoch}/{trainer.max_epochs}: "
                       f"rerun the same command (same run dir) to continue")
                 sys.exit(3)
@@ -243,6 +248,11 @@ def run(trial: optuna.trial.Trial = None, args = None):
         f.write(f"R: {r} \n")
         f.write(f"{'--'*10} \n")
 
+    if early_stops:   # patch P5
+        for fold, epoch, dev_f1 in early_stops:
+            print(f"[early_stop] fold {fold}: dev F1 {dev_f1:.4f} < 0.1 at epoch {epoch}, "
+                  f"training stopped by the upstream rule (trainer.py); the result above is not usable")
+        sys.exit(4)
     return f1
 
 if __name__ == '__main__':
