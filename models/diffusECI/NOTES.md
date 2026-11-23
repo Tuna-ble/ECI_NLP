@@ -74,6 +74,8 @@ Hàm `cat_xml_reader`, kết quả là `relation_dict` khoá `"(head, tail)"`:
 `data_modules.py:58-79`:
 - Không đưa cả tài liệu. Với mỗi cặp, lấy các câu có id trong `range(sid-2, sid+2)` của **mỗi** sự kiện, tức `sid-2 … sid+1` (lệch: 2 câu trước, 1 câu sau), lấy hợp hai tập, nối bằng dấu cách.
 - Hợp được lưu trong `set` của Python → **thứ tự câu không đảm bảo tăng dần** [ĐÃ KIỂM: ví dụ câu (10, 40) cho thứ tự `[38, 39, 8, 9, 10, 11, 40, 41]`]. Với cặp khác câu ở xa nhau, ngữ cảnh có thể bị đảo thứ tự và bỏ trống phần giữa.
+  - [ĐÃ ĐO 2026-11-16, v0.9, 70.579 cặp] 3.163 cặp (4,5%) có ngữ cảnh sai thứ tự câu khi e1 đứng trước e2; đảo chiều cặp thì 3.242. Thứ tự phụ thuộc cả **chiều cặp**: 83 cặp cho ngữ cảnh khác nhau giữa A→B và B→A (mục 10.1).
+  - Paper viết "a window of five sentences ... two previous and following sentences" và "the order of the sentences in the input text D will be preserved"; mã chỉ lấy `sid-2 … sid+1` và không giữ thứ tự. Adapter manifest giữ nguyên hành vi của mã.
 - Token hoá không có `truncation`/`max_length` (`data_modules.py:96`). Nếu ngữ cảnh > 512 subword thì RoBERTa sẽ lỗi index position embedding [CẦN KIỂM có cặp nào vượt 512 không].
 - Vị trí sự kiện = subword đầu tiên của token đầu của mention (`data_modules.py:77-79`, `98-99`).
 - Biểu diễn cặp = ghép vector của 2 vị trí đó (`trainer.py:93-107`).
@@ -168,10 +170,42 @@ Phương án 1 rõ ràng hơn. Lưu ý mô-đun diffusion vẫn được khởi 
 Không sửa upstream thì không đổi được, vì đường dẫn bị viết cứng. Đề xuất patch tối thiểu (commit `patch(diffusECI): ...`, ghi vào `CHANGES.md`):
 1. `data_preparer.py:131` và `data_reader.py:154`: đọc gốc dữ liệu từ biến môi trường (vd. `ESC_DIR`, mặc định giữ nguyên).
 2. `data_reader.py:12-16`: bỏ tải 4 ngôn ngữ không dùng, `cache_dir` lấy từ biến môi trường (hoặc bỏ hẳn trankit vì POS/dep không được dùng — [ĐÃ KIỂM bằng grep: `heads/deps/pos` chỉ được tạo ở `data_reader.py` và copy ở `data_preparer.py:63-65`, không nơi nào đọc lại]).
-3. (Cho benchmark v1.5) chia fold theo manifest thay vì `data_preparer.py:126-154` — nên làm trong adapter `from_manifest.py` (sinh trực tiếp list dict tài liệu như `Preprocessor.load_dataset` trả về, rồi cache dưới dạng `datasets`), không sửa upstream.
+3. (Cho benchmark v1.5) chia fold theo manifest thay vì `data_preparer.py:126-154` — nên làm trong adapter `from_manifest.py` (sinh trực tiếp list dict tài liệu như `Preprocessor.load_dataset` trả về, rồi cache dưới dạng `datasets`), không sửa upstream. **Đã làm, xem mục 10.1.**
 4. Xuất dự đoán từng cặp: hiện code chỉ giữ danh sách nhãn dự đoán, không giữ id cặp (`trainer.py:289-290`), và test loader `shuffle=True` (`data_modules.py:209`) → `to_predictions.py` cần tự chạy suy luận với loader không xáo và mang theo id cặp.
 
 Phần phụ thuộc định dạng ESC: tên file `*.xml.xml` ↔ `*.tab` (`data_reader.py:156`), tag `PLOT_LINK`/`source`/`target`/`token_anchor`, thuộc tính `t_id`, `sentence`, `m_id`, `relType`. Cả v0.9 và v1.5 đều có cấu trúc này [ĐÃ KIỂM].
+
+### 10.1 Adapter manifest `adapters/from_manifest.py` (Tuần 3, 2026-11-16)
+
+**Cách làm:** không sửa upstream. Adapter đọc `documents.jsonl`, `pairs.jsonl`, `splits.json`, dựng đúng cấu trúc mà `data_preparer.load()` trả về, rồi thay hàm `load` trong `data_modules` trước khi chạy `main.py`. Token hoá, cửa sổ ngữ cảnh và huấn luyện vẫn là mã gốc.
+
+| Mục | Mã gốc (setting original) | Adapter (setting manifest) |
+|---|---|---|
+| Văn bản câu, tài liệu | token nối bằng một dấu cách | như mã gốc |
+| Mention | token từ anchor đầu tới anchor cuối | token `token_start..token_end` (cùng chuỗi) |
+| Cặp | khoá `m_id1-m_id2` theo chiều chú thích; 55 cặp có cả hai chiều | mỗi cặp manifest một mẫu, e1 đứng trước e2 |
+| Nhãn | `PRECONDITION` / `FALLING_ACTION` / `NoRel` | `label` 1 → `PRECONDITION`, 0 → `NoRel` (cùng lớp 0 / 1). Câu nhãn luôn dùng mẫu "'{e1}' causes '{e2}'" vì manifest không có chiều |
+| Chia | test = topic 37/41, dev = KFold trên phần còn lại | train / test theo `splits.folds[k]`, dev = `dev_topics` |
+| `--intra` / `--inter` | đổi cách tạo cặp (mục 2) | chỉ lọc cặp manifest theo `pair_type` |
+
+**Chạy:** `MANIFEST_DIR=data/manifest MANIFEST_FOLD=1 bash scripts/run_fold.sh intra_inter`. Mỗi lần chạy một fold manifest, gọi là fold 0 trong mã (`N_FOLD` bị ép bằng 1). Thư mục run và cache có tên `manifest<VERSION>_fold<k>`. Dự đoán của checkpoint dùng chung với `predict_pairs.py` cần thêm `--manifest` (Tuần 3).
+
+**Kiểm tra** (`scripts/check_from_manifest.py`, CPU, khoảng 25 giây). Script chạy chính `EREDataModule.transfrom` của mã gốc trên hai nguồn (reader gốc trên ESC, và adapter trên manifest cùng phiên bản) rồi so từng cặp. Manifest v0.1: nhánh `tv4/w1-data` cũ; manifest v0.2 (nhãn XML + `.tab`): PR #7, đã merge, `data/checks/manifest_v0.9/` và `data/manifest/` (v1.5).
+
+| | v0.9, manifest v0.1 | v0.9, manifest v0.2 | **v1.5, manifest v0.2** |
+|---|---:|---:|---:|
+| Mẫu từ mã gốc / từ manifest (chênh = số cặp hai chiều) | 70.634 / 70.579 | 70.634 / 70.579 | 66.706 / 66.649 |
+| Input giống hệt (ngữ cảnh, vị trí trigger, mention) | 70.496 | 70.496 | 66.573 |
+| Giống hệt nếu xét đúng chiều của mã gốc (thứ tự câu ngữ cảnh đổi theo chiều cặp, mục 5) | 83 | 83 | 76 |
+| Khác input | **0** | **0** | **0** |
+| Cặp manifest không có trong mã gốc | 0 | 0 | 0 |
+| Nhãn: gốc 1 / manifest 1 · gốc 0 / manifest 0 | 2.243 · 65.024 | 5.555 · 64.974 | 6.239 · 60.365 |
+| Nhãn: gốc 1 / manifest 0 (v0.1 chưa đọc `.tab`, mục 11.4) | 3.312 | **0** | **0** |
+| Nhãn: gốc 0 / manifest 1 | 0 | 50 | 45 |
+
+Dòng cuối là các cặp mã gốc tạo theo cả hai chiều, một chiều `NoRel`, một chiều nhân quả (mục 11.4: 50 cặp v0.9, 45 cặp v1.5). Script so chiều mã gốc gặp trước, còn manifest gộp hai chiều thành nhãn 1. Gộp hai chiều như `to_predictions.py` thì nhãn khớp 100% trên cả hai phiên bản (review PR #7).
+
+⇒ Với cùng phiên bản ESC, adapter đưa vào mô hình đúng input như mã gốc. Từ manifest v0.2, nhãn cũng khớp mã gốc.
 
 ## 11. Quyết định đã chốt với TV4 (2026-11-13)
 
