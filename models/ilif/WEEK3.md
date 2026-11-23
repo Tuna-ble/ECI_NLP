@@ -46,8 +46,10 @@ is silently truncated. Full-document `enc_tokens` is metadata, not BERT input.
 
 Open `models/ilif/colab_manifest.ipynb` on Colab T4. It clones private Git with a
 Secret or masked input, never a token in a remote URL or notebook output. Set a
-non-secret account label. Choose one fold, run one durable epoch first, then
-resume it to 30 before changing folds. Keep source/data/config fixed across
+non-secret account label. The default queue runs folds 1..5 sequentially. Its first-fold preflight is
+followed automatically by restore and continuation to 30 epochs; later folds
+start after the previous fold finishes. Re-running the notebook resumes the
+queue and skips training for folds already confirmed at epoch 30. Keep source/data/config fixed across
 resume; regenerate features deterministically and compare semantic content as
 tensor pickle bytes can contain process-specific storage identifiers.
 
@@ -99,7 +101,9 @@ reproduction-conversion task and resource tool have PRs. The benchmark branch
 has no PR because GPU experiments have not run.
 
 [Open the private-source benchmark notebook in Colab](https://colab.research.google.com/github/Tuna-ble/ECI_NLP/blob/tv2/w3-ilif-benchmark/models/ilif/colab_manifest.ipynb).
-Use T4, run the cells, confirm epoch 1 with `CHECK_RESUME_FIRST=True`, then set
-it to False and rerun the last cell for restore/continuation. Complete the fold
-before changing FOLD. User-side Colab execution is required because this
+Use T4 and run all cells with `FOLDS=[1,2,3,4,5]` and
+`CHECK_RESUME_FIRST=True`. The preflight/resume transition and fold changes are
+automatic; no manual True/False toggle is required. If Colab stops the runtime,
+open it again and Run all with the same configuration; it cannot restart a
+revoked runtime by itself. User-side Colab execution is required because this
 execution environment cannot allocate or control a GPU runtime.

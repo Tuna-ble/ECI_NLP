@@ -1,5 +1,9 @@
 # Phần gốc và phần tự viết — TV2
 
+## Colab sequential queue — 24/11/2026
+
+`colab_manifest.run_all` now runs the selected folds sequentially with one Google authentication, automatically restoring after the first one-epoch preflight, continuing to 30 epochs and moving to the next fold. Re-running the notebook uses each fold's existing verified restore/skip behavior. Any failed or incomplete fold stops the queue; it does not start the next fold or label the queue complete. The notebook defaults to all five folds and needs no manual FOLD/True/False edits. This changes host orchestration only, not worker training/source identities, split, metric or checkpoint format. A revoked Colab runtime still requires reopening and Run all. Queue tests mock training/Google; no new GPU result is claimed.
+
 ## Sprint 3 — 24/11/2026 (AI-assisted, CPU checks only)
 
 - W3-TV2-01: `adapters/to_predictions.py` maps raw node indices via pinned author pickle spans and XML anchors (same W2 alignment), or via the manifest adapter event map. Independent existence pred, optional `1-P(NONE)`; duplicate/incomplete/mixed-fold inputs fail. `scripts/score_contract_reproduce.py` runs unchanged shared validator/eval on a temporary original-split/original-label manifest, with labels sourced independently from the checked W2 pair export. Frozen manifests remain unchanged. Reproduce scores match 64.00/39.76/46.79; 110 test gold differences are reported separately, not hidden.
