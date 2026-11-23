@@ -27,7 +27,7 @@ manifest), nên đây không phải so sánh sạch.
 | File | Nội dung |
 |---|---|
 | `run_meta.txt` | nguyên bản, hai phiên |
-| `train_noprogress.log` | `train.log` đã bỏ thanh tiến độ: mỗi dòng chỉ giữ đoạn sau `\r` cuối cùng, bỏ các dòng tiến độ dev chưa tới 100%. Nội dung còn lại (Namespace, `[resume]`, confusion matrix, `f1_val`, kết quả test) giữ nguyên |
+| `train_noprogress.txt` | `train.log` đã bỏ thanh tiến độ: mỗi dòng chỉ giữ đoạn sau `\r` cuối cùng, bỏ các dòng tiến độ dev chưa tới 100%. Nội dung còn lại (Namespace, `[resume]`, confusion matrix, `f1_val`, kết quả test) giữ nguyên |
 | `gpu_mem_s1.csv`, `gpu_mem_s2.csv`, `ram_mem_s1.csv`, `ram_mem_s2.csv` | nguyên bản |
 | `fold1.eval.json` | nguyên bản (tải về dưới tên `fold1.eval.jsonl`) |
 
