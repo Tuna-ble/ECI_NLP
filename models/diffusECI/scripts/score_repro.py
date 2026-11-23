@@ -60,7 +60,10 @@ def score(path, manifest_dir, out=None):
         unknown = [d for d in docs if d not in known]
         if unknown:
             raise SystemExit('%s: %d documents not in %s, e.g. %s' % (path, len(unknown), manifest_dir, unknown[:3]))
-        splits['folds'][fold - 1]['test_docs'] = docs
+        target = [f for f in splits['folds'] if f['fold'] == fold]
+        if len(target) != 1:
+            raise SystemExit('%s: fold %d not found in %s/splits.json' % (path, fold, manifest_dir))
+        target[0]['test_docs'] = docs
         with io.open(splits_path, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(splits, f, ensure_ascii=False)
 
