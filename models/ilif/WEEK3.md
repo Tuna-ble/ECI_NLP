@@ -4,9 +4,9 @@ Source starts at `origin/main d11699f`. Workspace W2 was left unchanged.
 
 | Task | Current state | Evidence / next action |
 | --- | --- | --- |
-| W3-TV2-01 | Implemented and CPU verified; TV4 crosscheck pending | `adapters/to_predictions.py`, `scripts/score_contract_reproduce.py`, reproduction contract and report under `runs/evidence/ilif_repro_fold1/predictions/` |
+| W3-TV2-01 | [PR #30](https://github.com/Tuna-ble/ECI_NLP/pull/30); CPU verified, TV4 crosscheck pending | `adapters/to_predictions.py`, `scripts/score_contract_reproduce.py`, reproduction contract and report under `runs/evidence/ilif_repro_fold1/predictions/` |
 | W3-TV2-02 | Adapter and v0.9 gate verified; Colab training not started | `adapters/from_manifest.py`, `scripts/check_manifest.py`, `colab_manifest.ipynb`; five run cards explicitly `not_started` |
-| W3-TV2-03 | Script and tests implemented | `analysis/make_resource_table.py`; existing incomplete Dr.ECI cards are reported as errors, measurements are not invented |
+| W3-TV2-03 | [PR #31](https://github.com/Tuna-ble/ECI_NLP/pull/31); script and tests implemented | `analysis/make_resource_table.py`; existing incomplete Dr.ECI cards are reported as errors, measurements are not invented |
 | W3-TV2-04 | Updated evidence-backed hypothesis table | `report/sections/reproduce_ilif.md`, section 7 |
 | W3-TV2-05 | Done | GitHub reviews #17/#18 approved with CPU validation; PRs merged |
 
@@ -66,8 +66,8 @@ running the common validator. All original test documents/pairs are required.
 Do not use a paused preflight as a completed fold. Replace run-card templates
 only with actual verified output, then re-generate the resource table.
 
-There is no CUDA device in the current local machine and no connected Colab
-runtime. GPU acceptance, five actual fold results, and TV4's independent
+There is no CUDA device or accessible Colab execution session in the current
+local execution environment. GPU acceptance, five actual fold results, and TV4's independent
 crosscheck remain pending. No experimental PR is opened before those results
 are verified, per AGENTS.md. The notebook and source can be committed/pushed
 to make the Colab run possible.
@@ -89,3 +89,17 @@ fields are errors; explicit null/TODO stays unknown and never becomes zero.
 exits nonzero for invalid cards; the existing Dr.ECI cards have missing fields.
 Do not fill those with estimates or silently drop the cards. Cumulative
 inference and single-pass latency remain distinguished by card notes.
+
+## Handoff for the user
+
+Source has been pushed to `tv2/w3-ilif-predictions` (verified reproduction
+conversion), `tv2/w3-ilif-benchmark` (preprocessing and pending Colab experiment)
+and `tv2/w3-resource-table` (independent code-only tool). Only the verified
+reproduction-conversion task and resource tool have PRs. The benchmark branch
+has no PR because GPU experiments have not run.
+
+[Open the private-source benchmark notebook in Colab](https://colab.research.google.com/github/Tuna-ble/ECI_NLP/blob/tv2/w3-ilif-benchmark/models/ilif/colab_manifest.ipynb).
+Use T4, run the cells, confirm epoch 1 with `CHECK_RESUME_FIRST=True`, then set
+it to False and rerun the last cell for restore/continuation. Complete the fold
+before changing FOLD. User-side Colab execution is required because this
+execution environment cannot allocate or control a GPU runtime.
