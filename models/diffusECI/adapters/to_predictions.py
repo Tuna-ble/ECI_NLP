@@ -12,7 +12,7 @@ Two inputs:
   the manifest was built from (e.g. data/checks/manifest_v0.9 with annotated_data/v0.9).
 
 Pairs that upstream builds in both directions (55 on v0.9) are merged into the manifest's single unordered
-pair: pred = 1 if either direction is predicted causal, score = max over directions (same rule as the
+pair (only A->B with B->A; the same ordered pair twice is an error): pred = 1 if either direction is predicted causal, score = max over directions (same rule as the
 manifest label, contracts.md section 2). gold always comes from the manifest; the repo label is only used to
 count disagreements (expected on v0.9 while manifest v0.1 does not read the .tab files), unless --gold input:
 then gold is the repo label (OR over directions). Use --gold input to score the original-setting reproduce run
@@ -119,13 +119,19 @@ def convert(rows, manifest_dir, fold, cover='fold_test', esc_dir=None, allow_mis
         key = (doc_id, frozenset((a, b)))
         stats['input_rows'] += 1
         if key in merged:
-            stats['merged_both_directions'] += 1
             m = merged[key]
+            # only the two opposite directions of one pair are merged; the same ordered pair twice (overlapping
+            # shards, two inference runs in one --input) is an error, whatever its pred
+            if (a, b) in m['dirs']:
+                raise ValueError(f"duplicate prediction for {doc_id} {a}-{b} (same direction twice in the input)")
+            m['dirs'].add((a, b))
+            stats['merged_both_directions'] += 1
             m['pred'] = max(m['pred'], r['pred'])
             m['score'] = None if m['score'] is None or r.get('score') is None else max(m['score'], r['score'])
             m['repo_gold'] = max(m['repo_gold'], r.get('gold', 0))
         else:
-            merged[key] = {'pred': int(r['pred']), 'score': r.get('score'), 'repo_gold': int(r.get('gold', 0))}
+            merged[key] = {'pred': int(r['pred']), 'score': r.get('score'), 'repo_gold': int(r.get('gold', 0)),
+                           'dirs': {(a, b)}}
 
     if cover == 'fold_test':
         want = set(next(f for f in splits['folds'] if f['fold'] == fold)['test_docs'])
