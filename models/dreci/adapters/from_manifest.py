@@ -1,7 +1,8 @@
-"""Convert Manifest records to Shared Adapter Schema v1.
+"""Convert Manifest records into rich shared adapter records.
 
-This module is data-only: it does not build prompts, call models, run pipeline
-stages, or produce predictions.
+
+The adapter is data-only: no prompt construction, model calls or predictions.
+Source document/event/pair fields are preserved; normalized fields are added.
 """
 from __future__ import annotations
 
@@ -11,129 +12,144 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from common import manifest_io
 
-PAIR_OUTPUT_FIELDS = ("e1", "e2", "pair_type", "sent_dist", "label")
 
 class ManifestAdapterError(ValueError):
-    """Raised when Manifest input cannot be converted without data loss."""
+    """Raised when Manifest input cannot be safely converted."""
+
+
 
 def _validate_input(documents: List[Dict[str, Any]], pairs: List[Dict[str, Any]]) -> None:
-    doc_errors = manifest_io.validate_documents(documents)
-    # Shared Adapter v1 optionally carries tri_causal_label. The Manifest contract
-    # does not define this field, so strip it only for canonical pair validation
-    # while preserving it in adapter output if supplied.
+    # tri_causal_label is adapter-side optional metadata and not part of the
+    # canonical Manifest pair contract.
     canonical_pairs = [
-        ({k: v for k, v in pair.items() if k != "tri_causal_label"}
-         if isinstance(pair, dict) else pair)
-        for pair in pairs
+        ({k: v for k, v in p.items() if k != "tri_causal_label"} if isinstance(p, dict) else p)
+        for p in pairs
     ]
-    pair_errors = manifest_io.validate_pairs(canonical_pairs, documents)
-    errors = doc_errors + pair_errors
+    errors = manifest_io.validate_documents(documents) + manifest_io.validate_pairs(canonical_pairs, documents)
     if errors:
         raise ManifestAdapterError("Invalid Manifest input:\n- " + "\n- ".join(errors))
+
+
+def _flatten_document(doc: Dict[str, Any]):
+    sentences = copy.deepcopy(doc["sentences"])
+    words: List[str] = []
+    sentence_offsets: List[int] = []
+    offset = 0
+    for sentence in sentences:
+        sentence_offsets.append(offset)
+        words.extend(sentence)
+        offset += len(sentence)
+
+    events: Dict[str, Dict[str, Any]] = {}
+    for raw_event in doc["events"]:
+        event = copy.deepcopy(raw_event)  # retain every source event field
+        sid = event["sent_id"]
+        start = sentence_offsets[sid] + event["token_start"]
+        end = sentence_offsets[sid] + event["token_end"]  # inclusive
+        if not (0 <= start <= end < len(words)):
+            raise ManifestAdapterError(
+                f"{doc['doc_id']} event {event.get('event_id')} maps to invalid flat span [{start}, {end}]"
+            )
+        event.update(flat_start=start, flat_end=end, flat_span=list(range(start, end + 1)))
+        events[event["event_id"]] = event
+    return sentences, words, events
+
+
+
+def _pair_id(doc_id: str, e1: str, e2: str) -> str:
+    """Stable ID; event IDs are document-local, so doc_id is part of the key."""
+    return f"{doc_id}::{e1}::{e2}"
+
+
+
+def _rich_pair(doc_id: str, topic: Any, pair: Dict[str, Any], words: List[str],
+               events: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    e1, e2 = pair["e1"], pair["e2"]
+    ev1, ev2 = copy.deepcopy(events[e1]), copy.deepcopy(events[e2])
+    result = copy.deepcopy(pair)  # preserve all original pair fields, incl. source/optional fields
+    result.update({
+        "doc_id": doc_id,
+        "topic": topic,
+        "pair_id": _pair_id(doc_id, e1, e2),
+        "events_id": [e1, e2],
+        "event1": ev1,
+        "event2": ev2,
+        "words": copy.deepcopy(words),
+        "events": [copy.deepcopy(ev1["flat_span"]), copy.deepcopy(ev2["flat_span"])],
+        "tri_causal_label": pair.get("tri_causal_label"),
+        "bi_causal_label": pair.get("label"),
+    })
+    return result
+
+
 
 def convert_manifest(
     documents: List[Dict[str, Any]],
     pairs: List[Dict[str, Any]],
-    *,
-    doc_ids: Optional[Iterable[str]] = None,
-    fold: Optional[int] = None,
+    *, doc_ids: Optional[Iterable[str]] = None, fold: Optional[int] = None,
 ) -> List[Dict[str, Any]]:
-    """Convert Manifest data to document-centric Shared Adapter Schema v1.
-
-    If ``doc_ids`` is provided, output document order follows that iterable.
-    Otherwise documents retain their input order. Pairs retain their source order
-    within each document. ``fold`` is optional caller context stored as metadata.
-    """
+    """Return document-centric rich records, with one pair record per pair."""
     _validate_input(documents, pairs)
-
-    if fold is not None and (
-        isinstance(fold, bool) or not isinstance(fold, int) or not 1 <= fold <= 5
-    ):
+    if fold is not None and (isinstance(fold, bool) or not isinstance(fold, int) or not 1 <= fold <= 5):
         raise ManifestAdapterError("fold must be an integer from 1 to 5, or None")
 
-    documents_by_id = {doc["doc_id"]: doc for doc in documents}
+    docs_by_id = {d["doc_id"]: d for d in documents}
     if doc_ids is None:
-        selected_ids = [doc["doc_id"] for doc in documents]
+        selected = [d["doc_id"] for d in documents]
     else:
-        selected_ids = list(doc_ids)
-        if any((not isinstance(doc_id, str) or not doc_id) for doc_id in selected_ids):
+        selected = list(doc_ids)
+        if any(not isinstance(x, str) or not x for x in selected):
             raise ManifestAdapterError("doc_ids must contain non-empty strings")
-        if len(selected_ids) != len(set(selected_ids)):
+        if len(selected) != len(set(selected)):
             raise ManifestAdapterError("doc_ids contains duplicates")
-        unknown = [doc_id for doc_id in selected_ids if doc_id not in documents_by_id]
+        unknown = [x for x in selected if x not in docs_by_id]
         if unknown:
-            raise ManifestAdapterError("unknown doc_ids: %s" % unknown)
+            raise ManifestAdapterError(f"unknown doc_ids: {unknown}")
 
     pairs_by_doc = defaultdict(list)
     for pair in pairs:
         pairs_by_doc[pair["doc_id"]].append(pair)
 
     output = []
-    for doc_id in selected_ids:
-        source_doc = documents_by_id[doc_id]
-        sentences = copy.deepcopy(source_doc["sentences"])
-        words = []
-        sentence_offsets = []
-        offset = 0
-        for sentence in sentences:
-            sentence_offsets.append(offset)
-            words.extend(sentence)
-            offset += len(sentence)
-
-        mapped_events = {}
-        for event in source_doc["events"]:
-            sent_id = event["sent_id"]
-            token_start = event["token_start"]
-            token_end = event["token_end"]  # Manifest contract: inclusive.
-            flat_start = sentence_offsets[sent_id] + token_start
-            flat_end = sentence_offsets[sent_id] + token_end
-            # Explicit bounds check after validation, protecting mapping code
-            # against future changes to validation or input shape.
-            if not (0 <= flat_start <= flat_end < len(words)):
-                raise ManifestAdapterError(
-                    "%s event %s maps to invalid flat span [%d, %d] for %d tokens"
-                    % (doc_id, event["event_id"], flat_start, flat_end, len(words))
-                )
-            mapped_events[event["event_id"]] = {
-                "event_id": event["event_id"],
-                "sent_id": sent_id,
-                "token_start": token_start,
-                "token_end": token_end,
-                "flat_start": flat_start,
-                "flat_end": flat_end,
-                "trigger": event["trigger"],
-            }
-
-        mapped_pairs = []
-        for pair in pairs_by_doc[doc_id]:
-            mapped_pair = {key: pair[key] for key in PAIR_OUTPUT_FIELDS}
-            mapped_pair["tri_causal_label"] = pair.get("tri_causal_label")
-            # `source` is annotation provenance metadata, not a model feature.
-            if "source" in pair:
-                mapped_pair["source"] = pair["source"]
-            mapped_pairs.append(mapped_pair)
-
-        metadata = {}
-        if fold is not None:
-            metadata["fold"] = fold
-        output.append({
-            "doc_id": source_doc["doc_id"],
-            "topic": source_doc["topic"],
-            "sentences": sentences,
-            "words": words,
-            "events": mapped_events,
-            "pairs": mapped_pairs,
-            "metadata": metadata,
-        })
+    for doc_id in selected:
+        source = docs_by_id[doc_id]
+        sentences, words, events = _flatten_document(source)
+        rich_pairs = [_rich_pair(doc_id, source.get("topic"), p, words, events)
+                      for p in pairs_by_doc[doc_id]]
+        metadata = {"fold": fold} if fold is not None else {}
+        record = copy.deepcopy(source)  # preserve all document-level source fields
+        record.update({"sentences": sentences, "words": words, "events": events,
+                      "pairs": rich_pairs, "metadata": metadata})
+        output.append(record)
     return output
 
-def from_manifest(
-    manifest_dir: str,
-    *,
-    doc_ids: Optional[Iterable[str]] = None,
-    fold: Optional[int] = None,
+
+
+def convert_manifest_to_explorer_pairs(
+    documents: List[Dict[str, Any]], pairs: List[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
-    """Load and convert a Manifest folder using the project's Manifest IO helpers."""
+    """Create one rich Explorer-compatible record per pair (pair-centric JSONL)."""
+    _validate_input(documents, pairs)
+    docs_by_id = {d["doc_id"]: d for d in documents}
+    flattened = {doc_id: _flatten_document(doc) for doc_id, doc in docs_by_id.items()}
+    output = []
+    for pair in pairs:
+        doc_id = pair["doc_id"]
+        source_doc = docs_by_id[doc_id]
+        sentences, words, events = flattened[doc_id]
+        rich = _rich_pair(doc_id, source_doc.get("topic"), pair, words, events)
+        # Preserve all source document information as pair-level context too.
+        rich["sentences"] = copy.deepcopy(sentences)
+        rich["document_events"] = copy.deepcopy(events)
+        # Explorer's legacy interface remains unchanged: events are flat inclusive
+        # token-index lists and words is the flattened token sequence.
+        output.append(rich)
+    return output
+
+
+
+def from_manifest(manifest_dir: str, *, doc_ids: Optional[Iterable[str]] = None,
+                  fold: Optional[int] = None) -> List[Dict[str, Any]]:
     documents = manifest_io.load_documents(manifest_dir)
     pairs = manifest_io.load_pairs(manifest_dir)
     return convert_manifest(documents, pairs, doc_ids=doc_ids, fold=fold)

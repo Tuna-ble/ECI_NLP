@@ -379,7 +379,20 @@ for index, item in tqdm(
 
         print(response_text_round3)
 
-        results.append({
+        # Preserve pair metadata from the Rich Pair Adapter V2 input.
+        # These fields are not used by the LLM prompts, but are required
+        # by downstream merge/evaluation stages.
+        metadata_fields = (
+            "doc_id",
+            "topic",
+            "pair_type",
+            "sent_dist",
+            "event1",
+            "event2",
+            "source",
+        )
+
+        result_item = {
             "events_id": item.get("events_id"),
             "words": item.get("words"),
             "tri_causal_label": item.get("tri_causal_label"),
@@ -387,8 +400,16 @@ for index, item in tqdm(
             "events": item.get("events"),
             "causal_ans": response_text_round1,
             "causation_ans": response_text_round2,
-            "causality_ans": response_text_round3
-        })
+            "causality_ans": response_text_round3,
+        }
+
+        for field in metadata_fields:
+            if field in item:
+                result_item[field] = item[field]
+
+
+        results.append(result_item)
+
 
         print(f"Item {index} processed successfully.")
 

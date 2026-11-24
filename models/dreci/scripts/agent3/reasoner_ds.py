@@ -285,15 +285,31 @@ def main():
 
             print(f"Reasoner answer:\n{response_text}")
 
-            # Preserve original output fields
-            results.append({
+            # Preserve original output fields and Rich Pair Adapter V2 metadata.
+            result_item = {
                 "events_id": item["events_id"],
                 "words": item["words"],
                 "tri_causal_label": item["tri_causal_label"],
                 "bi_causal_label": item["bi_causal_label"],
                 "events": item["events"],
                 "reasoner_ans": response_text
-            })
+            }
+
+            metadata_fields = (
+                "doc_id",
+                "topic",
+                "pair_type",
+                "sent_dist",
+                "event1",
+                "event2",
+                "source",
+            )
+
+            for field in metadata_fields:
+                if field in item:
+                    result_item[field] = item[field]
+
+            results.append(result_item)
 
             print(f"Sample {index + 1} processed successfully.")
 

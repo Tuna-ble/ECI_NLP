@@ -563,3 +563,19 @@ Phiên bản manifest: `manifest-v1.0`.
 - [ ] Đã bổ sung commit hash của manifest dùng trong thực nghiệm.
 
 **Kết quả cần nộp:** cập nhật nội dung ngân sách trong `docs/api_budget.md`, đồng bộ các giả định về số API requests, chi phí và workload với quyết định sử dụng toàn bộ test fold 1.
+
+## 12. DeepSeek — Zhang 200 cặp (lần chạy đã cung cấp, 24/11/2026)
+
+Đã tích hợp thống kê từ output batch DeepSeek do nhóm cung cấp. Đây là lần chạy đã thực hiện trước; trong bước tích hợp không gọi API lại.
+
+- Model ID từ log: `deepseek-ai/DeepSeek-V4.1-Flash-1017`.
+- Mẫu: 200 cặp Zhang, seed 42 (100 intra, 100 inter).
+- Explorer chọn 135 cặp; 65 cặp không chọn.
+- Tokens metrics báo cáo: 187.826 input, 103.577 output (291.403 tổng).
+- `api_calls_reported=870` trong metrics;
+- Runtime: 2.102,8 giây (~35 phút).
+- Chi phí: không được ghi trong output được cung cấp; không suy tính hóa đơn thực tế.
+
+Metrics toàn pipeline (200 cặp, Explorer bỏ qua được gán prediction=0 theo quy ước): Accuracy 75,50%; Precision 84,40%; Recall 74,19%; F1 78,97%. Metrics riêng 135 cặp Reasoner: Accuracy 75,56%; Precision 84,40%; Recall 85,19%; F1 84,79%. Báo cáo chi tiết tại `results/experiments/dreci_zhang200_deepseek_report.md`.
+
+**Giới hạn:** dữ liệu đầu vào là output EventStoryLine-shaped, không phải Manifest của project. Vì vậy chưa tạo prediction file trong `predictions/` và chưa chạy `eval.validate_predictions` cho output này. Không dùng số liệu này để thay thế kết quả Gemini reproduction hiện có.

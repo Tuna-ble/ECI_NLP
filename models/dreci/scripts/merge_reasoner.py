@@ -9,6 +9,12 @@ RULES = [f"Rule {i}" for i in range(1, 9)]
 OUTPUT_COLUMNS = ["item_id", "true_label", *RULES, "predicted_label"]
 
 
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in __import__("sys").path:
+    __import__("sys").path.insert(0, str(SCRIPT_DIR))
+from utils.pair_identity import get_pair_id
+
 def parse_args():
     parser = argparse.ArgumentParser(
         description="Merge Reasoner JSONL batch outputs into one CSV."
@@ -63,9 +69,7 @@ def process_item(item):
             true_label = None
 
     predicted_label = int(any(value == "Yes" for value in rules.values()))
-    item_id = item.get("events_id")
-    if isinstance(item_id, list):
-        item_id = "|".join(str(x) for x in item_id)
+    item_id = get_pair_id(item)
 
     result = {"item_id": item_id, "true_label": true_label}
     for rule in RULES:

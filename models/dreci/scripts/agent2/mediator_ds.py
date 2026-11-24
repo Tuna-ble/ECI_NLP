@@ -298,14 +298,31 @@ for index, item in enumerate(
 
         # Round 2 remains disabled, as in the original code
 
-        results.append({
+        result_item = {
             "events_id": item["events_id"],
             "words": item["words"],
             "tri_causal_label": item["tri_causal_label"],
             "bi_causal_label": item["bi_causal_label"],
             "events": item["events"],
             "mediator_ans": response_text_round
-        })
+        }
+
+
+        # Preserve Rich Pair Adapter V2 metadata from the NEW schema.
+        metadata_fields = (
+            "doc_id",
+            "topic",
+            "pair_type",
+            "sent_dist",
+            "event1",
+            "event2",
+            "source",
+        )
+        for field in metadata_fields:
+            if field in item:
+                result_item[field] = item[field]
+
+        results.append(result_item)
 
         print(f"Item {index} processed successfully.")
 
