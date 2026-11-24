@@ -97,6 +97,16 @@ có dự đoán test và metrics. Code train, split, nhãn và evaluation giữ 
 Folder `kaggle_manifest_v10_seed209` từ bản notebook trước không bị di chuyển/xóa
 và không dùng để tiếp tục checkpoint Colab.
 
+Lưu ý khi đổi OAuth client từ Colab sang Kaggle: Drive `appProperties` chỉ hiển
+thị cho ứng dụng đã ghi chúng ([tài liệu Google](https://developers.google.com/workspace/drive/api/guides/properties)).
+Adapter Kaggle tìm receipt theo đúng mẫu `epochNNNN-<32 hex>.receipt.json` trong
+chính folder run, sau đó vẫn kiểm parent/kind/epoch, nội dung receipt và checksum
+MD5/size/SHA256 của archive bằng verifier gốc. Không sửa metadata trên Drive.
+Các snapshot Colab không có private tags của OAuth client hiện tại được giữ
+nguyên khi prune; chỉ snapshot do OAuth client hiện tại ghi được dọn theo cơ chế
+giữ hai epoch. Vì vậy run chuyển nền tảng có thể còn nhiều hơn hai snapshot.
+
+
 Nếu chủ động chạy một thực nghiệm mới độc lập, dùng `CONTINUE_COLAB=False` và
 `RUN_NAME='kaggle_manifest_v10_seed209'`. Chế độ này train/resume run Kaggle riêng,
 không tiếp tục epoch Colab. Không dùng nó cho yêu cầu chuyển run đang dở.

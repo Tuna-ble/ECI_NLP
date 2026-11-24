@@ -2,7 +2,8 @@
 import json
 from pathlib import Path
 
-from models.ilif.scripts.colab_durable import build_drive_service, ROOT_FOLDER_ID, DriveStore
+from models.ilif.scripts.colab_durable import build_drive_service, ROOT_FOLDER_ID
+from models.ilif.scripts.cross_client_drive import CrossClientDriveStore as DriveStore
 from models.ilif.scripts.colab_manifest import run_all as verified_queue
 from models.ilif.scripts.run_kaggle_manifest import stamp_features
 from models.ilif.scripts.resume_colab_on_kaggle import prepare_features
@@ -64,10 +65,10 @@ def require_existing_checkpoint(service, fold, run_name):
         if len(matches) != 1:
             raise ValueError('Expected one existing Colab folder: ' + name)
         folder = matches[0]['id']
+    print('Continue existing run: https://drive.google.com/drive/folders/' + folder, flush=True)
     records = DriveStore(service, folder).receipts()
     if not records:
         raise ValueError('No confirmed Colab checkpoint for the first requested fold; refusing to train from epoch zero')
-    print('Continue existing run: https://drive.google.com/drive/folders/' + folder, flush=True)
 
 
 def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
@@ -92,4 +93,5 @@ def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
                           folds=folds, check_resume_first=check_resume_first, run_name=run_name,
                           verified_local_runs=verified_local_runs, service=service,
                           local_root=Path('/kaggle/working/ilif_manifest_runs'),
-                          worker_module=module, require_first_checkpoint=continue_colab)
+                          worker_module=module, require_first_checkpoint=continue_colab,
+                          store_factory=DriveStore)

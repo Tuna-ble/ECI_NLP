@@ -56,7 +56,7 @@ def reuse_verified_restore(store, local_root, directory, fold):
 def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
         run_name='manifest_v10_seed209', service=None, continue_after_preflight=False,
         verified_local_run=None, local_root=None,
-        worker_module='models.ilif.scripts.run_manifest', require_checkpoint=False):
+        worker_module='models.ilif.scripts.run_manifest', require_checkpoint=False, store_factory=None):
     if fold not in range(1, 6) or not account.strip():
         raise ValueError('Choose fold 1..5 and a non-secret account label')
     if service is None:
@@ -67,7 +67,7 @@ def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
     folder = ROOT_FOLDER_ID
     for name in ('checkpoints', 'ilif', 'manifest', 'fold{}'.format(fold), run_name):
         folder = child_folder(service, folder, name)
-    store = DriveStore(service, folder)
+    store = (DriveStore if store_factory is None else store_factory)(service, folder)
     store.receipts()
     with tempfile.TemporaryDirectory() as tmp:
         probe = Path(tmp) / 'probe.bin'
@@ -124,7 +124,7 @@ def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
 def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
             check_resume_first=True, run_name='manifest_v10_seed209', verified_local_runs=None,
             service=None, local_root=None, worker_module='models.ilif.scripts.run_manifest',
-            require_first_checkpoint=False):
+            require_first_checkpoint=False, store_factory=None):
     """Run sequentially; retrying the notebook restores each fold independently.
 
     The first fold's one-epoch preflight is followed automatically by continuation
@@ -152,6 +152,8 @@ def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
             arguments['worker_module'] = worker_module
         if index == 0 and require_first_checkpoint:
             arguments['require_checkpoint'] = True
+        if store_factory is not None:
+            arguments['store_factory'] = store_factory
         if fold in verified_local_runs:
             arguments['verified_local_run'] = verified_local_runs[fold]
         if index == 0 and check_resume_first:

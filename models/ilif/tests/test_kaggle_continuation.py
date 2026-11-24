@@ -23,6 +23,14 @@ def checkpoint():
 
 
 class ContinuationTests(unittest.TestCase):
+    def test_tuple_valued_upstream_args_match_json_card_without_changing_worker_identity(self):
+        saved = checkpoint()
+        saved['identity']['hyperparameters']['metadata'] = (['event'], [('event', 'intra', 'event')])
+        card = json.loads(json.dumps(dict(identity=saved['identity'])))
+        result = continuation.adapt_checkpoint(saved, card, 'Tesla P100', 1)
+        self.assertIsInstance(result['identity']['hyperparameters']['metadata'], tuple)
+        self.assertEqual(result['identity'], dict(saved['identity'], gpu='Tesla P100'))
+
     def test_only_gpu_identity_changes_and_all_resume_state_is_retained(self):
         saved = checkpoint()
         before = deepcopy(saved)
@@ -100,6 +108,7 @@ class ContinuationTests(unittest.TestCase):
             self.assertEqual(queue.call_args.kwargs['run_name'], 'manifest_v10_seed209')
             self.assertEqual(queue.call_args.kwargs['worker_module'], 'models.ilif.scripts.resume_colab_on_kaggle')
             self.assertTrue(queue.call_args.kwargs['require_first_checkpoint'])
+            self.assertIs(queue.call_args.kwargs['store_factory'], kaggle.DriveStore)
             self.assertEqual(json.loads(path.read_text()), dict(features_content_sha256='unchanged'))
 
     def test_missing_or_ambiguous_remote_folder_never_creates_folder_or_starts_queue(self):
@@ -129,11 +138,13 @@ class ContinuationTests(unittest.TestCase):
             train.assert_not_called()
 
     def test_require_checkpoint_only_first_fold(self):
+        factory = object()
         with patch.object(supervisor, 'run', return_value={'durable_epoch': 30}) as run:
             supervisor.run_all(repo='repo', python='py', features_dir='features', account='TV2',
-                               service=object(), require_first_checkpoint=True, folds=[2, 3])
+                               service=object(), require_first_checkpoint=True, folds=[2, 3], store_factory=factory)
             self.assertTrue(run.call_args_list[0].kwargs['require_checkpoint'])
             self.assertNotIn('require_checkpoint', run.call_args_list[1].kwargs)
+            self.assertTrue(all(c.kwargs['store_factory'] is factory for c in run.call_args_list))
 
 
 if __name__ == '__main__':

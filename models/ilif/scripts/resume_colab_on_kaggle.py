@@ -25,7 +25,10 @@ def prepare_features(features_dir):
 
 def adapt_checkpoint(saved, card, gpu, device_count):
     """Allow GPU migration only; retain all other identity fields unchanged."""
-    if not isinstance(saved, dict) or saved.get('identity') != card.get('identity'):
+    # The tensor checkpoint retains tuple-valued upstream args (metadata), while
+    # the JSON run card represents those tuples as arrays. Normalize only this
+    # card check, never the identity used by the original worker's comparison.
+    if not isinstance(saved, dict) or json.loads(json.dumps(saved.get('identity'))) != card.get('identity'):
         raise ValueError('Restored checkpoint identity differs from its verified run card')
     identity = saved['identity']
     if not isinstance(identity, dict) or identity.get('provenance', {}).get('execution'):
