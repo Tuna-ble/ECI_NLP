@@ -97,7 +97,8 @@ mkdir -p "$RUN_DIR" "$CACHE"
 
 # A rerun of the same run dir resumes from last.ckpt: refuse it when the last session stopped early (exit 4,
 # patch P5) or when the hyper-parameters / extra args differ from the session that wrote last.ckpt.
-if [ -f "$RUN_DIR/run_meta.txt" ]; then
+# Test only (LOAD_CKPT) does not resume training, so neither check applies (TV4 review of PR #29).
+if [ -f "$RUN_DIR/run_meta.txt" ] && [ -z "${LOAD_CKPT:-}" ]; then
   PREV_STATUS=$(grep '^exit_status:' "$RUN_DIR/run_meta.txt" | tail -1 | awk '{print $2}')
   PREV_HP=$(grep '^hp:' "$RUN_DIR/run_meta.txt" | tail -1)
   PREV_EXTRA=$(grep '^extra_args:' "$RUN_DIR/run_meta.txt" | tail -1)
