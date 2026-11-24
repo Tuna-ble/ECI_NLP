@@ -147,6 +147,25 @@ Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và
    - **Phần cứng:** paper không nêu GPU (mục 1). Nhóm chạy trên T4 với `16-mixed` như mã; GPU khác có thể cho sai số làm tròn fp16 khác (cùng loại với nguồn 7).
    - **Seed:** nhóm chạy **một seed** (1741, `main.py:59`), chưa đo phương sai giữa các seed, nên không biết 23 điểm chênh ở test có bao nhiêu phần là dao động. Suy luận của DiffusECI cũng có yếu tố ngẫu nhiên: DDIM bắt đầu từ `torch.rand` (`trainer.py:114`). Trên test, dù test loader của mã có xáo (`data_modules.py:209`) còn `predict_pairs.py` thì không, F1 của hai bên trùng từng chữ số (mục 2). Trên dev, F1 theo độ đo repo tính lại là 62,97, còn lúc train là 63,25 (lệch 0,28 điểm). Vậy yếu tố ngẫu nhiên lúc suy luận chỉ đổi kết quả cỡ vài phần mười điểm, rất nhỏ so với khoảng cách dev–test.
 
+### 3.1 Benchmark DiffusECI-base fold 1–2: kết quả thấp và giả thuyết overfit (2026-11-25)
+
+Phần này không thuộc lần reproduce v0.9 ở trên. Nó ghi lại theo yêu cầu của TV4 (review PR #29) vì kết quả benchmark thấp hơn dự kiến. Cấu hình: manifest v1.0 (ESC v1.5), `roberta-base`, `encoder_lr` 3e-6, batch 16 × 1, 35 epoch, checkpoint chọn theo F1 dev trên topic 37/41 (`runs/diffusECI_fold1.yaml`, `runs/diffusECI_fold2.yaml`). Số test lấy từ `python -m eval.eval --pred predictions/diffusECI` (%):
+
+| Fold | Intra P / R / F1 | Inter P / R / F1 | Intra+Inter P / R / F1 | Best epoch (F1 dev, độ đo repo) |
+|---|---|---|---|---|
+| 1 | 45,23 / 33,68 / 38,61 | 35,52 / 8,50 / 13,71 | 41,42 / 16,86 / 23,96 | 17 (0,3838; P 0,3286, R 0,4612) |
+| 2 | 51,80 / 42,82 / 46,88 | 42,96 / 23,61 / 30,47 | 46,76 / 30,02 / 36,56 | 10 (0,4547; P 0,3765, R 0,5740) |
+| 1+2 (micro) | 48,64 / 38,18 / 42,78 | 40,65 / 15,91 / 22,87 | 44,64 / 23,32 / 30,64 | |
+
+Fold 1 thấp hơn cả số RoBERTa-base mà TV4 dẫn trong review (40,1) và ablation "RoBERTa" 42,2 của paper. Hai fold chênh nhau 12,6 điểm F1. Các giả thuyết dưới đây **chưa kiểm chứng**:
+
+1. **Overfit sớm** [giả thuyết]. Ở cả hai fold, F1 dev tăng nhanh trong 2–3 epoch đầu rồi đi ngang (fold 1 khoảng 0,35–0,38 từ epoch 2, fold 2 khoảng 0,39–0,45), trong khi `task_loss` trên train giảm về khoảng 1e-5. Mô hình gần như thuộc lòng tập train, nên các epoch sau không còn cải thiện khả năng tổng quát. Theo quyết định của TV4 (23/11, NOTES.md mục 12), vẫn chạy đủ 35 epoch cho đồng nhất giữa 5 fold; checkpoint chọn theo dev nên các epoch sau không đổi kết quả test.
+2. **Dev và test lệch nhau về ngưỡng quyết định** [giả thuyết]. Trên dev, checkpoint tốt nhất có recall cao hơn precision (fold 1: R 0,46 > P 0,33), nhưng trên test thì ngược lại (R 16,86 < P 41,42). Như vậy trên test mô hình dự đoán nhân quả ít hơn hẳn so với trên dev. Dev là hai topic cố định 37/41, còn test của mỗi fold là các topic khác, nên checkpoint tối ưu cho dev chưa chắc phù hợp với phân phối của test.
+3. **Inter-sentence bị ảnh hưởng nặng nhất** [giả thuyết]. Recall inter ở fold 1 chỉ 8,50%. Cặp inter có ít tín hiệu cục bộ hơn và ngữ cảnh của mã chỉ là hợp hai cửa sổ câu (nguồn 12), nên khi mô hình overfit thì loại cặp này mất recall trước.
+4. **Dao động giữa các fold** [giả thuyết]. Mỗi fold có tập test gồm các topic khác nhau, nên chênh 12,6 điểm giữa fold 1 và fold 2 có thể phần lớn đến từ độ khó của topic, không phải từ cấu hình. Vì vậy kết quả cuối báo cáo dạng trung bình ± độ lệch chuẩn qua 5 fold.
+
+Cách kiểm (chưa làm): so với baseline RoBERTa-base cùng cấu hình trên fold 1 (TV4 đang xem); khi đủ 5 fold, xem độ lệch chuẩn giữa các fold; đọc phân bố `score` của cặp inter trên test để biết recall thấp là do ngưỡng 0,5 hay do mô hình không phân biệt được. Phân tích lỗi chi tiết để dành cho phần phân tích lỗi của báo cáo.
+
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).

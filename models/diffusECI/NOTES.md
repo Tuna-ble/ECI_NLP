@@ -351,6 +351,15 @@ hoặc **181 giờ GPU cho 5 fold**. Đây là phép nhân từ 2.173 phút/fold
 
 Log run 5e-5 được giữ làm bằng chứng cho phần chênh lệch so với paper (paper ghi lr 5e-5 cho RoBERTa-base).
 
+### Quyết định của TV4: giữ 35 epoch cho cả 5 fold
+
+23/11: giữ 35 epoch; best epoch 10–17, overfit được xử lý bằng chọn checkpoint theo dev.
+
+- Áp dụng cho cả DiffusECI-base và baseline `roberta_base`. Fold 3–5 chạy đúng cấu hình của fold 1–2.
+- Ở fold 1–2, checkpoint tốt nhất theo dev F1 rơi vào epoch 17 (fold 1) và epoch 10 (fold 2). Sau đó dev F1 đi ngang, còn `task_loss` giảm gần 0, tức mô hình overfit. Test dùng checkpoint tốt nhất theo dev, nên các epoch sau chỉ tốn thời gian chứ không đổi kết quả.
+- Không giảm số epoch giữa chừng. Lý do thứ nhất: nếu đổi thì 5 fold không còn đồng nhất, muốn đồng nhất lại phải chạy lại fold 1–2 (khoảng 26 giờ quota). Lý do thứ hai: chọn số epoch theo đường dev của fold 1–2 cũng là một kiểu dò siêu tham số, mà nhóm đã chốt không dò.
+- Kết quả test sẽ báo cáo dạng trung bình ± độ lệch chuẩn qua 5 fold, vì fold 1 và fold 2 chênh nhau nhiều (test F1 23,96 và 36,56). Recall inter thấp ở fold 1 và chênh lệch dev/test để dành cho phần phân tích lỗi.
+
 ### Đo hai cấu hình RoBERTa-base theo yêu cầu của TV4
 
 Ngày 18/11/2026, cả hai lượt hoàn thành với `exit_status: 0` trên Kaggle, cùng GPU Tesla T4 (`--devices 0`) và
