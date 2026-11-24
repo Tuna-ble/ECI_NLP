@@ -1,0 +1,86 @@
+# Chạy iLIF manifest trên Kaggle
+
+Dùng `models/ilif/kaggle_manifest.ipynb` của nhánh `tv2/w3-ilif-benchmark`.
+Notebook này chạy riêng với Colab, nhưng dùng cùng Drive TV2 hiện tại:
+https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M
+
+## 1. Chuẩn bị quyền Drive một lần trên máy cá nhân
+
+Kaggle không có `google.colab.auth` hoặc Drive mount. Notebook dùng OAuth của tài
+khoản Google có quyền ghi folder TV2; thông tin refresh nằm trong Kaggle Secrets.
+
+1. Trong Google Cloud Console, tạo/chọn project, bật Google Drive API và cấu hình
+   OAuth consent screen. Nếu ứng dụng External đang Testing, thêm tài khoản Google
+   sẽ dùng vào Test users. Tạo OAuth client loại **Desktop app**, tải client JSON
+   về máy cá nhân. Không commit file này.
+2. Từ bản clone repo có nhánh benchmark trên máy cá nhân có trình duyệt, chạy:
+
+   ```bash
+   python3 -m models.ilif.scripts.authorize_kaggle_drive --client-json /duong/dan/desktop-client.json
+   ```
+
+   Trình duyệt mở trang Google. Chọn đúng tài khoản có quyền ghi Drive TV2 và cấp
+   quyền Drive. Helper dùng localhost callback, PKCE và `state`; không in token.
+   File kết quả mặc định là `~/.config/eci-nlp/kaggle-drive-oauth.json`, quyền `0600`.
+   Nếu cần cấp lại, chỉ định `--output` là một đường dẫn riêng mới ngoài repo.
+3. Trong Kaggle notebook, mở **Add-ons → Secrets** và tạo:
+   - `GITHUB_TOKEN`: token GitHub chỉ cần quyền đọc nội dung repo private `Tuna-ble/ECI_NLP`.
+   - `GOOGLE_DRIVE_OAUTH_JSON`: toàn bộ nội dung file JSON kết quả của helper,
+     có `type: authorized_user` và `refresh_token`; không phải client JSON tải ban đầu.
+   Bật quyền truy cập của notebook cho cả hai Secrets.
+
+Không gửi token/JSON qua chat, không đưa vào code/output/dataset Kaggle. Secret
+Drive cấp quyền truy cập Drive theo scope đã duyệt; chỉ bật cho notebook tin cậy.
+OAuth External ở trạng thái Testing có thể hết refresh token sau 7 ngày khi dùng
+scope Drive; nếu refresh thất bại, cấp lại bằng helper và thay giá trị Secret.
+Không dùng service-account key thay cho OAuth của tài khoản cá nhân.
+
+Tài liệu chính thức:
+[Desktop OAuth, loopback, PKCE và offline access](https://developers.google.com/identity/protocols/oauth2/native-app),
+[thời hạn refresh token](https://developers.google.com/identity/protocols/oauth2#expiration),
+[Kaggle Secrets API](https://github.com/Kaggle/kaggle-cli/blob/main/docs/kernels.md).
+
+## 2. Chạy notebook
+
+Import/upload **file notebook** `kaggle_manifest.ipynb` vào Kaggle (source chương
+trình vẫn clone từ Git private, không upload ZIP). Bật Internet và GPU trong
+Settings, sau đó chạy từ trên xuống:
+
+1. Clone Git private bằng Secret; output in nhánh và commit đang dùng.
+2. Cài Python 3.7 / torch 1.13.1+cu117 / PyG theo môi trường iLIF đã pin; kiểm CUDA.
+3. Sinh features v0.9 và manifest hiện tại, kiểm gate 70.579 pairs và 261 khác biệt
+   nhãn đã biết, rồi tự chạy các fold trong `FOLDS` lần lượt trên GPU 0.
+
+Mặc định `FOLDS = [1, 2, 3, 4, 5]`. Nếu Colab đang chạy một số fold, chọn riêng các
+fold còn lại trước khi chạy Kaggle. Không dùng checkpoint Colab để resume trên
+Kaggle: platform, GPU và execution adapter thuộc identity kiểm tra resume.
+Giữ nhánh/commit, dữ liệu, môi trường và cấu hình ổn định giữa các phiên cùng run;
+identity khác thì worker sẽ dừng, không tự bỏ kiểm tra để chạy tiếp.
+
+Source/env/features tạm ở `/tmp`; log và local staging ở `/kaggle/working`.
+Checkpoint bền vững được ghi qua Drive API vào:
+
+```text
+TV2/checkpoints/ilif/manifest/fold<k>/kaggle_manifest_v10_seed209/
+```
+
+Tên run riêng giữ nguyên các run Colab và dữ liệu lịch sử. Mỗi epoch upload
+archive + receipt, kiểm checksum/size/readback trước khi xác nhận DURABLE; giữ
+hai epoch đã xác nhận gần nhất. Epoch cuối có dự đoán test và metrics. Run card
+ghi platform `Kaggle`; code train, split, nhãn và evaluation dùng chung với Colab.
+
+## 3. Khi phiên Kaggle kết thúc
+
+Mở phiên mới và chạy lại notebook với cùng cấu hình/run name. Fold đủ 30 epoch
+được kiểm và bỏ qua train; fold dở tiếp tục từ epoch cuối đã ACK trên Drive.
+Epoch đang chạy nhưng chưa ACK phải chạy lại. `CHECK_RESUME_FIRST=True` không
+chặn ở epoch 1: preflight được xác nhận xong sẽ tự tiếp tục. Hàng đợi dừng khi một
+fold lỗi hoặc chưa đủ 30 epoch, không tự mở runtime Kaggle mới.
+
+Trong cùng phiên, nếu restore đã thành công nhưng bị tải lại/giới hạn Drive,
+`VERIFIED_LOCAL_RUNS` cho phép dùng đúng local path đã in từ lần restore thành
+công. Phiên mới để `{}`; không trỏ vào thư mục tải dở.
+
+Notebook và luồng điều phối được kiểm tra bằng mock/local tests; chưa có kết quả
+chạy GPU Kaggle để xác nhận thực nghiệm. Không mở PR benchmark trước khi đủ kết
+quả và validator pass.

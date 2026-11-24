@@ -55,7 +55,8 @@ def reuse_verified_restore(store, local_root, directory, fold):
 
 def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
         run_name='manifest_v10_seed209', service=None, continue_after_preflight=False,
-        verified_local_run=None):
+        verified_local_run=None, local_root=None,
+        worker_module='models.ilif.scripts.run_manifest'):
     if fold not in range(1, 6) or not account.strip():
         raise ValueError('Choose fold 1..5 and a non-secret account label')
     if service is None:
@@ -77,7 +78,7 @@ def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
         if fingerprint(probe) != fingerprint(target):
             raise ValueError('Drive readback differs')
         store.delete(remote['id'])
-    local_root = LOCAL_ROOT
+    local_root = LOCAL_ROOT if local_root is None else Path(local_root)
     local_root.mkdir(exist_ok=True, parents=True)
     if verified_local_run is not None:
         work, receipt = reuse_verified_restore(store, local_root, verified_local_run, fold)
@@ -93,7 +94,7 @@ def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
         stop_after_epoch = None
     key = secrets.token_hex(32)
     with checkpoint_server(store, work, key) as endpoint:
-        command = [str(python), '-u', '-m', 'models.ilif.scripts.run_manifest',
+        command = [str(python), '-u', '-m', worker_module,
                    '--manifest', str(Path(repo) / 'data/manifest'), '--features-dir', str(features_dir),
                    '--fold', str(fold), '--account', account, '--output-dir', str(work)]
         if receipt:
@@ -119,7 +120,8 @@ def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
 
 
 def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
-            check_resume_first=True, run_name='manifest_v10_seed209', verified_local_runs=None):
+            check_resume_first=True, run_name='manifest_v10_seed209', verified_local_runs=None,
+            service=None, local_root=None, worker_module='models.ilif.scripts.run_manifest'):
     """Run sequentially; retrying the notebook restores each fold independently.
 
     The first fold's one-epoch preflight is followed automatically by continuation
@@ -134,12 +136,17 @@ def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
     verified_local_runs = verified_local_runs or {}
     if set(verified_local_runs) - set(folds):
         raise ValueError('Local restore paths must belong to the requested folds')
-    service = connect_drive()
+    if service is None:
+        service = connect_drive()
     results = []
     for index, fold in enumerate(folds):
         print('=== iLIF fold {} ({}/{}) ==='.format(fold, index + 1, len(folds)), flush=True)
         arguments = dict(repo=repo, python=python, features_dir=features_dir, fold=fold,
                          account=account, run_name=run_name, service=service)
+        if local_root is not None:
+            arguments['local_root'] = local_root
+        if worker_module != 'models.ilif.scripts.run_manifest':
+            arguments['worker_module'] = worker_module
         if fold in verified_local_runs:
             arguments['verified_local_run'] = verified_local_runs[fold]
         if index == 0 and check_resume_first:
