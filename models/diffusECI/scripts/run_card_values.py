@@ -286,20 +286,37 @@ def memory_fields(meta: Meta, gpu: MemoryLogs, ram: MemoryLogs) -> Dict[str, Rea
 
 
 def train_best(log: Path, lines: Lines) -> Tuple[Reading, Reading]:
-    """Chọn dev F1 cao nhất, giữ epoch xuất hiện trước khi bằng điểm."""
+    """Chọn dev F1 cao nhất, giữ epoch xuất hiện trước khi bằng điểm.
+
+    Ưu tiên dòng upstream "Best result is updated to (P, R, F1)" vì F1 ở đó đủ chữ số; progress bar chỉ có
+    3 chữ số nên hai epoch có thể bằng điểm giả (fold 1 benchmark: epoch 8 0,38366 và epoch 17 0,38380).
+    """
     scores = []
+    updates = []
+    pending = None
     current_epoch = None
     for line, row in lines:
         if Session.match(row) or re.match(r"\s*(?:Testing\b|\[resume\])", row):
             current_epoch = None
+            pending = None
+        best = re.search(rf"Best result is updated to \(\s*{Number}\s*,\s*{Number}\s*,\s*({Number})\s*\)", row)
+        if best:
+            value = number(best[1])
+            pending = None if value is None else (value, line)
+            continue
         epoch = re.search(r"\bepoch\s*[:=]?\s*(\d+)\b(?!-)", row, re.I)
         if epoch:
             current_epoch = int(epoch[1])
+            if pending is not None:
+                updates.append((pending[0], current_epoch, pending[1]))
+                pending = None
         metric = re.search(rf"(?<![\w-])(?:hp_metric(?:/f1_val)?|f1_val|dev[ _]f1)\s*[:=]\s*({Number})", row, re.I)
         if current_epoch is not None and metric:
             value = number(metric[1])
             if value is not None:
                 scores.append((value, current_epoch, line))
+    if updates:
+        scores = updates
     if not scores:
         missing = Reading(None, f"thiếu dev F1 theo epoch trong {log.name}")
         return missing, missing

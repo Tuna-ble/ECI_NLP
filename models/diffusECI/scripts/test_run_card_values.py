@@ -112,6 +112,18 @@ class RunCardValuesTest(unittest.TestCase):
             self.assertEqual(values["peak_vram_gb"]["value"], 3.0)
             self.assertIn("chưa xác định GPU", values["peak_vram_gb"]["source"])
 
+    def test_best_result_breaks_rounded_tie(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write(root, "train.log", "Best result is updated to (0.33, 0.45, 0.3836589698046181)\n"
+                  "\rEpoch 8: 100%| 2814/2814 [21:42<00:00, hp_metric/f1_val=0.384]\n"
+                  "\rEpoch 12: 100%| 2814/2814 [21:42<00:00, hp_metric/f1_val=0.352]\n"
+                  "Best result is updated to (0.32, 0.46, 0.3838028169014085)\n"
+                  "\rEpoch 17: 100%| 2814/2814 [21:15<00:00, hp_metric/f1_val=0.384]\n")
+            values = self.values(root, "--fold", "1")
+            self.assertEqual(values["checkpoint.best_epoch"], {"value": 17, "source": "train.log:4"})
+            self.assertEqual(values["results.dev_f1_best_repo_metric"]["value"], 0.3838)
+
     def test_missing_eval(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
