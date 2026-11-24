@@ -107,3 +107,15 @@ automatic; no manual True/False toggle is required. If Colab stops the runtime,
 open it again and Run all with the same configuration; it cannot restart a
 revoked runtime by itself. User-side Colab execution is required because this
 execution environment cannot allocate or control a GPU runtime.
+
+## Recover an already restored snapshot after download throttling
+
+Do not reset a runtime that has printed a successful `Restored epoch` line.
+Update source and the notebook's queue cell, then put that exact directory in
+`VERIFIED_LOCAL_RUNS`, keyed by fold. The supervisor checks its original run
+card against the latest Drive receipt and resumes from the existing local
+files. It downloads only the small receipt for this recheck, not the snapshot
+archive. This is an explicit reuse of the earlier successful verified restore,
+not an unverified local fallback. Do not edit the restored checkpoint files.
+Leave the dictionary empty in a fresh runtime. Automatic preflight continuation
+now uses the same local directory, so it never needs a second archive download.

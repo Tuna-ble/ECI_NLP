@@ -1,5 +1,9 @@
 # Phần gốc và phần tự viết — TV2
 
+## Drive restore throttling fix — 24/11/2026
+
+A successful preflight used to call run() again, unnecessarily downloading the large verified snapshot a second time. The host supervisor now continues in the same local staging directory, keeping the Drive-confirmed checkpoint and worker identity checks. An explicit `verified_local_runs` recovery path can reuse a directory printed by a previous successful restore in the same runtime, after checking its card against the latest receipt; it never silently chooses arbitrary local checkpoints. The notebook exposes this option for rate-limit recovery. Drive media downloads allow seven exponential-backoff retries instead of three. Worker training/source identities, model/split/metric and snapshot format are unchanged, so existing epoch-1 snapshots remain compatible. No Google quota limits are bypassed; a revoked runtime still requires normal restore.
+
 ## Colab sequential queue — 24/11/2026
 
 `colab_manifest.run_all` now runs the selected folds sequentially with one Google authentication, automatically restoring after the first one-epoch preflight, continuing to 30 epochs and moving to the next fold. Re-running the notebook uses each fold's existing verified restore/skip behavior. Any failed or incomplete fold stops the queue; it does not start the next fold or label the queue complete. The notebook defaults to all five folds and needs no manual FOLD/True/False edits. This changes host orchestration only, not worker training/source identities, split, metric or checkpoint format. A revoked Colab runtime still requires reopening and Run all. Queue tests mock training/Google; no new GPU result is claimed.
