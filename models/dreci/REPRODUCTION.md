@@ -44,7 +44,22 @@ runs/evidence/dreci_repro_zhang_sample/
 Các số liệu trên là giá trị được artifacts của run ghi lại. Số record Reasoner stage (149) không khớp với số mẫu được chọn/chuyển Mediator (150); evidence hiện có chưa giải thích được chênh lệch này. Không suy diễn rằng toàn bộ 150 mẫu đều có Reasoner output.
 
 
-Đây là evidence lịch sử, không phải output của hướng dẫn chạy mới. ZIP hiện tại không chứa các CSV API-stat cache-hit/cache-miss hoặc thư mục replay cache-hit được liệt kê trong tree trước đó; vì vậy không liệt kê chúng như artifact đã commit.
+Đây là evidence lịch sử, không phải output của hướng dẫn chạy mới. Evidence smoke test riêng được lưu tại `runs/evidence/dreci_smoke/`, gồm API-stat CSV và hai thư mục replay cache-miss/cache-hit; chúng tách biệt với evidence reproduction Zhang 200 sample ở tree bên trên.
+
+
+## Evidence smoke test cache-miss/cache-hit
+
+Artifacts smoke test được lưu riêng tại `runs/evidence/dreci_smoke/`, không thuộc tree reproduction Zhang bên trên:
+
+```text
+runs/evidence/dreci_smoke/
+├── api_stats_when_cache_hit.csv
+├── api_stats_when_cache_miss.csv
+├── dreci_20261114_223547_cache_miss/
+└── dreci_20261114_224716_cache_hit/
+```
+
+Mỗi thư mục replay chứa output các stage, `metrics.json` và `run.log`. Hai API-stat CSV lưu thông tin call/token theo cache-hit/cache-miss.
 
 ## 1. Cấu trúc các file chính
 

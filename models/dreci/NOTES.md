@@ -15,7 +15,7 @@ Artifacts của reproduction lịch sử được lưu tại:
 - Các stage JSONL lưu output từng bước.
 - `all_reasoner_extracted.csv` và `all_reasoner_extracted.jsonl` là kết quả tổng hợp.
 
-Có chênh lệch giữa 150 mẫu chuyển tới Reasoner và 149 record trong `reasoner_ds.jsonl`; chưa xác định nguyên nhân. Không dùng số 150 để khẳng định Reasoner tạo output cho đủ 150 mẫu. Evidence ZIP hiện tại không có API-stat CSV riêng cache-hit/cache-miss hoặc thư mục cache-hit replay.
+Có chênh lệch giữa 150 mẫu chuyển tới Reasoner và 149 record trong `reasoner_ds.jsonl`; chưa xác định nguyên nhân. Không dùng số 150 để khẳng định Reasoner tạo output cho đủ 150 mẫu. Evidence smoke test hiện được lưu tại `runs/evidence/dreci_smoke/`, bao gồm API-stat CSV cache-hit/cache-miss và hai thư mục replay cache-miss/cache-hit. Đây là evidence lịch sử, không phải lần reproduction mới.
 
 Giữ nguyên artifacts này như evidence lịch sử; không coi đây là kết quả chạy mới.
 
