@@ -1,7 +1,7 @@
 # Chạy iLIF manifest trên Kaggle
 
 Dùng `models/ilif/kaggle_manifest.ipynb` của nhánh `tv2/w3-ilif-benchmark`.
-Notebook này chạy riêng với Colab, nhưng dùng cùng Drive TV2 hiện tại:
+Notebook mặc định tiếp tục epoch đã được Colab xác nhận trên Drive TV2 hiện tại:
 https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M
 
 ## 1. Chuẩn bị quyền Drive một lần trên máy cá nhân
@@ -51,23 +51,55 @@ Settings, sau đó chạy từ trên xuống:
 3. Sinh features v0.9 và manifest hiện tại, kiểm gate 70.579 pairs và 261 khác biệt
    nhãn đã biết, rồi tự chạy các fold trong `FOLDS` lần lượt trên GPU 0.
 
-Mặc định `FOLDS = [1, 2, 3, 4, 5]`. Nếu Colab đang chạy một số fold, chọn riêng các
-fold còn lại trước khi chạy Kaggle. Không dùng checkpoint Colab để resume trên
-Kaggle: platform, GPU và execution adapter thuộc identity kiểm tra resume.
-Giữ nhánh/commit, dữ liệu, môi trường và cấu hình ổn định giữa các phiên cùng run;
-identity khác thì worker sẽ dừng, không tự bỏ kiểm tra để chạy tiếp.
+**Dừng Colab trước khi chạy ô 3** để tránh hai runtime ghi vào cùng run/fold.
+Mặc định:
 
-Source/env/features tạm ở `/tmp`; log và local staging ở `/kaggle/working`.
-Checkpoint bền vững được ghi qua Drive API vào:
-
-```text
-TV2/checkpoints/ilif/manifest/fold<k>/kaggle_manifest_v10_seed209/
+```python
+FOLDS = [1, 2, 3, 4, 5]
+RUN_NAME = 'manifest_v10_seed209'  # cùng tên run Colab
+CONTINUE_COLAB = True
 ```
 
-Tên run riêng giữ nguyên các run Colab và dữ liệu lịch sử. Mỗi epoch upload
-archive + receipt, kiểm checksum/size/readback trước khi xác nhận DURABLE; giữ
-hai epoch đã xác nhận gần nhất. Epoch cuối có dự đoán test và metrics. Run card
-ghi platform `Kaggle`; code train, split, nhãn và evaluation dùng chung với Colab.
+Fold đầu phải có checkpoint đã xác nhận; nếu không tìm thấy folder, receipt hoặc
+không restore được snapshot hợp lệ, luồng sẽ dừng thay vì âm thầm train từ epoch 0.
+Fold đủ 30 epoch bỏ qua train; fold dở tiếp tục từ epoch đã ACK + 1. Sau đó các fold
+chưa bắt đầu được chạy mới trong cùng run name. Chọn `FOLDS=[2]` nếu chỉ muốn tiếp
+tục fold 2 đã có checkpoint.
+
+Log khi tiếp tục cần có:
+
+```text
+Continue existing run: https://drive.google.com/drive/folders/...
+Restored epoch: N | local run: ...
+Continuing confirmed epoch N: Colab / ... -> Kaggle / ...
+```
+
+Worker gốc kiểm dữ liệu, semantic features, source train, split, hyperparameters
+và môi trường giống checkpoint. Adapter chỉ chấp nhận thay đổi tên GPU trong
+identity được load vào bộ nhớ; không sửa file checkpoint gốc. Trạng thái model,
+optimizer, scheduler và cả Python/NumPy/torch/CUDA RNG được phục hồi. Yêu cầu đúng
+một GPU visible (`CUDA_VISIBLE_DEVICES=0`) và một CUDA RNG state trong checkpoint.
+Đổi GPU có thể dẫn đến sai khác số học so với tiếp tục trên Colab, không cam kết
+kết quả trùng từng bit. Card/session ghi platform/GPU mới, epoch/platform/GPU
+nguồn và hash adapter chuyển phiên. Nếu kiểm tra identity khác thất bại, luồng
+dừng; không bỏ các kiểm tra đó.
+
+Source/env/features tạm ở `/tmp`; log và local staging ở `/kaggle/working`.
+Checkpoint tiếp tục ghi qua Drive API vào folder run Colab hiện có:
+
+```text
+TV2/checkpoints/ilif/manifest/fold<k>/manifest_v10_seed209/
+```
+
+Mỗi epoch upload archive + receipt, kiểm checksum/size/readback trước khi xác nhận
+DURABLE; giữ hai epoch đã xác nhận gần nhất theo cơ chế run hiện tại. Epoch cuối
+có dự đoán test và metrics. Code train, split, nhãn và evaluation giữ nguyên.
+Folder `kaggle_manifest_v10_seed209` từ bản notebook trước không bị di chuyển/xóa
+và không dùng để tiếp tục checkpoint Colab.
+
+Nếu chủ động chạy một thực nghiệm mới độc lập, dùng `CONTINUE_COLAB=False` và
+`RUN_NAME='kaggle_manifest_v10_seed209'`. Chế độ này train/resume run Kaggle riêng,
+không tiếp tục epoch Colab. Không dùng nó cho yêu cầu chuyển run đang dở.
 
 ## 3. Khi phiên Kaggle kết thúc
 

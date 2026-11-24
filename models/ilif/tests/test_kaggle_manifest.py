@@ -56,12 +56,13 @@ class KaggleTests(unittest.TestCase):
             provenance.write_text(json.dumps(dict(manifest_sha256={'data': 'unchanged'})))
             with patch.object(kaggle, 'connect_drive', return_value=object()), \
                  patch.object(kaggle, 'verified_queue', return_value=[]) as queue:
-                kaggle.run_all('repo', 'python', tmp, 'TV2', folds=[2])
+                kaggle.run_all('repo', 'python', tmp, 'TV2', folds=[2],
+                               run_name='kaggle_manifest_v10_seed209', continue_colab=False)
                 self.assertTrue(queue.call_args.kwargs['run_name'].startswith('kaggle_'))
                 self.assertEqual(queue.call_args.kwargs['worker_module'], 'models.ilif.scripts.run_kaggle_manifest')
                 self.assertEqual(str(queue.call_args.kwargs['local_root']), '/kaggle/working/ilif_manifest_runs')
                 with self.assertRaises(ValueError):
-                    kaggle.run_all('repo', 'python', tmp, 'TV2', run_name='manifest_v10_seed209')
+                    kaggle.run_all('repo', 'python', tmp, 'TV2', run_name='manifest_v10_seed209', continue_colab=False)
             content = json.loads(provenance.read_text())
             self.assertEqual(content['manifest_sha256'], {'data': 'unchanged'})
             self.assertEqual(content['execution'], adapter.execution_marker())

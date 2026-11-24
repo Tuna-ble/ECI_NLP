@@ -2,9 +2,10 @@
 import json
 from pathlib import Path
 
-from models.ilif.scripts.colab_durable import build_drive_service
+from models.ilif.scripts.colab_durable import build_drive_service, ROOT_FOLDER_ID, DriveStore
 from models.ilif.scripts.colab_manifest import run_all as verified_queue
 from models.ilif.scripts.run_kaggle_manifest import stamp_features
+from models.ilif.scripts.resume_colab_on_kaggle import prepare_features
 
 DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive'
 OAUTH_SECRET = 'GOOGLE_DRIVE_OAUTH_JSON'
@@ -52,15 +53,43 @@ def connect_drive():
     return build_drive_service(credentials)
 
 
+def require_existing_checkpoint(service, fold, run_name):
+    """Read-only lookup: a typo must fail instead of silently starting epoch zero."""
+    folder = ROOT_FOLDER_ID
+    for name in ('checkpoints', 'ilif', 'manifest', 'fold{}'.format(fold), run_name):
+        escaped = name.replace('\\', '\\\\').replace("'", "\\'")
+        matches = service.files().list(
+            q="'{}' in parents and name='{}' and mimeType='application/vnd.google-apps.folder' and trashed=false".format(folder, escaped),
+            fields='files(id)', pageSize=100).execute(num_retries=3).get('files', [])
+        if len(matches) != 1:
+            raise ValueError('Expected one existing Colab folder: ' + name)
+        folder = matches[0]['id']
+    records = DriveStore(service, folder).receipts()
+    if not records:
+        raise ValueError('No confirmed Colab checkpoint for the first requested fold; refusing to train from epoch zero')
+    print('Continue existing run: https://drive.google.com/drive/folders/' + folder, flush=True)
+
+
 def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
-            check_resume_first=True, run_name='kaggle_manifest_v10_seed209',
-            verified_local_runs=None):
-    if not run_name.startswith('kaggle_'):
-        raise ValueError('Kaggle runs need a separate kaggle_ run name; do not resume a Colab fold here')
-    stamp_features(features_dir)
+            check_resume_first=True, run_name='manifest_v10_seed209',
+            verified_local_runs=None, continue_colab=True):
+    folds = list(folds)
+    if not folds or len(set(folds)) != len(folds) or any(type(k) is not int or k not in range(1, 6) for k in folds):
+        raise ValueError('Choose unique folds from 1..5')
+    if not run_name or (continue_colab and run_name.startswith('kaggle_')):
+        raise ValueError('Use the original Colab run name, normally manifest_v10_seed209')
+    if not continue_colab and not run_name.startswith('kaggle_'):
+        raise ValueError('Separate Kaggle runs require a kaggle_ run name')
     service = connect_drive()
+    if continue_colab:
+        require_existing_checkpoint(service, folds[0], run_name)
+        prepare_features(features_dir)
+        module = 'models.ilif.scripts.resume_colab_on_kaggle'
+    else:
+        stamp_features(features_dir)
+        module = 'models.ilif.scripts.run_kaggle_manifest'
     return verified_queue(repo=repo, python=python, features_dir=features_dir, account=account,
                           folds=folds, check_resume_first=check_resume_first, run_name=run_name,
                           verified_local_runs=verified_local_runs, service=service,
                           local_root=Path('/kaggle/working/ilif_manifest_runs'),
-                          worker_module='models.ilif.scripts.run_kaggle_manifest')
+                          worker_module=module, require_first_checkpoint=continue_colab)

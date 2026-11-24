@@ -56,7 +56,7 @@ def reuse_verified_restore(store, local_root, directory, fold):
 def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
         run_name='manifest_v10_seed209', service=None, continue_after_preflight=False,
         verified_local_run=None, local_root=None,
-        worker_module='models.ilif.scripts.run_manifest'):
+        worker_module='models.ilif.scripts.run_manifest', require_checkpoint=False):
     if fold not in range(1, 6) or not account.strip():
         raise ValueError('Choose fold 1..5 and a non-secret account label')
     if service is None:
@@ -85,6 +85,8 @@ def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
     else:
         work = Path(tempfile.mkdtemp(prefix='fold{}-'.format(fold), dir=str(local_root)))
         receipt = restore_latest(store, work)
+    if receipt is None and require_checkpoint:
+        raise RuntimeError('No verified checkpoint restored; refusing to restart this fold at epoch zero')
     completed = receipt['epoch'] if receipt else 0
     print('Drive folder: https://drive.google.com/drive/folders/' + folder, flush=True)
     print('Restored epoch:', completed, '| local run:', work, flush=True)
@@ -121,7 +123,8 @@ def run(repo, python, features_dir, fold, account, stop_after_epoch=1,
 
 def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
             check_resume_first=True, run_name='manifest_v10_seed209', verified_local_runs=None,
-            service=None, local_root=None, worker_module='models.ilif.scripts.run_manifest'):
+            service=None, local_root=None, worker_module='models.ilif.scripts.run_manifest',
+            require_first_checkpoint=False):
     """Run sequentially; retrying the notebook restores each fold independently.
 
     The first fold's one-epoch preflight is followed automatically by continuation
@@ -147,6 +150,8 @@ def run_all(repo, python, features_dir, account, folds=(1, 2, 3, 4, 5),
             arguments['local_root'] = local_root
         if worker_module != 'models.ilif.scripts.run_manifest':
             arguments['worker_module'] = worker_module
+        if index == 0 and require_first_checkpoint:
+            arguments['require_checkpoint'] = True
         if fold in verified_local_runs:
             arguments['verified_local_run'] = verified_local_runs[fold]
         if index == 0 and check_resume_first:
