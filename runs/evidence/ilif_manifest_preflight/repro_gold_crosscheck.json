@@ -1,0 +1,10 @@
+{
+  "known_total": 261,
+  "reproduce_test_pairs": 10319,
+  "reproduce_test_documents": 47,
+  "test_label_disagreements": 110,
+  "known_differences_on_reproduce_test": 110,
+  "unexpected_differences": 0,
+  "author_export_sha256": "b32dd18750334e1028e779ef506afcf8231d32621df5e82ebae1134b7e3c573d",
+  "method": "Exact (doc_id,e1,e2) set and original/manifest labels; no training or gold changes"
+}

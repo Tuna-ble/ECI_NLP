@@ -1,5 +1,13 @@
 # Phần gốc và phần tự viết — TV2
 
+## PR review và thu thập kết quả — 25/11/2026
+
+- PR #30: test thiếu nguyên tài liệu kiểm đúng thông báo lỗi; đưa math lên đầu module, không đổi phép tính score. Review TV4 đã xác nhận scorer reproduce khớp merge_labels.py; giữ số gốc và frozen-gold đối chiếu riêng.
+- PR #31: chấp nhận block hardware/time/params/llm null là n/a; missing/null measurement vẫn unknown; thêm dòng lỗi cho card không parse được, làm tròn VRAM, xuất LF và ghi giới hạn block scalar. Bảng được sinh lại sau khi đồng bộ main có #27.
+- `collect_manifest_results.py` chỉ đọc Drive: xác minh receipt/server metadata và toàn bộ archive SHA256/MD5/size, lấy text evidence, không load checkpoint tensors hoặc di chuyển/xóa dữ liệu Drive.
+- `import_manifest_results.py` kiểm đủ năm fold trước khi ghi deliverables: source tại commit thực tế, split/manifest/event map, raw probabilities → contract, metrics dev/test, validator và llm_subset. Run card nguyên byte giữ trong evidence; bản ở runs/ dùng link checkpoint/log truy cập được và ghi ACK epoch 30.
+- `summarize_manifest_results.py` tái sinh bảng micro và xác nhận 110 cặp lệch reproduce là đúng phần test của 261 cặp đã biết.
+
 ## Drive restore throttling fix — 24/11/2026
 
 A successful preflight used to call run() again, unnecessarily downloading the large verified snapshot a second time. The host supervisor now continues in the same local staging directory, keeping the Drive-confirmed checkpoint and worker identity checks. An explicit `verified_local_runs` recovery path can reuse a directory printed by a previous successful restore in the same runtime, after checking its card against the latest receipt; it never silently chooses arbitrary local checkpoints. The notebook exposes this option for rate-limit recovery. Drive media downloads allow seven exponential-backoff retries instead of three. Worker training/source identities, model/split/metric and snapshot format are unchanged, so existing epoch-1 snapshots remain compatible. No Google quota limits are bypassed; a revoked runtime still requires normal restore.

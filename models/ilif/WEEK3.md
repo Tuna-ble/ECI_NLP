@@ -1,121 +1,46 @@
-# Sprint 3 — TV2 (24/11/2026)
+# Sprint 3 — TV2 (nghiệm thu 25/11/2026)
 
-Source starts at `origin/main d11699f`. Workspace W2 was left unchanged.
-
-| Task | Current state | Evidence / next action |
+| Task | Trạng thái | Bàn giao |
 | --- | --- | --- |
-| W3-TV2-01 | [PR #30](https://github.com/Tuna-ble/ECI_NLP/pull/30); CPU verified, TV4 crosscheck pending | `adapters/to_predictions.py`, `scripts/score_contract_reproduce.py`, reproduction contract and report under `runs/evidence/ilif_repro_fold1/predictions/` |
-| W3-TV2-02 | Adapter and v0.9 gate verified; Colab training not started | `adapters/from_manifest.py`, `scripts/check_manifest.py`, `colab_manifest.ipynb`; five run cards explicitly `not_started` |
-| W3-TV2-03 | [PR #31](https://github.com/Tuna-ble/ECI_NLP/pull/31); script and tests implemented | `analysis/make_resource_table.py`; existing incomplete Dr.ECI cards are reported as errors, measurements are not invented |
-| W3-TV2-04 | Updated evidence-backed hypothesis table | `report/sections/reproduce_ilif.md`, section 7 |
-| W3-TV2-05 | Done | GitHub reviews #17/#18 approved with CPU validation; PRs merged |
+| W3-TV2-01 | Done; [PR #30](https://github.com/Tuna-ble/ECI_NLP/pull/30) đã sửa góp ý | Adapter reproduce, scorer và contract đã kiểm; TV4 chạy lại scorer và xác nhận khớp merge_labels.py tại review #30. |
+| W3-TV2-02 | Done: 5/5 fold, 30 epoch, đã kiểm archive và dự đoán | `runs/ilif_fold1..5.yaml`, `predictions/ilif/fold1..5.jsonl`, `llm_subset.jsonl`; kết quả ở `report/tables/ilif_manifest.md`. |
+| W3-TV2-03 | Done code; [PR #31](https://github.com/Tuna-ble/ECI_NLP/pull/31) đã sửa góp ý, chờ TV4 review lại | Tool stdlib nhận null blocks cho LLM, n/a/unknown đúng nghĩa; 4 tests pass. Bảng 5 run mới: `report/tables/ilif_resources.md`. |
+| W3-TV2-04 | Done | `report/sections/reproduce_ilif.md` mục 7–8: giả thuyết có trạng thái; xác nhận chính xác 110 cặp test nằm trong 261 cặp lệch đã biết. |
+| W3-TV2-05 | Done | [Review #17](https://github.com/Tuna-ble/ECI_NLP/pull/17), [review #18](https://github.com/Tuna-ble/ECI_NLP/pull/18); hai PR đã merge. |
 
-## CPU checks and reproduction
+## Kết quả đã kiểm
 
-Run from repo root in the iLIF environment. Local validation used Python 3.10,
-torch 1.13.1+cpu and transformers 4.30.2; training remains pinned to the original
-Python 3.7 / torch 1.13.1+cu117 / transformers 4.15.0 / PyG 2.1.0 environment.
+F1 micro intra/inter/all: **48.45/29.22/34.43%**. Cộng TP/FP/FN của năm fold trước khi tính, không lấy trung bình F1 từng fold. Score của mọi cặp là xác suất nhân quả, không null. Không thiếu cặp; năm file fold và subset qua validator với 0 lỗi/0 cảnh báo.
+
+Manifest v1.0 từ ESC v1.5; 258 tài liệu / 66.649 cặp, dev topic 37/41. Seed 209, 30 epoch, nhãn NONE=0/causal=1 với head hai lớp; chọn best bằng dev existence F1, hòa chọn sau. Test chỉ suy luận sau khi train xong. Gate v0.9: 70.579 cặp, không thiếu/thừa, đúng 261 nhãn khác (67/194).
+
+Best epoch theo fold: 14 / 15 / 18 / 10 / 15. Tất cả dùng Tesla T4. Fold 1 ở Colab, fold 2 chuyển Colab → Kaggle, fold 3–5 ở Kaggle. Giữ lịch sử trong sessions; không coi toàn bộ thời gian fold 2 là chạy trên Kaggle. Thời gian train/dev là tích lũy các phiên; infer là lần test cuối. Không suy diễn tổng wall time từ trường chưa ghi.
+
+Root Drive TV2 giữ nguyên `1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M`; checkpoint trong `checkpoints/ilif/manifest/fold<k>/manifest_v10_seed209`. Link archive, checkpoint member và log truy cập được nằm trong run card chuẩn hóa. Card/receipt nguyên byte, raw predictions và hash các artifact nằm trong `runs/evidence/ilif_manifest/fold<k>/`. Không load/unpickle tensors, không di chuyển/xóa dữ liệu Drive khi thu thập.
+
+## Tái tạo kiểm chứng
+
+Chạy từ clone có đủ lịch sử Git để đọc các commit thực tế của run. Google client dùng môi trường host của notebook; credential JSON nằm ngoài repo và không đưa vào chat/log.
 
 ```bash
-python -m models.ilif.scripts.prepare_data --output-dir "$ILIF_DATA_DIR"
-python -m models.ilif.adapters.to_predictions \
-  --input runs/evidence/ilif_repro_fold1/test_best.jsonl \
-  --manifest data/checks/manifest_v0.9 --author-pickles "$ILIF_DATA_DIR" \
-  --split-documents runs/evidence/ilif_repro_fold1/split_documents.json --gold input \
-  --out runs/evidence/ilif_repro_fold1/predictions/ilif/fold1.jsonl
-python -m models.ilif.scripts.score_contract_reproduce \
-  --predictions runs/evidence/ilif_repro_fold1/predictions/ilif/fold1.jsonl \
-  --out /tmp/ilif_contract_eval.json
-python -m models.ilif.adapters.from_manifest --manifest data/checks/manifest_v0.9 --output-dir /tmp/ilif_v09
-python -m models.ilif.scripts.check_manifest --features-dir /tmp/ilif_v09 --out /tmp/ilif_v09_check.json
-python -m models.ilif.adapters.from_manifest --manifest data/manifest --output-dir /tmp/ilif_v15
-python -m unittest models.ilif.tests.test_manifest_adapters models.ilif.tests.test_manifest_features -v
-python -m unittest discover -s eval/tests -t .
+python3 -m models.ilif.scripts.collect_manifest_results \
+  --oauth-file ~/.config/eci-nlp/kaggle-drive-oauth.json \
+  --output-dir /tmp/ilif-w3-completed
+python3 -m models.ilif.scripts.import_manifest_results --input-dir /tmp/ilif-w3-completed
+python3 -m eval.validate_predictions predictions/ilif/*.jsonl --manifest data/manifest
+python3 -m eval.eval --pred predictions/ilif --manifest data/manifest --folds 1,2,3,4,5
+python3 -m eval.eval --pred predictions/ilif --manifest data/manifest --subset llm_subset
+python3 -m models.ilif.scripts.summarize_manifest_results
 ```
 
-Output directories for feature generation must be empty. Generated pickles stay
-outside Git. No upstream source, shared eval code or frozen manifest is edited.
-The v0.9 check must show 70,579 pairs, no candidate difference, exactly 261 label
-differences (67 repo-positive/manifest-negative, 194 reverse), or stop before
-training v1.5. Event spans use inclusive ESC tokens -> exclusive WordPiece
-boundaries with `[CLS]` offset. Any event past the 105-token sentence window is
-an error. Context outside that window follows upstream truncation; no trigger
-is silently truncated. Full-document `enc_tokens` is metadata, not BERT input.
+Collector cần output trống và xác minh toàn bộ archive SHA256/MD5/size với receipt/server metadata. Importer đối chiếu từng raw probability/cặp/gold với manifest, source hashes tại commit run, event map và split, provenance với preprocessing đã kiểm, metrics dev/test, contract và subset. Chỉ sau khi đủ năm fold pass mới ghi deliverables; có test chống artifact đổi byte và archive hỏng.
 
-## Colab execution and acceptance
+## Review và giới hạn
 
-Open `models/ilif/colab_manifest.ipynb` on Colab T4. It clones private Git with a
-Secret or masked input, never a token in a remote URL or notebook output. Set a
-non-secret account label. The default queue runs folds 1..5 sequentially. Its first-fold preflight is
-followed automatically by restore and continuation to 30 epochs; later folds
-start after the previous fold finishes. Re-running the notebook resumes the
-queue and skips training for folds already confirmed at epoch 30. Keep source/data/config fixed across
-resume; regenerate features deterministically and compare semantic content as
-tensor pickle bytes can contain process-specific storage identifiers.
+- PR #30: dùng assertRaisesRegex cho lỗi thiếu nguyên tài liệu, math ở đầu module; không đổi công thức score. Reproduce original-gold vẫn 64.00/39.76/46.79; không thay bằng frozen-gold 48.20.
+- PR #31: hardware/time/params/llm null chấp nhận và render n/a; phép đo thiếu trong block vẫn unknown. Card parse lỗi có dòng trong bảng, VRAM hai chữ số, xuất LF, giới hạn block scalar ghi rõ. Bảng chung sinh lại sau main `362ecc3`/#27; chỉ còn card lịch sử dreci_smoke thiếu schema, không tự điền số của TV3.
+- Kiểm code: 45 tests iLIF (adapter/queue/auth/checkpoint/import), 41 tests eval, 4 tests resource; grammar các script tương thích Python 3.7. Không chạy train GPU mới khi thu thập/kiểm kết quả.
+- Benchmark v1.5 khác dữ liệu/split/head với reproduce v0.9; không dùng chênh F1 để quy nguyên nhân khi chưa có ablation. 110 nhãn test reproduce là đúng phần của 261 nhãn đã biết, không phát hiện lệch ngoài tập đó.
+- Không thay frozen manifest, upstream model hoặc shared eval. TV4 vẫn sở hữu báo cáo đối chiếu chung/so sánh mô hình; code và kết quả chờ reviewer duyệt, không tự merge.
 
-New checkpoints use exactly Drive root
-`1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M`, under
-`checkpoints/ilif/manifest/fold<k>/manifest_v10_seed209/`. Historical reproduction
-folders are untouched. Snapshots retain last+best weights, optimizer, scheduler,
-RNG, source/data hashes and the original split. Selection uses dev existence
-F1 on topic 37/41, ties latest; test is inferred only once after training.
-Manifest labels are NONE=0 / causal=1, with a two-class head; no direction is
-invented. See CHANGES.md. Final cards record actual parameter counts and times.
-
-Each final verified snapshot contains flat `fold<k>.jsonl`, `evaluation.json`,
-and fold-1 `llm_subset.jsonl`. Put the fold file under `predictions/ilif/` before
-running the common validator. All original test documents/pairs are required.
-Do not use a paused preflight as a completed fold. Replace run-card templates
-only with actual verified output, then re-generate the resource table.
-
-There is no CUDA device or accessible Colab execution session in the current
-local execution environment. GPU acceptance, five actual fold results, and TV4's independent
-crosscheck remain pending. No experimental PR is opened before those results
-are verified, per AGENTS.md. The notebook and source can be committed/pushed
-to make the Colab run possible.
-
-## Resource table contract
-
-The resource script and its generated table are on the independent branch
-`tv2/w3-resource-table` (worktree `ECI_NLP-w3-resources`), to allow separate
-TV4 review. Run `python -m analysis.make_resource_table --check` and
-`python -m analysis.make_resource_table --out report/tables/resources.md`
-there, or after that branch is merged. It does not depend on GPU experiments.
-
-The table uses only Python 3.7 standard library. Its bounded YAML reader accepts
-the repository's mapping/flow/sequence/block-scalar syntax and JSON cards; it
-rejects unsupported tags/anchors instead of evaluating them. No new shared
-dependency was added. `TEMPLATE.yaml` is excluded. Missing required template
-fields are errors; explicit null/TODO stays unknown and never becomes zero.
-`--check` checks without writing. The table includes schema diagnostics and
-exits nonzero for invalid cards; the existing Dr.ECI cards have missing fields.
-Do not fill those with estimates or silently drop the cards. Cumulative
-inference and single-pass latency remain distinguished by card notes.
-
-## Handoff for the user
-
-Source has been pushed to `tv2/w3-ilif-predictions` (verified reproduction
-conversion), `tv2/w3-ilif-benchmark` (preprocessing and pending Colab experiment)
-and `tv2/w3-resource-table` (independent code-only tool). Only the verified
-reproduction-conversion task and resource tool have PRs. The benchmark branch
-has no PR because GPU experiments have not run.
-
-[Open the private-source benchmark notebook in Colab](https://colab.research.google.com/github/Tuna-ble/ECI_NLP/blob/tv2/w3-ilif-benchmark/models/ilif/colab_manifest.ipynb).
-Use T4 and run all cells with `FOLDS=[1,2,3,4,5]` and
-`CHECK_RESUME_FIRST=True`. The preflight/resume transition and fold changes are
-automatic; no manual True/False toggle is required. If Colab stops the runtime,
-open it again and Run all with the same configuration; it cannot restart a
-revoked runtime by itself. User-side Colab execution is required because this
-execution environment cannot allocate or control a GPU runtime.
-
-## Recover an already restored snapshot after download throttling
-
-Do not reset a runtime that has printed a successful `Restored epoch` line.
-Update source and the notebook's queue cell, then put that exact directory in
-`VERIFIED_LOCAL_RUNS`, keyed by fold. The supervisor checks its original run
-card against the latest Drive receipt and resumes from the existing local
-files. It downloads only the small receipt for this recheck, not the snapshot
-archive. This is an explicit reuse of the earlier successful verified restore,
-not an unverified local fallback. Do not edit the restored checkpoint files.
-Leave the dictionary empty in a fresh runtime. Automatic preflight continuation
-now uses the same local directory, so it never needs a second archive download.
+Nhánh bàn giao: [tv2/w3-ilif-benchmark](https://github.com/Tuna-ble/ECI_NLP/tree/tv2/w3-ilif-benchmark), [tv2/w3-ilif-predictions](https://github.com/Tuna-ble/ECI_NLP/tree/tv2/w3-ilif-predictions), [tv2/w3-resource-table](https://github.com/Tuna-ble/ECI_NLP/tree/tv2/w3-resource-table). Có AI hỗ trợ code, kiểm CPU và tài liệu; TV2 chạy GPU và cung cấp quyền đọc Drive.

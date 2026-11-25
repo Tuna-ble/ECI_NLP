@@ -123,6 +123,10 @@ Trong cùng phiên, nếu restore đã thành công nhưng bị tải lại/gi�
 `VERIFIED_LOCAL_RUNS` cho phép dùng đúng local path đã in từ lần restore thành
 công. Phiên mới để `{}`; không trỏ vào thư mục tải dở.
 
-Notebook và luồng điều phối được kiểm tra bằng mock/local tests; chưa có kết quả
-chạy GPU Kaggle để xác nhận thực nghiệm. Không mở PR benchmark trước khi đủ kết
-quả và validator pass.
+Ngày 25/11/2026 đã kiểm chứng artifact của đủ 5 fold: fold 1 Colab T4,
+fold 2 chuyển Colab T4 sang Kaggle T4, fold 3–5 Kaggle T4. Mỗi fold đủ 30 epoch,
+archive SHA256/MD5/size khớp receipt; raw probabilities/contract/metrics/split
+được kiểm lại trên CPU. Kết quả và lệnh tái kiểm: `WEEK3.md` và
+`report/tables/ilif_manifest.md`. Chuyển sang GPU khác T4 mới được kiểm bằng
+mock/local tests, không tuyên bố có thực nghiệm trên GPU khác. Không mở PR thực
+nghiệm mới trước khi đủ kết quả và validator pass.

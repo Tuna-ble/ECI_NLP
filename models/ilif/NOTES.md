@@ -1,12 +1,12 @@
 # Ghi chú iLIF — W1-TV2-04
 
-## Sprint 3 — 24/11/2026
+## Sprint 3 — nghiệm thu 25/11/2026
 
 Implementation and exact commands: [WEEK3.md](WEEK3.md). Reproduce contract uses original pickle gold and original 47-document split, validated against an independent temporary manifest; common eval matches 46.79% all. Frozen-manifest gold gives 48.20% on the same predictions, with 110 test gold differences, and is explicitly not the reproduce result.
 
 Manifest adapter now implements the 13 fields described in a/f below, including explicit `event_id`↔node mapping and strict WordPiece trigger-window bounds. Its v0.9 check exactly matches the known 261 label differences, and v1.5 preprocessing covers all 258 documents / 66,649 pairs. See `runs/evidence/ilif_manifest_preflight/`; these are preprocessing checks, not training results. Benchmark uses the frozen topic split, binary existence labels/head, seed 209, 30 epochs and best-dev selection; no upstream source changes. The two-class head follows the existing parser/model option, so actual parameter counts must be measured rather than copied from the three-class reproduce.
 
-Colab notebook: `colab_manifest.ipynb`, private Git clone with masked input/Secrets, verified Drive API snapshots under the current TV2 root. All five run cards are explicit unexecuted templates. GPU preflight, actual five-fold results and TV4 independent crosscheck remain pending.
+Colab notebook: `colab_manifest.ipynb`, private Git clone with masked input/Secrets, verified Drive API snapshots under the current TV2 root. All five folds completed 30 epochs and their full snapshot hashes, raw predictions, metrics and contract were verified on 25/11/2026. F1 micro intra/inter/all: 48.45/29.22/34.43%. See report/tables/ilif_manifest.md and runs/evidence/ilif_manifest/. TV4 confirmed the reproduction scorer in PR #30; no benchmark model comparison is inferred from that reproduction crosscheck.
 
 ## Kết quả W2 đã kiểm — 19/11/2026
 
@@ -107,7 +107,7 @@ Repo này **không có pipeline hoàn chỉnh ESC XML→pickle**: bước XML→
 
 Tuần 3 cần adapter **ngoài upstream** nhận documents/pairs/splits manifest v1.5 từ TV4 và tạo đủ 13 trường ở mục a, cùng ánh xạ event_id↔node index để xuất predictions đúng manifest. Chuyển span token gốc 0-based inclusive sang WordPiece exclusive; kiểm tra event vượt 105 token, không im lặng cắt mất trigger; không đồng nhất giới hạn này với 512 token toàn tài liệu vì BERT ở đây chạy từng câu (`upstream/model/model.py:66`).
 
-Phải giữ candidate set, label, train/test/dev đúng manifest, không tái dùng KFold tài liệu của upstream cho benchmark v1.5. Quy tắc truyền nhãn coreference/quan hệ cần được đối chiếu trên v0.9 trước khi đóng băng. Adapter v1.5 đã được bổ sung ở Sprint 3 và kiểm trên CPU như mục mới bên trên; chưa có kết quả train GPU v1.5. Không sinh dự đoán giả vào predictions/ để báo như kết quả mô hình.
+Phải giữ candidate set, label, train/test/dev đúng manifest, không tái dùng KFold tài liệu của upstream cho benchmark v1.5. Quy tắc truyền nhãn coreference/quan hệ cần được đối chiếu trên v0.9 trước khi đóng băng. Adapter v1.5 đã được bổ sung ở Sprint 3 và kiểm trên CPU như mục mới bên trên; kết quả 5 fold v1.5 đã được nghiệm thu ngày 25/11/2026, xem WEEK3.md. Không sinh dự đoán giả vào predictions/ để báo như kết quả mô hình.
 
 ## Ghi nhận cho biên bản G1 — review TV1 ngày 14/11/2026
 

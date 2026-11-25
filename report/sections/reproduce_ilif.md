@@ -135,4 +135,24 @@ Nguồn: `runs/evidence/ilif_manifest_preflight/v09_check.json` được sinh b�
 
 Gold pickle khác gold manifest v0.9 ở 110 cặp test. Vì vậy validator/scorer chung chạy trên **bản sao tạm** lấy test docs từ split gốc và nhãn từ export pickle độc lập; không sửa manifest đóng băng hoặc eval/. File qua validate với 0 lỗi, 0 cảnh báo. F1 intra/inter/all bằng gold pickle: **64.0 / 39.76 / 46.79%**, khớp merge_labels.py; cùng dự đoán nếu dùng gold manifest là **64.71 / 41.47 / 48.2%**, chỉ là đối chiếu nhãn, không thay kết quả reproduce.
 
-Lệnh tái kiểm: `python -m models.ilif.scripts.score_contract_reproduce --predictions runs/evidence/ilif_repro_fold1/predictions/ilif/fold1.jsonl --out /tmp/ilif_contract_eval.json`. Báo cáo đầy đủ: `runs/evidence/ilif_repro_fold1/predictions/contract_eval.json`. File và lệnh này sẵn sàng cho TV4 đối chiếu W3-TV4-01; chưa có xác nhận độc lập của TV4.
+Lệnh tái kiểm: `python -m models.ilif.scripts.score_contract_reproduce --predictions runs/evidence/ilif_repro_fold1/predictions/ilif/fold1.jsonl --out /tmp/ilif_contract_eval.json`. Báo cáo đầy đủ: `runs/evidence/ilif_repro_fold1/predictions/contract_eval.json`. TV4 đã chạy lại scorer và xác nhận khớp từng trường tại review PR #30. Kiểm bổ sung exact key/gold xác nhận đúng 110 cặp test thuộc tập 261 cặp đã biết: `runs/evidence/ilif_manifest_preflight/repro_gold_crosscheck.json`. Báo cáo eval_crosscheck.md chung vẫn do TV4 phụ trách.
+
+## 8. Benchmark v1.5 đã nghiệm thu — 25/11/2026
+
+Đủ 5 fold, seed 209 / 30 epoch, split topic cố định, dev 37/41, head existence
+hai lớp. F1 micro intra/inter/all = **48.45/29.22/34.43%** trên 57702 cặp test;
+không thiếu cặp, score không null, validator 0 lỗi/0 cảnh báo. Best epoch theo
+fold là 14/15/18/10/15. Số từng fold, TP/FP/FN, thời gian và tài nguyên:
+[ilif_manifest.md](../tables/ilif_manifest.md),
+[ilif_resources.md](../tables/ilif_resources.md).
+
+Đã xác minh SHA256/MD5/size toàn bộ archive epoch 30, source hashes tại commit
+thực tế, provenance/split, raw dev/test metrics, raw probabilities → contract và
+subset trích từ fold 1. Card nguyên byte và logs: `runs/evidence/ilif_manifest/`;
+run card ở `runs/ilif_fold*.yaml` có link checkpoint Drive. Fold 2 chuyển nền tảng
+Colab → Kaggle trên cùng tên GPU T4; không có ablation liên tục/khác GPU/nhiều seed.
+
+Đây là benchmark ESC v1.5/topic split/head hai lớp, không phải lần reproduce
+v0.9/KFold theo tài liệu/head ba lớp. Không lấy chênh lệch giữa hai kết quả làm
+ước lượng riêng tác động của nhãn, split, số lớp hay môi trường. Các giả thuyết
+ở mục 7 giữ trạng thái chưa định lượng khi chưa có đối chứng kiểm soát.
