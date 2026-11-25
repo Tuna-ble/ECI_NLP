@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from analysis.make_resource_table import load_card, render, validate
+from analysis.make_resource_table import load_card, render, validate, main, REQUIRED
 
 
 class ResourceTests(unittest.TestCase):
@@ -51,6 +52,37 @@ notes: >-
             with self.assertRaises(ValueError):
                 load_card(p)
         self.assertIn('missing model', validate({}))
+
+    def test_llm_null_blocks_are_not_applicable_and_unknown_measurements_stay_unknown(self):
+        card = dict.fromkeys(REQUIRED)
+        card.update(model='dreci', setting='manifest', llm=dict(api_model='test', calls=1,
+                    tokens_in=10, tokens_out=5, cost_usd=0))
+        self.assertEqual(validate(card), [])
+        row = render([(Path('api.yaml'), card, [])]).splitlines()[2].split(' | ')
+        self.assertEqual(row[5:11], ['n/a'] * 6)
+        self.assertEqual(row[11], 'test')
+        card.update(model='ilif', hardware=dict(gpu=None, ram_gb=None, platform='Colab'),
+                    peak_vram_gb=7.882505416870117, llm=None)
+        row = render([(Path('ilif.yaml'), card, [])]).splitlines()[2].split(' | ')
+        self.assertEqual(row[5], 'unknown')
+        self.assertEqual(row[10], '7.88')
+        self.assertEqual(row[11:16], ['n/a'] * 5)
+        del card['hardware']
+        self.assertIn('missing hardware', validate(card))
+
+    def test_parse_failures_have_table_row_and_output_is_lf(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'bad.yaml').write_text('model: ilif\nmodel: duplicate\n')
+            (root / 'TEMPLATE.yaml').write_text('invalid template is excluded')
+            out = root / 'table.md'
+            with patch('sys.argv', ['resource-table', '--runs', str(root), '--out', str(out)]):
+                self.assertEqual(main(), 1)
+            content = out.read_bytes()
+            self.assertIn(b'bad.yaml', content)
+            self.assertIn(b'Invalid/duplicate YAML mapping key', content)
+            self.assertNotIn(b'TEMPLATE.yaml', content)
+            self.assertNotIn(b'\r\n', content)
 
 
 if __name__ == '__main__':

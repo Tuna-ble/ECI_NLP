@@ -162,7 +162,7 @@ def validate(card):
     errors = ['missing ' + name for name in REQUIRED if name not in card]
     for name, fields in NESTED.items():
         value = card.get(name)
-        if name == 'llm' and value is None:
+        if value is None:
             continue
         if not isinstance(value, dict):
             if name in card:
@@ -192,13 +192,22 @@ def render(cards):
     def hours(value):
         return round(value / 60, 4) if type(value) in (int, float) else value
     for path, card, errors in cards:
-        hardware, timing, params, llm = (card.get(k) if isinstance(card.get(k), dict) else {} for k in ('hardware', 'time', 'params', 'llm'))
-        row = [path.name, card.get('model'), card.get('setting'), card.get('data'), card.get('fold'), hardware.get('gpu'),
-               hours(timing.get('train_min')), hours(timing.get('infer_min')), params.get('total'), params.get('trainable'),
-               card.get('peak_vram_gb'), llm.get('api_model'), llm.get('calls'), llm.get('tokens_in'), llm.get('tokens_out'),
-               llm.get('cost_usd'), '; '.join(errors) if errors else 'schema OK']
+        def field(parent, key):
+            if parent in card and card[parent] is None:
+                return 'n/a'
+            block = card.get(parent)
+            return block.get(key) if isinstance(block, dict) else None
+        peak = card.get('peak_vram_gb')
+        if type(peak) in (int, float):
+            peak = '{:.2f}'.format(peak)
+        elif peak is None and 'hardware' in card and card['hardware'] is None:
+            peak = 'n/a'
+        row = [path.name, card.get('model'), card.get('setting'), card.get('data'), card.get('fold'), field('hardware', 'gpu'),
+               hours(field('time', 'train_min')), hours(field('time', 'infer_min')), field('params', 'total'), field('params', 'trainable'),
+               peak, field('llm', 'api_model'), field('llm', 'calls'), field('llm', 'tokens_in'), field('llm', 'tokens_out'),
+               field('llm', 'cost_usd'), '; '.join(errors) if errors else 'schema OK']
         table.append('| ' + ' | '.join(map(display, row)) + ' |')
-    return '\n'.join(table) + '\n\nUnknown/TODO values are unmeasured, not zero. Infer time follows each run card; cumulative test time and one-pass latency are not interchangeable. Schema OK checks required fields, not experimental completion.\n'
+    return '\n'.join(table) + '\n\nExplicit null hardware/time/params/llm blocks are n/a; missing fields and null measurements inside a block are unknown. Unknown/TODO values are unmeasured, not zero. Infer time follows each run card; cumulative test time and one-pass latency are not interchangeable. Schema OK checks required fields, not experimental completion.\n'
 
 
 def main():
@@ -213,14 +222,13 @@ def main():
         print('No run cards found in ' + str(args.runs), file=sys.stderr)
         return 1
     for path in paths:
-        if path.name == 'TEMPLATE.yaml':
-            continue
         try:
             card = load_card(path)
             errors = validate(card)
-            cards.append((path, card, errors))
         except (ValueError, TypeError) as error:
+            card = {}
             errors = [str(error)]
+        cards.append((path, card, errors))
         for error in errors:
             print('{}: {}'.format(path, error), file=sys.stderr)
         failed |= bool(errors)
@@ -228,7 +236,8 @@ def main():
         result = render(cards)
         if args.out:
             args.out.parent.mkdir(parents=True, exist_ok=True)
-            args.out.write_text(result, encoding='utf-8')
+            with args.out.open('w', encoding='utf-8', newline='\n') as handle:
+                handle.write(result)
         else:
             print(result, end='')
     return int(failed)
