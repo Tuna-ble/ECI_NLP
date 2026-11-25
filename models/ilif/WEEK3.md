@@ -3,7 +3,7 @@
 | Task | Trạng thái | Bàn giao |
 | --- | --- | --- |
 | W3-TV2-01 | Done; [PR #30](https://github.com/Tuna-ble/ECI_NLP/pull/30) đã sửa góp ý | Adapter reproduce, scorer và contract đã kiểm; TV4 chạy lại scorer và xác nhận khớp merge_labels.py tại review #30. |
-| W3-TV2-02 | Done: 5/5 fold, 30 epoch, đã kiểm archive và dự đoán | `runs/ilif_fold1..5.yaml`, `predictions/ilif/fold1..5.jsonl`, `llm_subset.jsonl`; kết quả ở `report/tables/ilif_manifest.md`. |
+| W3-TV2-02 | Done; [PR #33](https://github.com/Tuna-ble/ECI_NLP/pull/33): 5/5 fold, 30 epoch, đã kiểm archive và dự đoán | `runs/ilif_fold1..5.yaml`, `predictions/ilif/fold1..5.jsonl`, `llm_subset.jsonl`; kết quả ở `report/tables/ilif_manifest.md`. |
 | W3-TV2-03 | Done code; [PR #31](https://github.com/Tuna-ble/ECI_NLP/pull/31) đã sửa góp ý, chờ TV4 review lại | Tool stdlib nhận null blocks cho LLM, n/a/unknown đúng nghĩa; 4 tests pass. Bảng 5 run mới: `report/tables/ilif_resources.md`. |
 | W3-TV2-04 | Done | `report/sections/reproduce_ilif.md` mục 7–8: giả thuyết có trạng thái; xác nhận chính xác 110 cặp test nằm trong 261 cặp lệch đã biết. |
 | W3-TV2-05 | Done | [Review #17](https://github.com/Tuna-ble/ECI_NLP/pull/17), [review #18](https://github.com/Tuna-ble/ECI_NLP/pull/18); hai PR đã merge. |
