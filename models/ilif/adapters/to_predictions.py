@@ -7,6 +7,7 @@ uses input gold; frozen-manifest gold disagreements are counted explicitly.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import pickle
 import sys
@@ -92,7 +93,6 @@ def convert(rows, manifest, fold, mapping, expected_docs, gold='manifest', expec
         disagreements += input_gold != pair['label']
         score = None
         if 'probabilities' in row:
-            import math
             probs = row['probabilities']
             if len(probs) not in (2, 3) or any(type(p) not in (int, float) or not math.isfinite(p) or not 0 <= p <= 1 for p in probs) or abs(sum(probs) - 1) > 1e-5:
                 raise ValueError('Invalid class probabilities')
