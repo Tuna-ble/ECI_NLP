@@ -5,6 +5,62 @@ Tài liệu này hướng dẫn thiết lập môi trường, chuẩn bị dữ 
 > **Lưu ý:** pipeline gọi LLM qua API nên kết quả, thời gian chạy và chi phí có thể thay đổi theo model/provider, trạng thái cache và giới hạn API. Hãy ghi lại cấu hình model và giữ lại các file output của mỗi lần chạy.
 
 
+## Evidence của reproduction lịch sử Zhang 200 sample
+
+Evidence của lần reproduction Zhang 200 mẫu (seed 42) được lưu tại:
+
+```text
+runs/evidence/dreci_repro_zhang_sample/
+├── all_reasoner_extracted.csv
+├── all_reasoner_extracted.jsonl
+└── result/
+    ├── explorer_ds.jsonl
+    ├── explorer_choose.jsonl
+    ├── mediator_ds.jsonl
+    ├── get_mediator.jsonl
+    ├── reasoner_ds.jsonl
+    ├── metrics.json
+    ├── report.md
+    └── run.log
+```
+
+### Phạm vi và số liệu được ghi nhận
+
+
+| Artifact / trường | Giá trị ghi nhận | Phạm vi |
+|---|---:|---|
+| `metrics.json`, `report.md` — Explorer | 200 mẫu | Đầu vào 200 mẫu |
+| Choose | 150 mẫu | Mẫu được chọn từ Explorer |
+| Mediator / Get Mediator | 150 mẫu | Các mẫu được Choose chuyển tiếp |
+| Reasoner | 149 mẫu trong `reasoner_ds.jsonl` | Có chênh lệch 1 mẫu so với 150 mẫu đầu vào; chưa xác định nguyên nhân |
+| `all_reasoner_extracted.jsonl` | 150 dòng | File tổng hợp extracted reasoner; không đồng nhất số dòng với số record Reasoner stage |
+| API calls | 899 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Input tokens | 412,157 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Output tokens | 164,179 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Cache hits | 0 | Giá trị báo cáo trong `metrics.json`/`report.md` |
+| Runtime | 10,191.79 giây | Giá trị đo được trong `metrics.json`/`report.md` |
+
+
+Các số liệu trên là giá trị được artifacts của run ghi lại. Số record Reasoner stage (149) không khớp với số mẫu được chọn/chuyển Mediator (150); evidence hiện có chưa giải thích được chênh lệch này. Không suy diễn rằng toàn bộ 150 mẫu đều có Reasoner output.
+
+
+Đây là evidence lịch sử, không phải output của hướng dẫn chạy mới. Evidence smoke test riêng được lưu tại `runs/evidence/dreci_smoke/`, gồm API-stat CSV và hai thư mục replay cache-miss/cache-hit; chúng tách biệt với evidence reproduction Zhang 200 sample ở tree bên trên.
+
+
+## Evidence smoke test cache-miss/cache-hit
+
+Artifacts smoke test được lưu riêng tại `runs/evidence/dreci_smoke/`, không thuộc tree reproduction Zhang bên trên:
+
+```text
+runs/evidence/dreci_smoke/
+├── api_stats_when_cache_hit.csv
+├── api_stats_when_cache_miss.csv
+├── dreci_20261114_223547_cache_miss/
+└── dreci_20261114_224716_cache_hit/
+```
+
+Mỗi thư mục replay chứa output các stage, `metrics.json` và `run.log`. Hai API-stat CSV lưu thông tin call/token theo cache-hit/cache-miss.
+
 ## 1. Cấu trúc các file chính
 
 | File | Chức năng |

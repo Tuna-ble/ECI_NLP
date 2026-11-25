@@ -26,7 +26,7 @@ class ContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'partial.jsonl'
             path.write_text('\n'.join(json.dumps(r) for r in rows))
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, 'Reproduction validation failed'):
                 score(path, ROOT / 'data/checks/manifest_v0.9', ROOT / 'data/checks/ilif_pairs_fold1.jsonl',
                       evidence / 'split_documents.json')
 

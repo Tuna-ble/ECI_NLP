@@ -14,6 +14,8 @@ agent_runtime_seconds:
   reasoner: 9.49
 pipeline_elapsed_seconds: 171.06
 upstream_commit: d7ac76a9719740228e712bfe07aba04981d87e5b
+evidence_dir: runs/evidence/dreci_smoke/
+
 cost:
   actual: null
   note: "Chưa xác định chi phí thực tế; không dùng giá Standard paid tier để suy ra chi phí của lần chạy Free Tier."
