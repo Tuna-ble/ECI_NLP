@@ -164,7 +164,16 @@ Fold 1 thấp hơn cả số RoBERTa-base mà TV4 dẫn trong review (40,1) và 
 3. **Inter-sentence bị ảnh hưởng nặng nhất** [giả thuyết]. Recall inter ở fold 1 chỉ 8,50%. Cặp inter có ít tín hiệu cục bộ hơn và ngữ cảnh của mã chỉ là hợp hai cửa sổ câu (nguồn 12), nên khi mô hình overfit thì loại cặp này mất recall trước.
 4. **Dao động giữa các fold** [giả thuyết]. Mỗi fold có tập test gồm các topic khác nhau, nên chênh 12,6 điểm giữa fold 1 và fold 2 có thể phần lớn đến từ độ khó của topic, không phải từ cấu hình. Vì vậy kết quả cuối báo cáo dạng trung bình ± độ lệch chuẩn qua 5 fold.
 
-Cách kiểm (chưa làm): so với baseline RoBERTa-base cùng cấu hình trên fold 1 (TV4 đang xem); khi đủ 5 fold, xem độ lệch chuẩn giữa các fold; đọc phân bố `score` của cặp inter trên test để biết recall thấp là do ngưỡng 0,5 hay do mô hình không phân biệt được. Phân tích lỗi chi tiết để dành cho phần phân tích lỗi của báo cáo.
+**So với baseline RoBERTa-base cùng cấu hình trên fold 1 (đã chạy 2026-11-25).** Baseline là DiffusECI bỏ module diffusion, dùng cùng dữ liệu, cùng siêu tham số, cùng seed và cùng 35 epoch (`runs/roberta_base_fold1.yaml`, bằng chứng ở `runs/evidence/roberta_base_fold1/`). Số test lấy từ `python -m eval.eval --pred predictions/roberta_base --folds 1` (%):
+
+| Fold 1 | Intra P / R / F1 | Inter P / R / F1 | Intra+Inter P / R / F1 | Best epoch (F1 dev, độ đo repo) |
+|---|---|---|---|---|
+| RoBERTa-base | 41,27 / 27,37 / 32,91 | 37,08 / 8,63 / 14,00 | 39,53 / 14,85 / 21,59 | 19 (0,3878; P 0,3368, R 0,4570) |
+| DiffusECI-base | 45,23 / 33,68 / 38,61 | 35,52 / 8,50 / 13,71 | 41,42 / 16,86 / 23,96 | 17 (0,3838; P 0,3286, R 0,4612) |
+
+Baseline cũng thấp tương tự và có cùng các dấu hiệu: F1 dev đi ngang ở khoảng 0,36–0,39 từ epoch 2 trong khi `task_loss` giảm về khoảng 1e-5 (giả thuyết 1); trên dev recall cao hơn precision còn trên test thì ngược lại (giả thuyết 2); recall inter chỉ 8,63% (giả thuyết 3). Vậy kết quả thấp của fold 1 không do module diffusion gây ra, mà đến từ phần chung của hai mô hình (encoder, dữ liệu, cách chọn checkpoint theo dev) hoặc từ độ khó của fold. Trên fold này diffusion giúp phần intra (+5,7 điểm F1) nhưng không giúp phần inter (+0,3 điểm F1). F1 dev của epoch 0–4 trùng nhau ở hai mô hình (0,323; 0,329; 0,374; 0,353; 0,341), vì cùng seed và DiffusECI chưa dùng diffusion trong 5 epoch encoder warm-up. Đây mới là một fold và một seed nên chưa đủ để kết luận về mức chênh giữa hai mô hình.
+
+Cách kiểm còn lại (chưa làm): khi đủ 5 fold của cả hai mô hình, xem độ lệch chuẩn giữa các fold; đọc phân bố `score` của cặp inter trên test để biết recall thấp là do ngưỡng 0,5 hay do mô hình không phân biệt được. Phân tích lỗi chi tiết để dành cho phần phân tích lỗi của báo cáo.
 
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
