@@ -30,7 +30,7 @@ Verified CPU output: 0 errors / 0 warnings; original-gold F1 intra/inter/all
 disagreements with frozen v0.9 labels. The same predictions with frozen gold
 give 64.71 / 41.47 / 48.20%; that separate crosscheck is not a new reproduce
 result. Full reports are in `predictions/contract_eval.json` under the evidence
-directory above. TV4's independent W3-TV4-01 crosscheck remains pending.
+directory above. TV4 independently reran score_contract_reproduce in the PR #30 review and confirmed an exact match with contract_eval.json and merge_labels.py. TV4's report/tables/eval_crosscheck.md remains a separate W3-TV4-01 deliverable.
 
 The adapter was CPU validated with Python 3.10, torch 1.13.1+cpu and transformers
 4.30.2. No training/model upstream source changed. No new GPU result is claimed.
