@@ -265,6 +265,9 @@ class DiffusIEModel(pl.LightningModule):
                 self.val_result = (P, R, F1)
             if F1 < 0.1:
                 self.trainer.should_stop = True
+                # patch P5: remember the early stop, so main.py can report it (exit 4) instead of exit 0
+                self.low_f1_stop = (self.trainer.current_epoch, F1)
+                print(f"[early_stop] dev F1 {F1:.4f} < 0.1 at epoch {self.trainer.current_epoch}: training stops")
         self.val_outputs.clear()
         self.val_labels.clear()
         

@@ -8,13 +8,17 @@ and compares the examples pair by pair: context string given to RoBERTa, charact
 mention text, and label class. Event ids are matched through the XML token anchors (sentence, min / max number),
 the convention used by build_manifest.py.
 
-Usage (repo root; needs bs4, lxml, scikit-learn, tqdm):
+The upstream reader itself imports torch and networkx (utils/reader_utils.py:5-6), so the environment needs them
+(CPU torch is enough). transformers and datasets are replaced by empty stub modules when they are not installed.
+
+Usage (repo root; needs torch (CPU), networkx, bs4, lxml, scikit-learn, tqdm):
   ESC_DIR=.../EventStoryLine/annotated_data/v0.9 python models/diffusECI/scripts/check_from_manifest.py \
       --manifest data/checks/manifest_v0.9 [--fold 1]
 """
 import argparse
 import ast
 import collections
+import importlib.machinery
 import json
 import os
 import posixpath
@@ -35,6 +39,8 @@ def stub_missing(name, attrs):
         __import__(name)
     except ImportError:
         mod = types.ModuleType(name)
+        # a spec, so that importlib.util.find_spec(name) (called by transformers for optional packages) works
+        mod.__spec__ = importlib.machinery.ModuleSpec(name, None)
         for a in attrs:
             setattr(mod, a, None)
         sys.modules[name] = mod

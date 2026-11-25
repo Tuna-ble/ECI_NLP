@@ -18,6 +18,8 @@
 #   HF_CACHE       HuggingFace model cache, local disk  (default: /content/hf_cache)
 #   DIFFUSECI_TIME_BUDGET_MIN  stop at an epoch boundary before this many minutes, exit 3
 #                  (rerun with the same RUN_TAG continues from last.ckpt)    (default: no limit)
+# Exit status: 0 finished, 3 PAUSED by the time budget (resume), 4 ERROR early stop dev F1 < 0.1 (patch P5,
+#   not resumable), 5 run dir exists with other hyper-parameters (not resumed), other = crash.
 #   LOAD_CKPT      test only: evaluate this .ckpt on the test topics, no training (default: unset)
 #   MANIFEST_DIR   setting "manifest": read documents/pairs/splits from this folder through
 #                  adapters/from_manifest.py instead of ESC (ESC_DIR not needed)       (default: unset)
@@ -79,12 +81,9 @@ case "$MODE" in
         --diffusion_train_step 1000 --diffusion_inference_step 100" ;;
   *) echo "unknown mode: $MODE"; exit 1 ;;
 esac
-# params.log was tuned for roberta-large. TV4 decision 2026-11-19 (NOTES.md 11.1, 12): with roberta-base only
-# encoder_lr changes, to the paper's 5e-5 (diff_lr and head_lr of intra_inter are already 5e-5). Last value wins
-# in argparse, and extra args are appended after HP, so they can still override it.
-if [ "$MODEL" = roberta-base ]; then
-  HP="$HP --encoder_lr 5e-5"
-fi
+# roberta-base uses the same params.log values, encoder_lr 3e-6 included (TV4 decision 2026-11-23, NOTES.md 12):
+# the 2026-11-19 choice encoder_lr 5e-5 (paper) made fold 1 of manifest v1.0 predict only NoRel after epoch 0
+# (dev F1 0.0028). Extra args are appended after HP (argparse: last wins), so they can still override it.
 
 if [ -n "${MANIFEST_DIR:-}" ]; then                 # e.g. manifest1.0_fold3
   DATA_TAG="manifest$(cat "$MANIFEST_DIR/VERSION" 2>/dev/null | tr -d '[:space:]' || true)_fold$MANIFEST_FOLD"
@@ -95,6 +94,26 @@ RUN_DIR="$ECI_DRIVE_DIR/diffusECI/runs/${RUN_PREFIX}${DATA_TAG}_${MODE}_${RUN_TA
 # upstream cache key is only "<data>_intra_<b>_inter_<b>_fold_<k>": keep versions/models apart
 CACHE="$CACHE_ROOT/diffusECI/${DATA_TAG}_${MODEL}_splitP3"   # new name: P3 changed the split
 mkdir -p "$RUN_DIR" "$CACHE"
+
+# A rerun of the same run dir resumes from last.ckpt: refuse it when the last session stopped early (exit 4,
+# patch P5) or when the hyper-parameters / extra args differ from the session that wrote last.ckpt.
+# Test only (LOAD_CKPT) does not resume training, so neither check applies (TV4 review of PR #29).
+if [ -f "$RUN_DIR/run_meta.txt" ] && [ -z "${LOAD_CKPT:-}" ]; then
+  PREV_STATUS=$(grep '^exit_status:' "$RUN_DIR/run_meta.txt" | tail -1 | awk '{print $2}')
+  PREV_HP=$(grep '^hp:' "$RUN_DIR/run_meta.txt" | tail -1)
+  PREV_EXTRA=$(grep '^extra_args:' "$RUN_DIR/run_meta.txt" | tail -1)
+  if [ "$PREV_STATUS" = 4 ]; then
+    echo "[run_fold] $RUN_DIR stopped early (dev F1 < 0.1, exit 4): not resuming. Use a new RUN_TAG or delete the run dir."
+    exit 4
+  fi
+  if [ -n "$PREV_HP" ] && { [ "$PREV_HP" != "hp: $(echo $HP)" ] || [ "$PREV_EXTRA" != "extra_args: $*" ]; }; then
+    echo "[run_fold] $RUN_DIR was trained with other settings:"
+    echo "  before: $PREV_HP | $PREV_EXTRA"
+    echo "  now:    hp: $(echo $HP) | extra_args: $*"
+    echo "  not resuming. Use a new RUN_TAG or delete the run dir."
+    exit 5
+  fi
+fi
 
 # Own config.ini (config values override CLI in main.py:62-71)
 cat > "$RUN_DIR/config.ini" <<EOF
@@ -170,5 +189,7 @@ sync   # flush Drive writes before the cell (or the VM) ends
 echo "[run_fold] run dir: $RUN_DIR"
 if [ "$STATUS" = 3 ]; then
   echo "[run_fold] PAUSED by time budget: run again with the same RUN_TAG to continue"
+elif [ "$STATUS" = 4 ]; then
+  echo "[run_fold] ERROR: EARLY STOP, dev F1 < 0.1 (upstream rule). The run is not usable; see [early_stop] in train.log"
 fi
 exit "$STATUS"

@@ -133,7 +133,7 @@ Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và
 
    Backbone chỉ dùng large cho lần reproduce này. Trên benchmark ESC v1.5, TV4 chốt (2026-11-18) chạy **cả DiffusECI và baseline RoBERTa với `roberta-base`**, mỗi mô hình 5 fold, để vừa ngân sách GPU (NOTES.md mục 11.1 và 12). Hai mô hình cùng backbone và cùng siêu tham số nền, nên so sánh trên benchmark là **bật/tắt diffusion**, gần với ablation "RoBERTa" 42,2 F1 trong paper (Table 3, nhiều khả năng cũng base). Lưu ý:
    - số benchmark của DiffusECI-base **không so trực tiếp** với số reproduce ở đây (large, v0.9, cách chia của mã);
-   - **cấu hình DiffusECI-base trên benchmark** (TV4 chốt 2026-11-19, áp dụng nếu G1 chọn base): DiffusECI-base = cấu hình `params.log`, backbone `roberta-base`, `encoder_lr` 5e-5 theo paper. Không dùng ε_θ 8 lớp / batch 32 vì không có log đối chiếu và vì ngân sách. Mã tách learning rate theo 3 nhóm; hai nhóm còn lại đã là 5e-5, nên cả mô hình dùng một lr 5e-5 như paper ghi. Baseline RoBERTa dùng cùng cấu hình, cùng lr. Trên benchmark dùng batch 16 không tích luỹ, còn lần reproduce này dùng 8 × 2 (NOTES.md mục 12). Nếu G1 chọn large thì giữ nguyên `params.log`.
+   - **cấu hình DiffusECI-base trên benchmark** (TV4 chốt 2026-11-19, áp dụng nếu G1 chọn base): DiffusECI-base = cấu hình `params.log`, backbone `roberta-base`, `encoder_lr` 5e-5 theo paper. Không dùng ε_θ 8 lớp / batch 32 vì không có log đối chiếu và vì ngân sách. Mã tách learning rate theo 3 nhóm; hai nhóm còn lại đã là 5e-5, nên cả mô hình dùng một lr 5e-5 như paper ghi. Baseline RoBERTa dùng cùng cấu hình, cùng lr. **Đổi ngày 2026-11-23:** với `encoder_lr` 5e-5, DiffusECI-base fold 1 (manifest v1.0) đoán toàn NoRel ngay sau epoch 0 (dev F1 0,0028, cả epoch 1 cũng vậy) và luật dừng sớm F1 < 0,1 của mã gốc dừng train; TV4 chốt dùng lại `encoder_lr` 3e-6 của `params.log` cho cả DiffusECI-base và baseline, theo nguyên tắc "theo mã khi mã và paper khác nhau" như khi chọn backbone (bằng chứng: `runs/evidence/diffusECI_fold1_lr5e-5/`). Đây là một khác biệt nữa so với paper (lr 5e-5). Trên benchmark dùng batch 16 không tích luỹ, còn lần reproduce này dùng 8 × 2 (NOTES.md mục 12). Nếu G1 chọn large thì giữ nguyên `params.log`.
 
 12. **Ngữ cảnh đưa vào mô hình khác mô tả trong paper.** [bằng chứng; ảnh hưởng tới chênh lệch số: không đáng kể]
    Paper viết đầu vào là "a window of five sentences ... two previous and following sentences" quanh mỗi sự kiện, và "the order of the sentences in the input text D will be preserved". Mã (`EREDataModule.transfrom`, `data_modules.py:36-93`) làm khác ở hai điểm (NOTES.md mục 5):
@@ -146,6 +146,34 @@ Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và
    - **Thư viện:** nhóm cài đúng phần pip của `upstream/env.yaml` do tác giả để lại (Python 3.10, torch 2.0.1 với CUDA 11.7, transformers 4.30.2, pytorch-lightning 2.0.4, diffusers 0.18.2, datasets 2.13.1), không nâng hay hạ gói nào (`scripts/requirements-colab.txt`, SETUP.md). Phiên bản thư viện vì vậy không phải nguồn chênh lệch, trừ khi `env.yaml` khác môi trường tác giả thật sự dùng để chạy `params.log`.
    - **Phần cứng:** paper không nêu GPU (mục 1). Nhóm chạy trên T4 với `16-mixed` như mã; GPU khác có thể cho sai số làm tròn fp16 khác (cùng loại với nguồn 7).
    - **Seed:** nhóm chạy **một seed** (1741, `main.py:59`), chưa đo phương sai giữa các seed, nên không biết 23 điểm chênh ở test có bao nhiêu phần là dao động. Suy luận của DiffusECI cũng có yếu tố ngẫu nhiên: DDIM bắt đầu từ `torch.rand` (`trainer.py:114`). Trên test, dù test loader của mã có xáo (`data_modules.py:209`) còn `predict_pairs.py` thì không, F1 của hai bên trùng từng chữ số (mục 2). Trên dev, F1 theo độ đo repo tính lại là 62,97, còn lúc train là 63,25 (lệch 0,28 điểm). Vậy yếu tố ngẫu nhiên lúc suy luận chỉ đổi kết quả cỡ vài phần mười điểm, rất nhỏ so với khoảng cách dev–test.
+
+### 3.1 Benchmark DiffusECI-base fold 1–2: kết quả thấp và giả thuyết overfit (2026-11-25)
+
+Phần này không thuộc lần reproduce v0.9 ở trên. Nó ghi lại theo yêu cầu của TV4 (review PR #29) vì kết quả benchmark thấp hơn dự kiến. Cấu hình: manifest v1.0 (ESC v1.5), `roberta-base`, `encoder_lr` 3e-6, batch 16 × 1, 35 epoch, checkpoint chọn theo F1 dev trên topic 37/41 (`runs/diffusECI_fold1.yaml`, `runs/diffusECI_fold2.yaml`). Số test lấy từ `python -m eval.eval --pred predictions/diffusECI` (%):
+
+| Fold | Intra P / R / F1 | Inter P / R / F1 | Intra+Inter P / R / F1 | Best epoch (F1 dev, độ đo repo) |
+|---|---|---|---|---|
+| 1 | 45,23 / 33,68 / 38,61 | 35,52 / 8,50 / 13,71 | 41,42 / 16,86 / 23,96 | 17 (0,3838; P 0,3286, R 0,4612) |
+| 2 | 51,80 / 42,82 / 46,88 | 42,96 / 23,61 / 30,47 | 46,76 / 30,02 / 36,56 | 10 (0,4547; P 0,3765, R 0,5740) |
+| 1+2 (micro) | 48,64 / 38,18 / 42,78 | 40,65 / 15,91 / 22,87 | 44,64 / 23,32 / 30,64 | |
+
+Fold 1 thấp hơn cả số RoBERTa-base mà TV4 dẫn trong review (40,1) và ablation "RoBERTa" 42,2 của paper. Hai fold chênh nhau 12,6 điểm F1. Các giả thuyết dưới đây **chưa kiểm chứng**:
+
+1. **Overfit sớm** [giả thuyết]. Ở cả hai fold, F1 dev tăng nhanh trong 2–3 epoch đầu rồi đi ngang (fold 1 khoảng 0,35–0,38 từ epoch 2, fold 2 khoảng 0,39–0,45), trong khi `task_loss` trên train giảm về khoảng 1e-5. Mô hình gần như thuộc lòng tập train, nên các epoch sau không còn cải thiện khả năng tổng quát. Theo quyết định của TV4 (23/11, NOTES.md mục 12), vẫn chạy đủ 35 epoch cho đồng nhất giữa 5 fold; checkpoint chọn theo dev nên các epoch sau không đổi kết quả test.
+2. **Dev và test lệch nhau về ngưỡng quyết định** [giả thuyết]. Trên dev, checkpoint tốt nhất có recall cao hơn precision (fold 1: R 0,46 > P 0,33), nhưng trên test thì ngược lại (R 16,86 < P 41,42). Như vậy trên test mô hình dự đoán nhân quả ít hơn hẳn so với trên dev. Dev là hai topic cố định 37/41, còn test của mỗi fold là các topic khác, nên checkpoint tối ưu cho dev chưa chắc phù hợp với phân phối của test.
+3. **Inter-sentence bị ảnh hưởng nặng nhất** [giả thuyết]. Recall inter ở fold 1 chỉ 8,50%. Cặp inter có ít tín hiệu cục bộ hơn và ngữ cảnh của mã chỉ là hợp hai cửa sổ câu (nguồn 12), nên khi mô hình overfit thì loại cặp này mất recall trước.
+4. **Dao động giữa các fold** [giả thuyết]. Mỗi fold có tập test gồm các topic khác nhau, nên chênh 12,6 điểm giữa fold 1 và fold 2 có thể phần lớn đến từ độ khó của topic, không phải từ cấu hình. Vì vậy kết quả cuối báo cáo dạng trung bình ± độ lệch chuẩn qua 5 fold.
+
+**So với baseline RoBERTa-base cùng cấu hình trên fold 1 (đã chạy 2026-11-25).** Baseline là DiffusECI bỏ module diffusion, dùng cùng dữ liệu, cùng siêu tham số, cùng seed và cùng 35 epoch (`runs/roberta_base_fold1.yaml`, bằng chứng ở `runs/evidence/roberta_base_fold1/`). Số test lấy từ `python -m eval.eval --pred predictions/roberta_base --folds 1` (%):
+
+| Fold 1 | Intra P / R / F1 | Inter P / R / F1 | Intra+Inter P / R / F1 | Best epoch (F1 dev, độ đo repo) |
+|---|---|---|---|---|
+| RoBERTa-base | 41,27 / 27,37 / 32,91 | 37,08 / 8,63 / 14,00 | 39,53 / 14,85 / 21,59 | 19 (0,3878; P 0,3368, R 0,4570) |
+| DiffusECI-base | 45,23 / 33,68 / 38,61 | 35,52 / 8,50 / 13,71 | 41,42 / 16,86 / 23,96 | 17 (0,3838; P 0,3286, R 0,4612) |
+
+Baseline cũng thấp tương tự và có cùng các dấu hiệu: F1 dev đi ngang ở khoảng 0,36–0,39 từ epoch 2 trong khi `task_loss` giảm về khoảng 1e-5 (giả thuyết 1); trên dev recall cao hơn precision còn trên test thì ngược lại (giả thuyết 2); recall inter chỉ 8,63% (giả thuyết 3). Vậy kết quả thấp của fold 1 không do module diffusion gây ra, mà đến từ phần chung của hai mô hình (encoder, dữ liệu, cách chọn checkpoint theo dev) hoặc từ độ khó của fold. Trên fold này diffusion giúp phần intra (+5,7 điểm F1) nhưng không giúp phần inter (−0,3 điểm F1). F1 dev của epoch 0–4 trùng nhau ở hai mô hình (0,323; 0,329; 0,374; 0,353; 0,341), vì cùng seed và DiffusECI chưa dùng diffusion trong 5 epoch encoder warm-up. Đây mới là một fold và một seed nên chưa đủ để kết luận về mức chênh giữa hai mô hình.
+
+Cách kiểm còn lại (chưa làm): khi đủ 5 fold của cả hai mô hình, xem độ lệch chuẩn giữa các fold; đọc phân bố `score` của cặp inter trên test để biết recall thấp là do ngưỡng 0,5 hay do mô hình không phân biệt được. Phân tích lỗi chi tiết để dành cho phần phân tích lỗi của báo cáo.
 
 ## 4. Việc còn lại
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).

@@ -330,10 +330,35 @@ hoặc **181 giờ GPU cho 5 fold**. Đây là phép nhân từ 2.173 phút/fold
 
 ### Quyết định của TV4 ngày 19/11/2026 (áp dụng nếu G1 chọn base)
 
-- **Learning rate (phương án a):** DiffusECI-base = `params.log:28-35`, backbone `roberta-base`, `encoder_lr` 5e-5 theo paper; không dùng ε_θ 8 lớp / batch 32 vì không có log đối chiếu và vì ngân sách (mục 11.1). Ghi vào phần giải thích chênh lệch (D7). Nếu G1 chọn large thì giữ nguyên `params.log`.
+- **Learning rate (phương án a; `encoder_lr` đã đổi về 3e-6 ngày 23/11, xem mục dưới):** DiffusECI-base = `params.log:28-35`, backbone `roberta-base`, `encoder_lr` 5e-5 theo paper; không dùng ε_θ 8 lớp / batch 32 vì không có log đối chiếu và vì ngân sách (mục 11.1). Ghi vào phần giải thích chênh lệch (D7). Nếu G1 chọn large thì giữ nguyên `params.log`.
 - **Baseline `roberta_base`:** lr 5e-5 như DiffusECI-base. Baseline chạy **cùng mã DiffusECI**, chỉ bỏ phần diffusion (`models/baselines/roberta_pair/no_diffusion.py`), giữ batch, số epoch (35) và cách chọn checkpoint theo F1 dev (`hp_metric`, `main.py:123-131`). Khác biệt duy nhất ở đầu phân loại là nhánh không diffusion của mã gốc (`trainer.py:200-203`): `predictor` nhận thẳng hai vector trigger, không qua `proj` (`proj` chỉ dùng để ghép latent của diffusion). Nếu G1 chọn base, baseline được trình bày là **ablation "RoBERTa" (Table 3 của paper)**; nếu G1 chọn large, vẫn trình bày là baseline PLM-base như trước.
 - **Batch 16, không tích luỹ** cho mọi fold của cùng một mô hình trên v1.5; run card ghi `batch: 16, grad_accum: 1`; reproduce v0.9 vẫn là 8 × 2. Đã kiểm trên mã: loss là `CrossEntropyLoss` trung bình theo batch; Lightning 2.0.4 chia loss mỗi micro-batch cho `accumulate_grad_batches` (`loops/optimization/automatic.py:81`) và scheduler cosine (warmup 100 bước) lấy tổng bước từ `trainer.estimated_stepping_batches`, tính theo bước optimizer. Hai cách có cùng số lần cập nhật. **Phần dư cuối epoch với 8 × 2:** Lightning vẫn bước optimizer ở micro-batch cuối của epoch ("Lightning steps on the final batch", `loops/training_epoch_loop.py:290`), không bỏ và không dồn sang epoch sau; vì loss vẫn chia 2 nên bước đó chỉ có nửa trọng số gradient. Ở reproduce v0.9 fold 0 (50.244 mẫu train, 6.281 micro-batch, micro-batch cuối có 4 mẫu) điều này xảy ra 1 lần trên 3.141 bước mỗi epoch; với batch 16 không còn vấn đề này. Nếu G1 chọn large thì đo lại VRAM trước khi dùng batch 16 (large batch 16 đã OOM trên T4).
 - **Chạy 2 fold song song trên máy Kaggle 2 × T4:** đo thử khoảng 1 giờ trước. Mỗi tiến trình ghim GPU bằng `CUDA_VISIBLE_DEVICES=0` / `=1` (bên trong tiến trình, GPU đó là chỉ số 0, nên `--devices 0` của `run_fold.sh` vẫn đúng), có thư mục output, log, checkpoint riêng, giữ seed. Đo với `num_workers` 8 của mã gốc (`data_modules.py:186, 197, 208`); chỉ khi mỗi tiến trình chậm hơn 30% so với chạy một mình mới thêm patch P5 (một biến môi trường, mặc định 8, ghi `CHANGES.md`; không ảnh hưởng kết quả nên không ghi vào D7). Nếu chậm hơn mức đó và P5 không giúp thì chạy tuần tự.
+
+### Quyết định của TV4 ngày 23/11/2026: `encoder_lr` 5e-5 sập sau epoch 0, đổi về 3e-6
+
+**Chuyện đã xảy ra.** Run DiffusECI-base fold 1 đầu tiên trên manifest v1.0 (repo `d11699f`, notebook mục 5 với `MANIFEST_FOLD = [1, 2]`, fold 1 trên GPU 0, `encoder_lr` 5e-5, batch 16 × 1) có dev F1 **0,0028** sau epoch 0, confusion `[[0 708] [0 8239]]`: mô hình đoán toàn bộ là NoRel. Luật của mã gốc `if F1 < 0.1: trainer.should_stop = True` (`trainer.py`, `on_validation_epoch_end`) dừng train; `main.py` vẫn test rồi thoát mã 0. Phiên 2 resume, train epoch 1, ra đúng dev F1 0,0028 và dừng lại. Test F1 0,0017 (metric upstream), `eval/eval.py` cho tp = 0. Mỗi phiên 23 phút. Kaggle báo "Successfully ran" cả hai lần. Bằng chứng: `runs/evidence/diffusECI_fold1_lr5e-5/`. Fold 2 chạy song song trên GPU 1 cùng cấu hình; file của fold 2 chưa được tải về để kiểm.
+
+**Mốc so sánh.** Lượt đo thời gian 18/11 (bảng dưới, `encoder_lr` 3e-6, batch 8 × 2, warm-up 0, manifest v0.2) đạt dev F1 0,31 sau một epoch (`epoch=0-hp_metric=0.31.ckpt`). Hai lượt khác nhau cả về batch, warm-up và phiên bản manifest, nên đây chưa phải so sánh sạch.
+
+**Quyết định:**
+1. **`encoder_lr` 3e-6** (giá trị trong `params.log`); `diff_lr` và `head_lr` giữ 5e-5. Không thử trước nhiều mức lr. Theo nguyên tắc "theo mã khi mã và paper khác nhau", giống lúc chọn backbone. Run thật tự dừng sau epoch 0 nếu dev F1 < 0,1, nên epoch đầu của run thật đóng vai trò chạy thử.
+2. Không chọn lr theo dev F1 của epoch 0: chỉ một epoch, một seed, lr gần như chưa giảm, nên không nói được kết quả cuối.
+3. Áp chung cho **DiffusECI-base và baseline `roberta_base`**. `run_fold.sh` bỏ dòng đặt 5e-5 cho `roberta-base`, nên cả hai nhận đúng `params.log`.
+4. Thêm kiểm tra cách run kết thúc, phân biệt PAUSED do hết thời gian phiên (mã 3, bình thường) với dừng sớm do F1 < 0,1 (lỗi, mã 4, patch P5 trong `CHANGES.md`). `run_fold.sh` cũng từ chối resume một run đã dừng sớm, hoặc một thư mục run có `last.ckpt` được train với siêu tham số khác (mã 5). Notebook in ý nghĩa mã thoát và báo lỗi ở cuối mục 7, để phiên Kaggle hiện lỗi.
+5. Nếu epoch 0 với 3e-6 vẫn có dev F1 < 0,1 thì dừng và báo TV4; khi đó mới thử 1e-5 / 5e-6 bằng mục 5b của notebook (1 epoch mỗi giá trị, giữ nguyên lịch lr của run thật, chỉ đọc dev F1).
+6. Báo TV4 dev F1 sau epoch 0 và sau epoch 5 (lúc bật diffusion; luật 0,1 cũng áp ở đó).
+
+Log run 5e-5 được giữ làm bằng chứng cho phần chênh lệch so với paper (paper ghi lr 5e-5 cho RoBERTa-base).
+
+### Quyết định của TV4: giữ 35 epoch cho cả 5 fold
+
+23/11: giữ 35 epoch; best epoch 10–17, overfit được xử lý bằng chọn checkpoint theo dev.
+
+- Áp dụng cho cả DiffusECI-base và baseline `roberta_base`. Fold 3–5 chạy đúng cấu hình của fold 1–2.
+- Ở fold 1–2, checkpoint tốt nhất theo dev F1 rơi vào epoch 17 (fold 1) và epoch 10 (fold 2). Sau đó dev F1 đi ngang, còn `task_loss` giảm gần 0, tức mô hình overfit. Test dùng checkpoint tốt nhất theo dev, nên các epoch sau chỉ tốn thời gian chứ không đổi kết quả.
+- Không giảm số epoch giữa chừng. Lý do thứ nhất: nếu đổi thì 5 fold không còn đồng nhất, muốn đồng nhất lại phải chạy lại fold 1–2 (khoảng 26 giờ quota). Lý do thứ hai: chọn số epoch theo đường dev của fold 1–2 cũng là một kiểu dò siêu tham số, mà nhóm đã chốt không dò.
+- Kết quả test sẽ báo cáo dạng trung bình ± độ lệch chuẩn qua 5 fold, vì fold 1 và fold 2 chênh nhau nhiều (test F1 23,96 và 36,56). Recall inter thấp ở fold 1 và chênh lệch dev/test để dành cho phần phân tích lỗi.
 
 ### Đo hai cấu hình RoBERTa-base theo yêu cầu của TV4
 
@@ -356,7 +381,7 @@ theo fold 1. Số `large` ở trên dùng giao thức v0.9 và chỉ làm mốc 
 Nguồn: [log trích và SHA256 của bốn file gốc](../../runs/evidence/w2_roberta_timing/timing_excerpts.txt),
 [run card DiffusECI-base](../../runs/diffusECI_w2_base_timing.yaml), [run card baseline](../../runs/roberta_base_w2_timing.yaml).
 
-Trên Kaggle, chọn T4, đặt `BRANCH = 'tv1/w3-predict-notebook'` ở mục 3 của `colab_run.ipynb`, chạy mục 1–4,
+Trên Kaggle, chọn T4, đặt `BRANCH = 'tv1/w3-predict-notebook'` (lúc đo, 19/11; nhánh đã merge vào main qua PR #18 và đã xoá, nay dùng `'main'`) ở mục 3 của `colab_run.ipynb`, chạy mục 1–4,
 rồi chạy cell dưới đây thay cho mục 5. Hai lượt dùng chung môi trường và cache.
 
 ```python
