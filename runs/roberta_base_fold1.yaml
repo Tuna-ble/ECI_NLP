@@ -43,7 +43,8 @@ notes: >-
   grad_accum: 1 (the v0.9 reproduce used 8 x 2). No lr search for either model. Run: notebook colab_run.ipynb with TASK='train',
   SETTING='manifest', MANIFEST_FOLD=1, BASELINE='roberta' (= BASELINE=roberta MANIFEST_DIR=data/manifest
   MANIFEST_FOLD=1 bash scripts/run_fold.sh intra_inter); predictions: section 7 (scripts/predict_fold.sh) ->
-  predictions/roberta_base/fold1.jsonl. About 15-16 min per epoch incl. dev validation, one session without resume.
+  predictions/roberta_base/fold1.jsonl; llm_subset.jsonl is cut from it with adapters/to_predictions.py
+  --llm-subset (the llm_subset documents are the 52 test documents of fold 1). About 15-16 min per epoch incl. dev validation, one session without resume.
   Dev F1 plateaus at 0.36-0.39 after epoch 2 while task_loss falls to about 1e-5 (overfitting, as for DiffusECI);
   test recall is low, mostly inter-sentence (R 8.6). Dev F1 of epochs 0-4 (0.323, 0.329, 0.374, 0.353, 0.341) equals DiffusECI fold 1: same seed,
   and DiffusECI does not use diffusion during encoder warm-up. Fold 1 vs DiffusECI (runs/diffusECI_fold1.yaml):
