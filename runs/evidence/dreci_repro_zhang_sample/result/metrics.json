@@ -1,0 +1,14 @@
+{
+  "sample_start": 1,
+  "sample_end": 200,
+  "batch_size_requested": 10,
+  "elapsed_seconds": 10191.79,
+  "explorer_samples": 200,
+  "selected_samples": 150,
+  "mediator_samples": 150,
+  "reasoner_samples": 149,
+  "api_calls_reported": "899",
+  "cache_hits_reported": "0",
+  "input_tokens_reported": "412157",
+  "output_tokens_reported": "164179"
+}
