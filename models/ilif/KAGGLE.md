@@ -135,7 +135,7 @@ nghiệm mới trước khi đủ kết quả và validator pass.
 
 Dùng `kaggle_reproduce_exist.ipynb` trong checkout `ECI_NLP-ilif-exist`.
 Commit/push source task trước khi chạy; notebook mặc định clone nhánh
-`tv2/ilif-existence-control` (đổi `SOURCE_BRANCH` nếu dùng nhánh khác).
+`tv2/w3-ilif-repro-exist` (đổi `SOURCE_BRANCH` nếu dùng nhánh khác).
 Secrets giống phần 1 ở trên. Bật Internet và T4×2; notebook chỉ dùng GPU 0 để
 không đổi thiết lập reproduce. Không dùng notebook manifest cho thí nghiệm này.
 
