@@ -135,3 +135,23 @@ zero binary-label/type differences; 2,867 reversed pairs. Evidence is in
   raw card, receipt, best predictions, 30 metric, audit và checksum được giữ.
   Binary checkpoint và dự đoán các epoch khác nằm trong snapshot Drive.
 - Không sửa upstream hoặc chạy lại train/inference; nghiệm thu dự đoán run TV2.
+
+## W3-TV2-06 — chuẩn bị Kaggle fold 2–5
+
+- Nhánh `tv2/w3-ilif-repro-folds`, kế thừa task 07; chưa có kết quả GPU mới.
+- Hai notebook exist/ hai lớp và Direction ba lớp chạy liền fold 2–5, không dừng
+  kiểm tra sau epoch 1; giữ pinned environment, seed 209, 30 epoch và GPU 0.
+- `audit_reproduce_exist.py`: kiểm gate fold 1 như trước, mở rộng native KFold cho
+  fold 2–5 và so split exist/default; xử lý đúng fold không đều 47/47/47/46/46.
+- `run_reproduce.py`: cho phép exist fold 2–5, truyền đúng fold vào preflight;
+  mọi hyperparameter model/train khác giữ nguyên, không sửa upstream.
+- `colab_durable.py`: chọn folder/worker theo fold, kiểm fold/variant khi restore;
+  thêm giới hạn thời gian tùy chọn. Mặc định Colab fold 1 vẫn giữ như cũ.
+- `kaggle_reproduce.py` (tự viết): queue 30 epoch/fold, restore và bỏ qua train fold
+  hoàn tất, scorer độc lập, kiểm equality metric hai lớp và xuất card/text evidence.
+- `stream_command.py`: timeout tùy chọn dừng cả process group; task 06 đặt hạn
+  3 giờ/fold theo sprint, dừng queue và báo TV4 khi vượt.
+- `verify_reproduce_evidence.py`: chấm/kiểm được raw card và prediction identity
+  fold 1–5, dựng đúng KFold theo fold; không nới hash hoặc coverage.
+- `test_reproduce_fold_queue.py`: kiểm split đủ phủ pool một lần, routing và queue
+  hai variant, skip fold hoàn tất, dừng khi lỗi/timeout, notebook không output.
