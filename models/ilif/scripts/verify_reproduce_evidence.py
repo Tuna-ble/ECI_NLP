@@ -9,8 +9,9 @@ import json
 from pathlib import Path
 
 from models.ilif.scripts.inspect_pickles import MetadataUnpickler
-from models.ilif.scripts.prepare_data import HASHES, variant_hashes
+from models.ilif.scripts.prepare_data import variant_hashes
 from models.ilif.scripts.score_reproduce import score_run
+from models.ilif.adapters.merge_labels import evaluate
 
 
 def sha256(path):
@@ -72,6 +73,7 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
     for epoch in range(1, 31):
         path = directory / ('test_epoch{}.jsonl'.format(epoch))
         seen = set()
+        rows = []
         for line in path.read_text(encoding='utf-8').splitlines():
             row = json.loads(line)
             key = (row['doc_id'], row['node1'], row['node2'])
@@ -82,8 +84,12 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
             if type(row['pred']) is not int or row['pred'] not in range(classes):
                 raise ValueError('Invalid raw prediction')
             seen.add(key)
+            rows.append(row)
             if epoch == card['best_epoch']:
                 confusion[(row['gold'], row['pred'])] += 1
+        recorded_epoch = json.loads((directory / ('epoch{}.metrics.json'.format(epoch))).read_text())
+        if evaluate(rows) != recorded_epoch['test']:
+            raise ValueError('Recomputed epoch metrics mismatch at epoch {}'.format(epoch))
         if seen != set(expected):
             raise ValueError('Incomplete test coverage at epoch {}'.format(epoch))
     if sha256(directory / 'test_best.jsonl') != sha256(
@@ -103,7 +109,7 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
         raise ValueError('Receipt metrics differ from snapshot')
     return dict(score=score, checks=dict(archive_sha256=receipt['snapshot']['sha256'],
                 archive_bytes=archive_path.stat().st_size, source_files=len(card['source_sha256']),
-                pinned_pickles=2, epochs_candidate_gold_verified=30,
+                pinned_pickles=2, epochs_candidate_gold_verified=30, epochs_metrics_recomputed=30,
                 test_pairs=len(expected), split_documents={k: len(split[k]) for k in ('train', 'dev', 'test')},
                 best_selected_by_dev=best),
                 confusion_gold_rows_pred_columns=[[confusion[(g, p)] for p in range(classes)] for g in range(classes)])

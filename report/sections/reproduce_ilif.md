@@ -8,6 +8,8 @@ Trạng thái ngày 19/11/2026: **fold 1 hoàn thành 30 epoch; đã kiểm arti
 
 Nhóm chạy **bộ pickle mặc định ba lớp** và mã tác giả tại `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`, sau đó gộp dự đoán độc lập theo quyết định sprint. Vì vậy đây là reproduce theo mã/dữ liệu gốc đã chọn, có khác biệt với cấu hình existence trong mô tả paper. Không mô tả kết quả này là tái lập nguyên vẹn mọi chi tiết Table 1.
 
+W3-TV2-07 bổ sung đối chứng train nhị phân bằng bộ `exist/` gốc; kết quả đã đo và bảng cùng fold 1 nằm ở mục 5, nguồn 2. Các mục mô tả run ba lớp trước đó vẫn chỉ áp dụng cho run ba lớp.
+
 ## 2. Thiết lập của nhóm và nguồn kiểm chứng
 
 | Hạng mục | Thiết lập / bằng chứng |
@@ -78,7 +80,21 @@ Snapshot giữ hai session trong run card: epoch 1 tại `20643d3`, sau đó res
 
 1. **Số fold và seed. [Đã kiểm giao thức; ảnh hưởng chưa đo]** Mã gốc chia KFold theo tài liệu và nhóm chọn seed 209 như README. Nhóm chỉ bắt buộc một fold; chưa có nhiều seed/fold để định lượng bất định. Không tự đổi split sang theo topic cho bước reproduce.
 
-2. **Ba lớp khi train rồi gộp existence. [Đã kiểm khác thiết lập; ảnh hưởng chưa đo]** Nhóm giữ bộ mặc định ba lớp theo sprint. Kết quả hậu kiểm không tự động tương đương một lần train nhị phân. Không dùng việc phát hiện khác biệt để thay cấu hình của run đang chạy; ghi rõ khi đặt cạnh mốc công bố.
+2. **Ba lớp khi train rồi gộp existence. [Đã đo — W3-TV2-07]** Đối chứng dùng nguyên pickle tác giả `data/database/exist/` (nhãn 0/1), `--no_of_classes 2`, giữ seed, fold, cấu hình README và chọn checkpoint theo dev.
+
+| Thiết lập | Epoch chọn theo dev | Intra F1 (%) | Inter F1 (%) | Intra+Inter F1 (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Công bố Existence, trung bình 5 fold | — | 71.20 | 59.10 | 62.50 |
+| 3 lớp rồi gộp, fold 1 | 22 | 64.00 | 39.76 | 46.79 |
+| 2 lớp, bộ exist/, fold 1 | 23 | 72.88 | 53.86 | 59.26 |
+| Chênh 2 lớp − 3 lớp (điểm F1) | — | +8.88 | +14.10 | +12.47 |
+| Chênh 2 lớp − công bố (điểm F1) | — | +1.68 | -5.24 | -3.24 |
+
+Split native KFold seed 209 trùng tài liệu và thứ tự fold 1 mặc định: 186 train / 47 test / 25 dev. So 70579 cặp không thứ tự: thêm 0, thiếu 0, khác nhãn nhị phân 0, khác loại cặp 0; 2867 cặp đảo thứ tự. Bộ exist/ giữ nguyên thứ tự cặp của tác giả, không sắp xếp lại đầu vào.
+
+Đã kiểm đủ 30 epoch, 10319 cặp test mỗi epoch; gold/pred chỉ thuộc 0/1. Existence và metric upstream trùng trên cả ba phạm vi. Best dev F1 = 47.47%, test all P/R/F1 = 59.22/59.29/59.26%. Kết quả cho thấy khác thiết lập train 3 lớp rồi gộp và train trực tiếp bộ exist/ giải thích một phần chênh lệch trên fold 1. Đây là một fold, không phải trung bình 5 fold; khác số lớp và thứ tự đầu cặp thay đổi đồng thời, hai run chạy trên hai phiên/môi trường GPU, nên không quy toàn bộ mức tăng riêng cho số lớp.
+
+Nguồn: [run card](../../runs/ilif_repro_exist_fold1.yaml), [scorer độc lập](../../runs/evidence/ilif_repro_exist_fold1/existence_verified.json), [audit](../../runs/evidence/ilif_repro_exist_fold1/audit.json), [split/cặp/nhãn](../../runs/evidence/ilif_repro_exist_fold1/preflight.json). Bảng và số trong mục này sinh bởi `models.ilif.scripts.summarize_reproduce_exist`; lệnh tái sinh nằm trong README evidence.
 
 3. **Metric upstream phụ thuộc gold/chiều. [Đã kiểm code, unit test và raw test]** `utils.py:56–73` không gộp gold/pred độc lập. Unit test đối chiếu đủ 9 tổ hợp lớp. Trên checkpoint epoch 22, 20 cặp đúng existence nhưng sai chiều làm F1 all thay đổi từ 44.90% thành 46.79% khi gộp độc lập. Đây là khác cách tính, không phải bằng chứng mô hình học tốt hơn.
 
@@ -92,7 +108,7 @@ Snapshot giữ hai session trong run card: epoch 1 tại `20643d3`, sau đó res
 
 8. **Checkpoint và resume. [Đã kiểm cơ chế CPU; có artifact GPU sau resume]** CPU test có dropout khớp từng tensor khi khôi phục model/optimizer/scheduler/RNG. Run T4 tiếp tục từ epoch 1 và có dự đoán/metrics đủ epoch 1–30; snapshot cuối chứa last và best. Không khẳng định run GPU resume trùng bit với một run liên tục khi chưa có đối chứng. Best weights đã được nạp strict để suy luận dev bổ sung trên CPU; chưa có lần inference GPU độc lập trong audit này.
 
-Đã quan sát chênh lệch all **−15.71 điểm F1** với mốc paper và chênh lệch do hai cách tính metric **+1.89 điểm F1** trên cùng dự đoán. Chưa có ablation để phân bổ phần chênh với paper cho từng nguyên nhân còn lại; giữ các giả thuyết tách khỏi kết luận thực nghiệm.
+Đã quan sát chênh lệch all **−15.71 điểm F1** với mốc paper và chênh lệch do hai cách tính metric **+1.89 điểm F1** trên cùng dự đoán. W3-TV2-07 đã đo đối chứng bộ exist/ hai lớp trên cùng fold ở nguồn 2. Các nguyên nhân khác vẫn chưa có ablation để phân bổ phần chênh với paper; giữ các giả thuyết tách khỏi kết luận thực nghiệm.
 
 ## 6. Artifact đã nghiệm thu và tái kiểm
 

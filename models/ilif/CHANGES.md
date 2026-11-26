@@ -122,3 +122,16 @@ Sửa hash vendor sau rebase thành `5cce8e6`; bỏ trạng thái Git trước k
 Local preflight: train/test/dev = 186/47/25; 70,579 pairs, zero added/missing,
 zero binary-label/type differences; 2,867 reversed pairs. Evidence is in
 `runs/evidence/ilif_repro_exist_fold1/preflight.json`. Training has not been run.
+
+### W3-TV2-07 — nghiệm thu run Kaggle
+
+- Đã tải snapshot epoch 30, kiểm SHA256/MD5/size, 12 hash source và hai hash pickle
+  exist/; xác nhận native split khớp fold 1 mặc định.
+- `verify_reproduce_evidence.py` bổ sung tính lại metric từ raw predictions của
+  từng epoch, ngoài kiểm đầy đủ candidate/gold và chọn checkpoint theo dev.
+- `summarize_reproduce_exist.py` sinh bảng cùng fold 1 từ run card và scorer đã
+  kiểm chứng, đưa vào mục 5 nguồn 2; không nhập tay số bảng.
+- Run card `runs/ilif_repro_exist_fold1.yaml` và text evidence đã được bàn giao;
+  raw card, receipt, best predictions, 30 metric, audit và checksum được giữ.
+  Binary checkpoint và dự đoán các epoch khác nằm trong snapshot Drive.
+- Không sửa upstream hoặc chạy lại train/inference; nghiệm thu dự đoán run TV2.
