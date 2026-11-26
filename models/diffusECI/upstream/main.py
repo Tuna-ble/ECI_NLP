@@ -169,7 +169,7 @@ def run(trial: optuna.trial.Trial = None, args = None):
             # patch P5: an early stop is an error, not a pause: test as upstream does, then exit 4 at the end
             low_f1 = getattr(model, 'low_f1_stop', None)
             if low_f1 is not None:
-                early_stops.append((i, *low_f1))
+                early_stops.append((i, *low_f1, model.val_result[-1]))   # PATCH(TV1): P5, best dev F1 before the stop (TV4 2026-11-26)
             elif budget_callback is not None and budget_callback.stopped:
                 print(f"[resume] PAUSED at epoch {trainer.current_epoch}/{trainer.max_epochs}: "
                       f"rerun the same command (same run dir) to continue")
@@ -249,9 +249,12 @@ def run(trial: optuna.trial.Trial = None, args = None):
         f.write(f"{'--'*10} \n")
 
     if early_stops:   # patch P5
-        for fold, epoch, dev_f1 in early_stops:
+        for fold, epoch, dev_f1, best_f1 in early_stops:
+            # PATCH(TV1): P5, TV4 2026-11-26: usable when a checkpoint before the stop has dev F1 >= 0.1
+            usable = (f"the result above uses the best checkpoint (dev F1 {best_f1:.4f}) and is usable"
+                      if best_f1 >= 0.1 else "no checkpoint reached dev F1 0.1: the result above is not usable")
             print(f"[early_stop] fold {fold}: dev F1 {dev_f1:.4f} < 0.1 at epoch {epoch}, "
-                  f"training stopped by the upstream rule (trainer.py); the result above is not usable")
+                  f"training stopped by the upstream rule (trainer.py); {usable}")
         sys.exit(4)
     return f1
 
