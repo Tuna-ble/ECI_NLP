@@ -130,3 +130,22 @@ archive SHA256/MD5/size khớp receipt; raw probabilities/contract/metrics/split
 `report/tables/ilif_manifest.md`. Chuyển sang GPU khác T4 mới được kiểm bằng
 mock/local tests, không tuyên bố có thực nghiệm trên GPU khác. Không mở PR thực
 nghiệm mới trước khi đủ kết quả và validator pass.
+
+## W3-TV2-07: reproduce original exist/ fold 1
+
+Dùng `kaggle_reproduce_exist.ipynb` trong checkout `ECI_NLP-ilif-exist`.
+Commit/push source task trước khi chạy; notebook mặc định clone nhánh
+`tv2/ilif-existence-control` (đổi `SOURCE_BRANCH` nếu dùng nhánh khác).
+Secrets giống phần 1 ở trên. Bật Internet và T4×2; notebook chỉ dùng GPU 0 để
+không đổi thiết lập reproduce. Không dùng notebook manifest cho thí nghiệm này.
+
+Chạy lần lượt các ô 1–4. Ô 3 tải riêng default và exist/ từ commit tác giả đã ghim,
+kiểm hash, KFold seed 209 và tập cặp/nhãn. Split không trùng thì dừng báo TV4;
+không ánh xạ lại chỉ số. Ô 4 mặc định dừng sau epoch 1 đã DURABLE; đổi
+`CHECK_RESUME_FIRST=False` rồi chạy lại để train đủ 30 epoch. Khi mất phiên, chạy
+lại cùng source và run name `repro_exist_fold1_seed209` để restore từ Drive TV2.
+
+Ô 5 chấm bằng scorer độc lập, kiểm existence bằng metric upstream, xuất evidence
+và card đúng tên vào `/kaggle/working/ilif_repro_exist_fold1/`. Snapshot Drive chứa
+last/best checkpoint; tên card nội bộ vẫn là `ilif_repro_fold1.yaml` để tương thích
+supervisor. Chỉ điền bảng báo cáo sau khi đủ 30 epoch và kiểm chứng kết quả.

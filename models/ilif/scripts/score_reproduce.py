@@ -19,6 +19,10 @@ def score_run(directory, allow_partial=False):
     rows = [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
     if not rows:
         raise ValueError('Empty predictions')
+    if card.get('data_variant') == 'exist' and any(
+            type(r.get(k)) is not int or r[k] not in (0, 1)
+            for r in rows for k in ('gold', 'pred')):
+        raise ValueError('Author exist run must contain binary gold/pred only')
     seen = set()
     for row in rows:
         if row['epoch'] != card['best_epoch'] or row['fold'] != card['fold'] or row['model'] != 'ilif':

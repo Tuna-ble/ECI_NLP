@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 from models.ilif.scripts.inspect_pickles import MetadataUnpickler
-from models.ilif.scripts.prepare_data import HASHES
+from models.ilif.scripts.prepare_data import HASHES, variant_hashes
 from models.ilif.scripts.score_reproduce import score_run
 
 
@@ -37,11 +37,13 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
     for name, expected in card['source_sha256'].items():
         if sha256(root / name) != expected:
             raise ValueError('Training source mismatch: ' + name)
+    hashes = variant_hashes(card.get('data_variant', 'default'))
+    classes = 2 if card.get('data_variant') == 'exist' else 3
     pools = {}
     for split in ('train', 'dev'):
         name = 'EventStoryLine_bert_intra_and_inter_' + split + '_features.pkl'
         path = pickle_dir / name
-        if sha256(path) != HASHES[name] or HASHES[name] != card['data_sha256'][split]:
+        if sha256(path) != hashes[name] or hashes[name] != card['data_sha256'][split]:
             raise ValueError('Pickle hash mismatch: ' + name)
         with path.open('rb') as handle:
             pools[split] = MetadataUnpickler(handle).load()
@@ -77,7 +79,7 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
                 raise ValueError('Candidate/gold mismatch at epoch {}'.format(epoch))
             if row['epoch'] != epoch or row['fold'] != 1 or row['model'] != 'ilif':
                 raise ValueError('Prediction identity mismatch')
-            if type(row['pred']) is not int or row['pred'] not in (0, 1, 2):
+            if type(row['pred']) is not int or row['pred'] not in range(classes):
                 raise ValueError('Invalid raw prediction')
             seen.add(key)
             if epoch == card['best_epoch']:
@@ -104,7 +106,7 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
                 pinned_pickles=2, epochs_candidate_gold_verified=30,
                 test_pairs=len(expected), split_documents={k: len(split[k]) for k in ('train', 'dev', 'test')},
                 best_selected_by_dev=best),
-                confusion_gold_rows_pred_columns=[[confusion[(g, p)] for p in range(3)] for g in range(3)])
+                confusion_gold_rows_pred_columns=[[confusion[(g, p)] for p in range(classes)] for g in range(classes)])
 
 
 def main():
