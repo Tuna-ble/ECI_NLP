@@ -1,0 +1,44 @@
+=== session 1 ===
+mode: intra_inter
+data: manifest1.0_fold5 (/tmp/ECI_NLP/data/manifest)
+model: roberta-base
+n_fold: 1
+repo_commit: f12eaf39aedfa1082425344e21e603a021b91d53
+start: 2026-11-24T18:16:21+00:00
+hp: --num_epochs 30 --encoder_warm_up 5 --block_type in-context --diff_depth 2 --diff_lr 5e-5 --encoder_lr 3e-6 --head_lr 5e-5 --diffusion_train_step 1000 --diffusion_inference_step 100
+extra_args: --batch_size 16 --gradient_accumulation_steps 1
+cuda_visible_devices: all
+Tesla T4, 15360 MiB, 580.178.04
+Tesla T4, 15360 MiB, 580.178.04
+time_budget_min: 600
+end: 2026-11-25T03:59:22+00:00
+exit_status: 3
+wall_time_min: 583
+peak_vram_mib: 8039
+peak_ram_mib: 6052
+checkpoints:
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=26-hp_metric=0.43.ckpt 674219273 bytes
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt 1847982215 bytes
+disk_free: 13G of 20G
+=== session 2 ===
+mode: intra_inter
+data: manifest1.0_fold5 (/tmp/ECI_NLP/data/manifest)
+model: roberta-base
+n_fold: 1
+repo_commit: f12eaf39aedfa1082425344e21e603a021b91d53
+start: 2026-11-25T09:23:42+00:00
+hp: --num_epochs 30 --encoder_warm_up 5 --block_type in-context --diff_depth 2 --diff_lr 5e-5 --encoder_lr 3e-6 --head_lr 5e-5 --diffusion_train_step 1000 --diffusion_inference_step 100
+extra_args: --batch_size 16 --gradient_accumulation_steps 1
+cuda_visible_devices: all
+Tesla T4, 15360 MiB, 580.178.04
+Tesla T4, 15360 MiB, 580.178.04
+time_budget_min: 600
+end: 2026-11-25T10:31:46+00:00
+exit_status: 0
+wall_time_min: 68
+peak_vram_mib: 8831
+peak_ram_mib: 7315
+checkpoints:
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=26-hp_metric=0.43.ckpt 674219273 bytes
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt 1847984903 bytes
+disk_free: 13G of 20G
