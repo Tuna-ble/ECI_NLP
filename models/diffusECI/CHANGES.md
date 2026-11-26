@@ -10,7 +10,7 @@ Mỗi thay đổi trong `upstream/` là một commit riêng `patch(diffusECI): .
 |------|----------------------------|-------|-------|--------|
 | `upstream/diffus_ie/data_modules/data_reader.py` | sửa | P1: đường dẫn ESC và cache trankit đọc từ env, trankit tạo khi cần, có thể bỏ qua | chạy trên Colab/Kaggle, tránh lỗi trankit | `c832ff1` |
 | `upstream/diffus_ie/data_modules/data_preparer.py` | sửa | P1: đường dẫn ESC từ env; P3: `sorted()` danh sách file, in `dev_md5` | P3: fold giống nhau trên mọi máy | `c832ff1`, `4e41131` |
-| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint tốt nhất chỉ lưu trọng số; P4: `last.ckpt` mỗi epoch, tự resume, dừng theo `DIFFUSECI_TIME_BUDGET_MIN`; P5: dừng sớm vì dev F1 < 0,1 thoát mã 4 | P2: hết RAM (exit 137) khi chuyển sang test; P4: 1 fold dài hơn một phiên 12 giờ; P5: run sập vẫn báo thành công | `24ec37a`, `7dc700c`, `6537e07`, `52c49fa` |
+| `upstream/main.py` | sửa | P2: giải phóng RAM trước test, checkpoint tốt nhất chỉ lưu trọng số; P4: `last.ckpt` mỗi epoch, tự resume, dừng theo `DIFFUSECI_TIME_BUDGET_MIN`; P5: dừng sớm vì dev F1 < 0,1 thoát mã 4, dòng `[early_stop]` báo kết quả dùng được khi checkpoint tốt nhất có dev F1 ≥ 0,1 (26/11) | P2: hết RAM (exit 137) khi chuyển sang test; P4: 1 fold dài hơn một phiên 12 giờ; P5: run sập vẫn báo thành công; 26/11: TV4 chốt dùng checkpoint trước khi sập (fold 4) | `24ec37a`, `7dc700c`, `6537e07`, `52c49fa` |
 | `upstream/diffus_ie/models/trainer.py` | sửa | P4: lưu/nạp `val_result` trong checkpoint; P5: ghi `low_f1_stop` khi luật F1 < 0,1 dừng train | P4: giữ F1 dev tốt nhất qua các phiên; P5: phân biệt dừng sớm với PAUSED | `6537e07`, `52c49fa` |
 | `SOURCE.md`, `CHANGES.md`, `NOTES.md`, `SETUP.md` | tự viết | nguồn mã, danh sách sửa, ghi chú đọc code, hướng dẫn dựng env | W1-TV1-01/02/04 | `52584bb`, `c832ff1`, `cf60d1f`, `18bae24` |
 | `colab_run.ipynb` | tự viết | notebook: mount Drive, clone, cài env, gọi script | W1-TV1-02 | `18bae24` |
@@ -121,3 +121,13 @@ Chi tiết từng patch ở các mục dưới.
 **Ảnh hưởng tới kết quả:** không. Luật dừng, việc chọn checkpoint, test và `result_*.log` giữ nguyên như mã gốc; chỉ khác mã thoát và một dòng log. (Tên P5 trước đây dự phòng cho biến môi trường `num_workers`; phép đo song song 21/11 cho thấy không cần, NOTES.md mục 12.)
 
 **Kiểm tra:** `scripts/test_resume_toy.py` với `TOY_F1_SEQ=0.30,0.05`: mô hình đồ chơi áp cùng luật, epoch 1 có F1 0,05 → dừng, test vẫn chạy, mã thoát 4; có thêm `DIFFUSECI_TIME_BUDGET_MIN` dừng cùng epoch thì vẫn là 4, không phải 3. Chuỗi mặc định (không có epoch < 0,1) vẫn cho kết quả P4 như cũ.
+
+**Sửa đổi 26/11 (TV4 chốt sau DiffusECI-base fold 4):** mã 4 chỉ có nghĩa là run **không dùng được** khi không có checkpoint nào đạt dev F1 ≥ 0,1, tức là run sập ngay từ đầu. Mã gốc không bỏ run bị dừng sớm: sau `trainer.fit` nó vẫn nạp `checkpoint_callback.best_model_path` rồi test (`main.py`, đoạn `if args.testing`). Vì vậy, nếu trước khi sập đã có checkpoint tốt, run dùng checkpoint đó như mã gốc sẽ báo, và run card ghi rõ epoch dừng, epoch tốt nhất và số epoch thực train (ít hơn 35). Luật này áp dụng chung cho DiffusECI và RoBERTa-base.
+
+| Sửa | Tác dụng |
+|---|---|
+| `main.py`: `early_stops` lưu thêm dev F1 tốt nhất (`model.val_result`); dòng `[early_stop]` cuối run báo kết quả dùng được hay không theo ngưỡng 0,1. Mã thoát vẫn là 4 | log nói đúng trạng thái run; `run_fold.sh` vẫn từ chối resume |
+| `scripts/run_fold.sh`: chú thích mã thoát và dòng báo exit 4 theo luật mới | |
+| `colab_run.ipynb`: mục 5 và `EXIT_MEANING` mô tả lại mã 4; mục 7 có `usable_after_early_stop()` đọc dòng `Best result is updated` cuối cùng của `train.log`, chạy dự đoán trên checkpoint tốt nhất khi dev F1 ≥ 0,1 và chỉ có một checkpoint không phải `last.ckpt`; ô cuối chỉ báo lỗi phiên khi mã 4 không có checkpoint dùng được | fold 4 dự đoán trong cùng phiên với session 2 của fold 3: `run_fold.sh` từ chối train lại (mã 4, không ghi gì vào run dir), mục 7 dự đoán trên `epoch=10` |
+
+**Ảnh hưởng tới kết quả:** không đổi cách chọn checkpoint hay cách test; chỉ đổi cách diễn giải mã 4 và việc mục 7 có chạy hay không. Trường hợp áp dụng đầu tiên: DiffusECI-base fold 4 (session 1 ngày 25/11, commit `a8cc94e`), dừng ở epoch 15 (dev F1 0,0910), checkpoint tốt nhất epoch 10 (dev F1 0,3716).

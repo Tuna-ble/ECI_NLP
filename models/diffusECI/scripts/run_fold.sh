@@ -18,8 +18,9 @@
 #   HF_CACHE       HuggingFace model cache, local disk  (default: /content/hf_cache)
 #   DIFFUSECI_TIME_BUDGET_MIN  stop at an epoch boundary before this many minutes, exit 3
 #                  (rerun with the same RUN_TAG continues from last.ckpt)    (default: no limit)
-# Exit status: 0 finished, 3 PAUSED by the time budget (resume), 4 ERROR early stop dev F1 < 0.1 (patch P5,
-#   not resumable), 5 run dir exists with other hyper-parameters (not resumed), other = crash.
+# Exit status: 0 finished, 3 PAUSED by the time budget (resume), 4 early stop dev F1 < 0.1 (patch P5,
+#   not resumable; usable only if a checkpoint before the stop has dev F1 >= 0.1, then predict_fold.sh uses it,
+#   TV4 2026-11-26), 5 run dir exists with other hyper-parameters (not resumed), other = crash.
 #   LOAD_CKPT      test only: evaluate this .ckpt on the test topics, no training (default: unset)
 #   MANIFEST_DIR   setting "manifest": read documents/pairs/splits from this folder through
 #                  adapters/from_manifest.py instead of ESC (ESC_DIR not needed)       (default: unset)
@@ -190,6 +191,6 @@ echo "[run_fold] run dir: $RUN_DIR"
 if [ "$STATUS" = 3 ]; then
   echo "[run_fold] PAUSED by time budget: run again with the same RUN_TAG to continue"
 elif [ "$STATUS" = 4 ]; then
-  echo "[run_fold] ERROR: EARLY STOP, dev F1 < 0.1 (upstream rule). The run is not usable; see [early_stop] in train.log"
+  echo "[run_fold] EARLY STOP, dev F1 < 0.1 (upstream rule), not resumable. Usable only if the best checkpoint has dev F1 >= 0.1; see [early_stop] in train.log"
 fi
 exit "$STATUS"
