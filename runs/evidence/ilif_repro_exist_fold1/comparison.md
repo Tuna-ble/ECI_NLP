@@ -1,4 +1,4 @@
-2. **Ba lớp khi train rồi gộp existence. [Đã đo — W3-TV2-07]** Đối chứng dùng nguyên pickle tác giả `data/database/exist/` (nhãn 0/1), `--no_of_classes 2`, giữ seed, fold, cấu hình README và chọn checkpoint theo dev.
+2. **Thiết lập 3 lớp so với 2 lớp. [Đã đo — W3-TV2-07]** Đối chứng dùng nguyên pickle tác giả `data/database/exist/` (nhãn 0/1), `--no_of_classes 2`, giữ seed, fold, cấu hình README và chọn checkpoint theo dev.
 
 | Thiết lập | Epoch chọn theo dev | Intra F1 (%) | Inter F1 (%) | Intra+Inter F1 (%) |
 | --- | ---: | ---: | ---: | ---: |

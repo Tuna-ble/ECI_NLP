@@ -26,7 +26,7 @@ def summarize(default_card, binary_card, binary_score, preflight):
         if score['metrics'][k]['existence'] != score['metrics'][k]['upstream_direction_sensitive']:
             raise ValueError('Binary existence/upstream mismatch; report to TV4')
     lines = [
-        '2. **Ba lớp khi train rồi gộp existence. [Đã đo — W3-TV2-07]** '
+        '2. **Thiết lập 3 lớp so với 2 lớp. [Đã đo — W3-TV2-07]** '
         'Đối chứng dùng nguyên pickle tác giả `data/database/exist/` (nhãn 0/1), '
         '`--no_of_classes 2`, giữ seed, fold, cấu hình README và chọn checkpoint theo dev.',
         '',
@@ -65,6 +65,45 @@ def summarize(default_card, binary_card, binary_score, preflight):
     return '\n'.join(lines).rstrip() + '\n'
 
 
+def results_section(default_card, binary_card, binary_score):
+    old = json.loads(Path(default_card).read_text())
+    new = json.loads(Path(binary_card).read_text())
+    score = json.loads(Path(binary_score).read_text())
+    scopes = ('intra', 'inter', 'all')
+
+    def row(label, values):
+        return '| ' + label + ' | ' + ' | '.join('{:.2f}'.format(v) for v in values) + ' |'
+
+    direction = [old['results']['test'][k]['upstream_direction_sensitive']['f1'] * 100 for k in scopes]
+    existence = [score['metrics'][k]['existence']['f1'] * 100 for k in scopes]
+    merged = [old['results']['test'][k]['existence']['f1'] * 100 for k in scopes]
+    command = '`python3 -m models.ilif.scripts.summarize_reproduce_exist`'
+    return '\n'.join([
+        '## 3. Kết quả reproduce (F1, %)', '',
+        '### Causality Direction — train 3 lớp', '',
+        '| Nguồn / thiết lập | Intra | Inter | Intra+Inter |',
+        '| --- | ---: | ---: | ---: |',
+        row('Công bố Direction, trung bình 5 fold', (60.0, 42.8, 47.8)),
+        row('3 lớp, fold 1, metric upstream nhạy chiều', direction), '',
+        'Lệnh sinh bảng: ' + command + '. Nguồn: `runs/ilif_repro_fold1.yaml` '
+        'và scorer độc lập của run ba lớp. Test checkpoint epoch {} được chọn theo dev; '
+        'không so metric Direction với số công bố Existence.'.format(old['best_epoch']), '',
+        '### Causality Existence — train 2 lớp trên bộ exist/', '',
+        '| Nguồn / thiết lập | Intra | Inter | Intra+Inter |',
+        '| --- | ---: | ---: | ---: |',
+        row('Công bố Existence, trung bình 5 fold', (71.2, 59.1, 62.5)),
+        row('2 lớp exist/, fold 1 — kết quả chính', existence),
+        row('3 lớp rồi gộp, fold 1 — khác thiết lập, chỉ tham khảo', merged), '',
+        'Lệnh sinh bảng: ' + command + '. Nguồn: `runs/ilif_repro_exist_fold1.yaml` '
+        'và `runs/evidence/ilif_repro_exist_fold1/existence_verified.json`; dòng tham khảo '
+        'lấy từ run card ba lớp. Cả hai run đủ 30 epoch, chọn checkpoint theo dev topic 37/41: '
+        'epoch {} cho ba lớp, epoch {} cho hai lớp. Existence hai lớp trùng metric upstream. '
+        'Số công bố là trung bình 5 fold; kết quả nhóm ở đây chỉ là fold 1, '
+        'không phải micro qua 5 fold và không dùng để kết luận độ biến thiên qua fold.'.format(
+            old['best_epoch'], new['best_epoch']), '',
+    ]) + '\n'
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--default-card', type=Path, default=Path('runs/ilif_repro_fold1.yaml'))
@@ -75,9 +114,16 @@ def main():
     text = summarize(args.default_card, args.binary_card, args.evidence / 'existence_verified.json', args.evidence / 'preflight.json')
     (args.evidence / 'comparison.md').write_text(text)
     report = args.report.read_text()
-    start = report.index('2. **Ba lớp khi train rồi gộp existence.')
+    heading = '2. **Thiết lập 3 lớp so với 2 lớp.'
+    if heading not in report:
+        heading = '2. **Ba lớp khi train rồi gộp existence.'
+    start = report.index(heading)
     end = report.index('3. **Metric upstream', start)
-    args.report.write_text(report[:start] + text + '\n' + report[end:])
+    report = report[:start] + text + '\n' + report[end:]
+    start = report.index('## 3. Kết quả reproduce')
+    end = report.index('### Dev existence bổ sung', start)
+    report = report[:start] + results_section(args.default_card, args.binary_card, args.evidence / 'existence_verified.json') + '\n' + report[end:]
+    args.report.write_text(report)
 
 
 if __name__ == '__main__':
