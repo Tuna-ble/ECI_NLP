@@ -1,0 +1,109 @@
+{
+  "status": "preprocessing_only_no_training",
+  "folds": {
+    "1": {
+      "train": {
+        "documents": 181,
+        "pairs": 45017,
+        "positive": 4431
+      },
+      "dev": {
+        "documents": 25,
+        "pairs": 8947,
+        "positive": 708
+      },
+      "test": {
+        "documents": 52,
+        "pairs": 12685,
+        "positive": 1145
+      }
+    },
+    "2": {
+      "train": {
+        "documents": 189,
+        "pairs": 47143,
+        "positive": 4470
+      },
+      "dev": {
+        "documents": 25,
+        "pairs": 8947,
+        "positive": 708
+      },
+      "test": {
+        "documents": 44,
+        "pairs": 10559,
+        "positive": 1106
+      }
+    },
+    "3": {
+      "train": {
+        "documents": 189,
+        "pairs": 50854,
+        "positive": 4393
+      },
+      "dev": {
+        "documents": 25,
+        "pairs": 8947,
+        "positive": 708
+      },
+      "test": {
+        "documents": 44,
+        "pairs": 6848,
+        "positive": 1183
+      }
+    },
+    "4": {
+      "train": {
+        "documents": 186,
+        "pairs": 52219,
+        "positive": 4546
+      },
+      "dev": {
+        "documents": 25,
+        "pairs": 8947,
+        "positive": 708
+      },
+      "test": {
+        "documents": 47,
+        "pairs": 5483,
+        "positive": 1030
+      }
+    },
+    "5": {
+      "train": {
+        "documents": 187,
+        "pairs": 35575,
+        "positive": 4464
+      },
+      "dev": {
+        "documents": 25,
+        "pairs": 8947,
+        "positive": 708
+      },
+      "test": {
+        "documents": 46,
+        "pairs": 22127,
+        "positive": 1112
+      }
+    }
+  },
+  "provenance": {
+    "manifest_sha256": {
+      "documents.jsonl": "edade7c4ee16be64c760fc6aa74b0b9d9b1dfb6fdd89e538ffd50f3eff6066f1",
+      "pairs.jsonl": "fc4902665b0166bb1392b66a60a43b1cb4e121c3f0ef662f4859cc9ae83d4aba",
+      "splits.json": "710fff32e474c224690b228cd9fcc699e648e505e2b12f658caf8bb6eaa3dbaa"
+    },
+    "features_sha256": "f3b794861cc5a2ed883f051cb300551036ff806b037e376e03d029514cc6749d",
+    "features_content_sha256": "940f4aa19b54adaf57dfcb7ed38ccd2fd8f1b39f8f6370f0dff43e69221f282c",
+    "event_map_sha256": "a570f62749460d2550a59d8d3b0543497a2a47c98eea62a63c89f22e8a1c5d75",
+    "tokenizer": "bert-base-uncased",
+    "vocab_sha256": "f21ba7d9e039a58203c4dcbab3b89aacd44946d8dba15c12b61666cf93b786c1",
+    "max_length": 105,
+    "labels": {
+      "NONE": 0,
+      "causal": 1
+    },
+    "documents": 258,
+    "pairs": 66649
+  }
+}

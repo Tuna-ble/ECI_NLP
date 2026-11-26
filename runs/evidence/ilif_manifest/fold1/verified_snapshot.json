@@ -1,0 +1,63 @@
+{
+  "fold": 1,
+  "folder_id": "1G-azStF_b0GwsOGE-DFJP-tjuCj4OUqR",
+  "receipt_id": "1NIwadxWsoIlN-p0N3pj3Z_mCPH7iKLnf",
+  "receipt_fingerprint": {
+    "sha256": "2bd8142e308edac7bd8437e5156ad3d115ca24bc3b741b4afa4a08e56a858df5",
+    "md5Checksum": "42daec073f1bda9e332b41adc7b958ef",
+    "size": "17884"
+  },
+  "snapshot": {
+    "id": "1T0_Kt7zsmGzQ8U691ZVob1pwrPy_uDHk",
+    "sha256": "ccdfcc5b76043d160d2cbe5efc7ccda1bf524ac669e3dc3abb110a81e67336eb",
+    "md5Checksum": "50d21965fef850ca7132421db6b5bd5c",
+    "size": "1851770880"
+  },
+  "verified_fingerprint": {
+    "sha256": "ccdfcc5b76043d160d2cbe5efc7ccda1bf524ac669e3dc3abb110a81e67336eb",
+    "md5Checksum": "50d21965fef850ca7132421db6b5bd5c",
+    "size": "1851770880"
+  },
+  "artifacts": {
+    "dev_best.jsonl": {
+      "size": 1760291,
+      "sha256": "bd1fba4967f09dc6af2a329775a3648911edea7ff44675d14f5c83edb66e7add"
+    },
+    "evaluation.json": {
+      "size": 1304,
+      "sha256": "be671d71568193b626b4123f314ccc08d771280aee6396c707fe7315035a62ef"
+    },
+    "fold1.jsonl": {
+      "size": 2140128,
+      "sha256": "49d2cdf141a143b8ca8fb432436d86bfba24864aafb04d554c931113ac41a0a4"
+    },
+    "ilif_fold1.yaml": {
+      "size": 14845,
+      "sha256": "553e6ff613f870226842ddcff9b26497c5fe80ec8264cbd468554346674dd2ae"
+    },
+    "llm_subset.jsonl": {
+      "size": 2140128,
+      "sha256": "49d2cdf141a143b8ca8fb432436d86bfba24864aafb04d554c931113ac41a0a4"
+    },
+    "metrics_best.json": {
+      "size": 1412,
+      "sha256": "bd53a8b106e154a371923d186c7ddf2c7cfd2961291c8dd3311285513159974d"
+    },
+    "run.log": {
+      "size": 352659,
+      "sha256": "8b46b4a55979a12e6b4f666f6bfa7c98c50edd765ee31871d4a69005066b6b97"
+    },
+    "split_documents.json": {
+      "size": 4943,
+      "sha256": "1f5a96d9c9d021970508773a23b5511c7ae31c019713d14277892046766aa768"
+    },
+    "supervisor.log": {
+      "size": 966534,
+      "sha256": "b52b3058888a306bc9cc518eba4711008db61fb7c3a79c4cf5303c0b792ce2d2"
+    },
+    "test_best.jsonl": {
+      "size": 2480206,
+      "sha256": "3647a3946a7b63d0ba8b150f3cfa50f593a925fad44fd30ee4596d8232a04e13"
+    }
+  }
+}

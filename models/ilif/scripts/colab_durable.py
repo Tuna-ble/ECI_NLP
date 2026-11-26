@@ -80,7 +80,7 @@ class DriveStore:
             downloader = MediaIoBaseDownload(handle, request, chunksize=16 * 1024 * 1024)
             done = False
             while not done:
-                _, done = downloader.next_chunk(num_retries=3)
+                _, done = downloader.next_chunk(num_retries=7)
 
     def receipts(self):
         result, page = [], None
