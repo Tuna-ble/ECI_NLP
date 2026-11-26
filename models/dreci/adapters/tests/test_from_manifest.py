@@ -57,18 +57,39 @@ class FromManifestTest(unittest.TestCase):
         doc["events"][1]["token_start"] = 1
         doc["events"][1]["token_end"] = 1
         doc["events"][1]["sent_id"] = 1
+        doc["events"][1]["trigger"] = "same"
         pair = dict(PAIRS[0])
         result = convert_manifest([doc], [pair])[0]
         self.assertEqual(result["events"]["e1"]["flat_start"], 1)
         self.assertEqual(result["events"]["e2"]["flat_start"], 4)
 
-    def test_trigger_text_mismatch_keeps_manifest_span(self):
+    def test_trigger_text_mismatch_fails_alignment(self):
         doc = copy.deepcopy(DOCS[0])
         doc["events"][0]["trigger"] = "A phrase not present in token span"
+        with self.assertRaisesRegex(ManifestAdapterError, "trigger endpoints mismatch"):
+            convert_manifest([doc], [PAIRS[0]])
+
+    def test_discontinuous_trigger_selects_only_trigger_tokens(self):
+        doc = copy.deepcopy(DOCS[0])
+        doc["sentences"][1] = ["Beta", "a", "Gamma"]
+        doc["events"][1].update(token_start=0, token_end=2, trigger="Beta Gamma")
         converted = convert_manifest([doc], [PAIRS[0]])[0]
-        self.assertEqual(converted["events"]["e1"]["flat_start"], 1)
-        self.assertEqual(converted["events"]["e1"]["flat_end"], 1)
-        self.assertEqual(converted["events"]["e1"]["trigger"], "A phrase not present in token span")
+        event = converted["events"]["e2"]
+        self.assertEqual(event["flat_span"], [3, 4, 5])
+        self.assertEqual(event["trigger_token_indices"], [0, 2])
+        self.assertEqual(event["flat_trigger_indices"], [3, 5])
+        self.assertEqual(event["trigger_from_indices"], "Beta Gamma")
+        self.assertEqual(event["trigger_from_span"], "Beta a Gamma")
+        self.assertEqual(converted["pairs"][0]["events"][1], [3, 5])
+
+    def test_ambiguous_trigger_alignment_fails_instead_of_guessing(self):
+        doc = copy.deepcopy(DOCS[0])
+        doc["sentences"][1] = ["Alpha", "Beta", "Beta", "Gamma"]
+        doc["events"][1].update(token_start=0, token_end=3, trigger="Alpha Beta Gamma")
+        # Both interior Beta tokens can match; bounding endpoints alone do not
+        # disambiguate which source token was annotated.
+        with self.assertRaisesRegex(ManifestAdapterError, "trigger alignment ambiguous"):
+            convert_manifest([doc], [PAIRS[0]])
 
 
     def test_pair_order_fields_and_tri_label_default(self):
@@ -142,6 +163,29 @@ class FromManifestTest(unittest.TestCase):
         with self.assertRaisesRegex(ManifestAdapterError, "fold"):
             convert_manifest(DOCS, PAIRS, fold=6)
 
+
+    def test_explorer_pairs_follow_explicit_document_order(self):
+        from models.dreci.adapters.from_manifest import convert_manifest_to_explorer_pairs
+        doc_a = copy.deepcopy(DOCS[0])
+        doc_b = copy.deepcopy(DOCS[0])
+        doc_b["doc_id"] = "doc-b"
+        pair_a = dict(PAIRS[0], doc_id="doc-a")
+        pair_b = dict(PAIRS[0], doc_id="doc-b")
+        rows = convert_manifest_to_explorer_pairs([doc_a, doc_b], [pair_a, pair_b], doc_ids=["doc-b", "doc-a"])
+        self.assertEqual([row["doc_id"] for row in rows], ["doc-b", "doc-a"])
+        self.assertEqual([row["pair_id"] for row in rows], ["doc-b::e1::e2", "doc-a::e1::e2"])
+        self.assertIn("words", rows[0])
+        self.assertIn("events", rows[0])
+        self.assertNotIn("sentences", rows[0])
+        self.assertNotIn("document_events", rows[0])
+
+    def test_explorer_pairs_reject_invalid_document_selection(self):
+        from models.dreci.adapters.from_manifest import convert_manifest_to_explorer_pairs
+        with self.assertRaisesRegex(ManifestAdapterError, "unknown doc_ids"):
+            convert_manifest_to_explorer_pairs(DOCS, PAIRS, doc_ids=["missing-doc"])
+        with self.assertRaisesRegex(ManifestAdapterError, "duplicates"):
+            convert_manifest_to_explorer_pairs(DOCS, PAIRS, doc_ids=["doc-a", "doc-a"])
+
     def test_load_from_manifest_real_data_for_one_document(self):
         repo_root = Path(__file__).resolve().parents[4]
         manifest_dir = repo_root / "data" / "manifest"
@@ -151,6 +195,28 @@ class FromManifestTest(unittest.TestCase):
         self.assertEqual(converted[0]["doc_id"], first_doc_id)
         self.assertEqual(converted[0]["metadata"], {"fold": 1})
         self.assertEqual(len(converted[0]["pairs"]), sum(1 for p in manifest_io.load_pairs(str(manifest_dir)) if p["doc_id"] == first_doc_id))
+
+    def test_all_manifest_events_align_to_selected_trigger_tokens(self):
+        repo_root = Path(__file__).resolve().parents[4]
+        docs = manifest_io.load_documents(str(repo_root / "data" / "manifest"))
+        from models.dreci.adapters.from_manifest import _flatten_document
+        event_count = 0
+        discontinuous_count = 0
+        for doc in docs:
+            _sentences, words, events = _flatten_document(doc)
+            for event in events.values():
+                self.assertEqual(
+                    " ".join(words[i] for i in event["flat_trigger_indices"]),
+                    event["trigger"],
+                    msg=f"{doc['doc_id']}::{event['event_id']} trigger alignment",
+                )
+                event_count += 1
+                if len(event["flat_trigger_indices"]) < len(event["flat_span"]):
+                    discontinuous_count += 1
+        self.assertEqual(event_count, 5188)
+        self.assertEqual(discontinuous_count, 30)
+
+
 
 if __name__ == "__main__":
     unittest.main()

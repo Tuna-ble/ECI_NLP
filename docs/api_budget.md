@@ -566,16 +566,66 @@ Phiên bản manifest: `manifest-v1.0`.
 
 ## 12. DeepSeek — Zhang 200 cặp (lần chạy đã cung cấp, 24/11/2026)
 
-Đã tích hợp thống kê từ output batch DeepSeek do nhóm cung cấp. Đây là lần chạy đã thực hiện trước; trong bước tích hợp không gọi API lại.
+Đây là run đã thực hiện trước; trong bước tích hợp không gọi API lại. Token/request totals được tổng hợp từ 60 stage-summary blocks trong `runs/evidence/dreci_repro_zhang_sample_deepseek/result/run.log` (20 batch × Explorer/Mediator/Reasoner).
 
-- Model ID từ log: `deepseek-ai/DeepSeek-V4.1-Flash-1017`.
-- Mẫu: 200 cặp Zhang, seed 42 (100 intra, 100 inter).
-- Explorer chọn 135 cặp; 65 cặp không chọn.
-- Tokens metrics báo cáo: 187.826 input, 103.577 output (291.403 tổng).
-- `api_calls_reported=870` trong metrics;
-- Runtime: 2.102,8 giây (~35 phút).
-- Chi phí: không được ghi trong output được cung cấp; không suy tính hóa đơn thực tế.
+### 12.1. Tổng pipeline và breakdown stage
 
-Metrics toàn pipeline (200 cặp, Explorer bỏ qua được gán prediction=0 theo quy ước): Accuracy 75,50%; Precision 84,40%; Recall 74,19%; F1 78,97%. Metrics riêng 135 cặp Reasoner: Accuracy 75,56%; Precision 84,40%; Recall 85,19%; F1 84,79%. Báo cáo chi tiết tại `results/experiments/dreci_zhang200_deepseek_report.md`.
+| Stage | Samples | API calls | Input tokens | Output tokens | Total tokens | Log elapsed (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Explorer | 200 | 600 | 99.199 | 38.811 | 138.010 | 727,59 |
+| Mediator | 135 | 135 | 95.452 | 23.071 | 118.523 | 226,94 |
+| Reasoner | 135 | 135 | 187.826 | 103.577 | 291.403 | 930,99 |
+| **Tổng** | — | **870** | **382.477** | **165.459** | **547.936** | **1.885,52** |
 
-**Giới hạn:** dữ liệu đầu vào là output EventStoryLine-shaped, không phải Manifest của project. Vì vậy chưa tạo prediction file trong `predictions/` và chưa chạy `eval.validate_predictions` cho output này. Không dùng số liệu này để thay thế kết quả Gemini reproduction hiện có.
+- Explorer chọn 135/200 cặp; 65 cặp bị loại.
+- 135/135 outputs Mediator và Reasoner.
+- Cache hits báo cáo: 0.
+- Thời gian run-level trong metrics được cung cấp: **2.102,8 giây**. Tổng elapsed của stage-summary blocks trong `run.log`: **1.885,52 giây**; chênh **217,28 giây** do code có delay trong mã nguồn để tránh API bị gọi quá tải. Giữ riêng hai nguồn, không tự chọn một giá trị thay thế.
+- Model string trong log: `deepseek-ai/DeepSeek-V4.1-Flash-1017`. Provider/base URL/thinking mode lịch sử không được ghi trong evidence.
+
+### 12.2. Metrics trên toàn bộ 200 cặp
+
+Explorer-omitted pairs được gán prediction = 0, theo giao thức evaluation của run.
+
+| Split | N | TN | FP | FN | TP | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Intra | 100 | 22 | 8 | 20 | 50 | 0,7200 | 0,8621 | 0,7143 | 0,7813 |
+| Inter | 100 | 37 | 9 | 12 | 42 | 0,7900 | 0,8235 | 0,7778 | 0,8000 |
+| **Tổng** | **200** | **59** | **17** | **32** | **92** | **0,7550** | **0,8440** | **0,7419** | **0,7897** |
+
+Metrics đã được tính lại từ `eventstoryline_200.json` và `reasoner_ds.jsonl`, match bằng `source_row_id`, với 65 prediction bị thiếu do Explorer omission được fill 0.
+
+### 12.3. Model pinning cho các lần chạy mới
+
+Historical run không ghi provider/base URL, vì vậy model string từ log không đủ để xác minh routing hoặc actual billing. Cấu hình reproducible mới được pin riêng:
+
+- Provider: `deepinfra
+- Base URL: `https://api.deepinfra.com/v1/openai`.
+- API model name: `deepseek-ai/DeepSeek-V4.1-Flash-1017` (serves DeepSeek-V4.1-Flash-1017).
+- Thinking: không xác định, nhưng code giữ nguyên theo tác giả.
+- Temperature: `0`; Top-p: `0.7`; Max tokens: `8192` theo các script hiện tại.
+
+Lưu ý: thinking, top-p là 2 tham số dù có điều chỉnh trên code cũng có thể không áp dụng được nên chúng giữ nguyên chỉ để đảm bảo giống code của tác giả.
+
+### 12.4. Cost estimate 
+
+Official direct DeepSeek API price card được kiểm tra ngày **2026-11-25**: cache-miss input **$0,15/1M tokens** và output **$0,60/1M tokens** off-peak; peak tương ứng **$0,30/$1,20**. Cache-hit input rates thấp hơn; run báo 0 cache hits.
+
+Giá trên DeepInfra đang được sale như sau input là **$0.098/1M tokens** output là **$0.294/1M tokens**
+
+
+
+| Giả định | Chi phí ước tính(Giá chính thức của Deepseek) | Dùng API Sales(DeepInfra)
+|---|---:|---:|
+| Direct official API, off-peak, tất cả input cache miss | **$0,156647** | **$0.086127692**
+| Direct official API, peak, tất cả input cache miss | **$0,313294** | Không rõ, tài liệu của họ không nói 
+
+Không có actual cost/provider history nên không ghi các giá trị này là cost thực tế của run.
+
+Nguồn chính thức: https://api-docs.deepseek.com/quick_start/pricing/ (Models & Pricing; checked 2026-11-25).  
+Nguồn chính thức DeepInfra: Vui lòng truy cập web của họ vì tài liệu của họ không ghi.
+### 12.5. Evidence
+
+Evidence bundle gồm stage outputs, `metrics.json`, `report.md`, `run.log` và validation metadata tại `runs/evidence/dreci_repro_zhang_sample_deepseek/result/`.
+
+**Giới hạn:** input là Zhang 200 pairs (100 Intra/100 Inter), không phải Manifest test fold. Run lịch sử không được rerun trong review này; các metrics chỉ mô tả output được cung cấp.

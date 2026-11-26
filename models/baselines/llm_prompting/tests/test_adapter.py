@@ -1,0 +1,25 @@
+import unittest
+from pathlib import Path
+from models.baselines.llm_prompting.adapter import build_prompt_records, load_templates
+
+
+class BaselineAdapterTests(unittest.TestCase):
+    def test_shared_pair_records_produce_vanilla_and_cot(self):
+        templates = {"vanilla": "Question: {source} causes {target}?", "cot": "Think: {source} -> {target}"}
+        pair = {"pair_id": "doc::e1::e2", "doc_id": "doc", "events_id": ["e1", "e2"],
+                "words": ["A", "caused", "B"], "events": [[0], [2]], "bi_causal_label": 1,
+                "pair_type": "intra"}
+        out = build_prompt_records([pair], templates)
+        self.assertEqual(out["vanilla"][0]["source"], "A")
+        self.assertEqual(out["cot"][0]["target"], "B")
+        self.assertEqual(out["vanilla"][0]["prompt"], "Question: A causes B?")
+        self.assertEqual(out["cot"][0]["prompt"], "Think: A -> B")
+        self.assertEqual(out["vanilla"][0]["pair_id"], out["cot"][0]["pair_id"])
+
+    def test_missing_event_span_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Invalid event spans"):
+            build_prompt_records([{"pair_id": "broken", "words": [], "events": [[], []]}],
+                               {"vanilla": "{source} {target}", "cot": "{source} {target}"})
+
+if __name__ == "__main__":
+    unittest.main()

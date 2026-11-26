@@ -58,3 +58,21 @@ Các metrics hiện được báo cáo dưới dạng point estimates trên mẫ
 - Model Gemini thay thế PaLM 2; khác biệt model có thể ảnh hưởng đầu ra zero-shot.
 - Repo gốc gọi DeepSeek, do đó cấu hình chạy của nhóm cũng khác cấu hình model được gọi trong repo.
 - So sánh với số paper cần được hiểu là đối chiếu có nêu rõ khác biệt giao thức và điều kiện thực nghiệm, không phải tái lập hoàn toàn cùng điều kiện.
+
+
+## 5. DeepSeek reproduction — Zhang 200 pairs (provided run evidence)
+
+| Split | N | TN | FP | FN | TP | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| Intra | 100 | 22 | 8 | 20 | 50 | 72.00% | 86.21% | 71.43% | 78.13% |
+| Inter | 100 | 37 | 9 | 12 | 42 | 79.00% | 82.35% | 77.78% | 80.00% |
+| **Tổng** | **200** | **59** | **17** | **32** | **92** | **75.50%** | **84.40%** | **74.19%** | **78.97%** |
+
+DeepSeek đã lựa chọn 135/200 cặp (bỏ qua 65 cặp); Reasoner tạo ra 135 dự đoán có thể phân tích được. Trong số 65 cặp bị bỏ qua, có 27 cặp Intra và 38 cặp Inter được gán dự đoán bằng 0.
+
+| Model được tái thực hiện | Intra F1 | Inter F1 | Overall F1 |
+|---|---:|---:|---:|
+| Gemini (lần chạy 200 cặp hiện có) | 88.44% | 82.46% | 85.82% |
+| DeepSeek (lần chạy 200 cặp được cung cấp) | 78.13% | 80.00% | 78.97% |
+
+Recall tổng thể của DeepSeek (74.19%) thấp hơn kết quả Gemini đã được báo cáo trước đó (90.32%). Lần chạy này cũng bỏ qua 65 cặp tại Explorer, so với 50 cặp bị bỏ qua trong lần chạy Gemini; các cặp bị bỏ qua bao gồm cả những ví dụ có nhãn dương trong ground truth và trở thành false negative theo quy trình đánh giá trên toàn bộ mẫu. Đây là một yếu tố có thể góp phần giải thích sự khác biệt về Recall, nhưng bản thân điều này chưa đủ để xác định quan hệ nhân quả.
