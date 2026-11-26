@@ -126,7 +126,7 @@ Chi tiết từng patch ở các mục dưới.
 
 | Sửa | Tác dụng |
 |---|---|
-| `main.py`: `early_stops` lưu thêm dev F1 tốt nhất (`model.val_result`); dòng `[early_stop]` cuối run báo kết quả dùng được hay không theo ngưỡng 0,1. Mã thoát vẫn là 4 | log nói đúng trạng thái run; `run_fold.sh` vẫn từ chối resume |
+| `main.py`: `early_stops` lưu thêm dev F1 tốt nhất (`model.val_result`) và epoch của `best_model_path`; dòng `[early_stop]` cuối run in `stopped early, result = best checkpoint (epoch N, dev F1 ...)` khi dev F1 tốt nhất ≥ 0,1, ngược lại in `the result above is not usable`. Mã thoát vẫn là 4 | log nói đúng trạng thái run; `run_fold.sh` vẫn từ chối resume |
 | `scripts/run_fold.sh`: chú thích mã thoát và dòng báo exit 4 theo luật mới | |
 | `colab_run.ipynb`: mục 5 và `EXIT_MEANING` mô tả lại mã 4; mục 7 có `usable_after_early_stop()` đọc dòng `Best result is updated` cuối cùng của `train.log`, chạy dự đoán trên checkpoint tốt nhất khi dev F1 ≥ 0,1 và chỉ có một checkpoint không phải `last.ckpt`; ô cuối chỉ báo lỗi phiên khi mã 4 không có checkpoint dùng được | fold 4 dự đoán trong cùng phiên với session 2 của fold 3: `run_fold.sh` từ chối train lại (mã 4, không ghi gì vào run dir), mục 7 dự đoán trên `epoch=10` |
 
