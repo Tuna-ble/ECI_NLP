@@ -1,0 +1,48 @@
+# RoBERTa baseline (W3-TV1-03), manifest setting, fold 4. Format: runs/TEMPLATE.yaml (docs/contracts.md section 6).
+# Training finished in 2 Kaggle sessions (exit 0), test + per-pair predictions in session 2 (notebook section 7).
+# Run by TV4 on Kaggle; output sent back as a zip, copied to runs/evidence/roberta_base_fold4/
+# (run_meta.txt, train_noprogress.txt, gpu/ram_mem_s1.csv, fold4.eval.json, pairs_test.jsonl.summary.json);
+# values checked with models/diffusECI/scripts/run_card_values.py.
+model: roberta_base
+setting: manifest
+data: esc_v1.5                 # frozen manifest v1.0, data/manifest/SHA256SUMS; dev_md5 ca8efc91c2 (dev topics 37/41)
+upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3   # DiffusECI upstream, run without diffusion (models/baselines/roberta_pair/no_diffusion.py)
+repo_commit: 8ae6379           # both sessions (8ae637917fe5839094b312726d7bc729ec1ad3af, run_meta.txt); same model code and hyper-parameters as f12eaf3 (folds 1-2)
+fold: 4
+seed: 1741                     # upstream main.py:59 (same as DiffusECI)
+hardware: {gpu: "Tesla T4 15360 MiB (cuda_visible_devices 1 of a 2 x T4 machine; fold 3 ran in parallel on GPU 0)", ram_gb: null, platform: "Kaggle"}   # machine RAM not recorded; peak used 11.1 GB (11,372 MiB, session 2), machine-wide, i.e. shared with the fold 3 run
+time: {train_min: 673.1, infer_min: 0.3}   # train: 592.5 + 80.6 min wall time (run_meta.txt start/end), incl. dev validation every epoch and the upstream test at the end of session 2; infer: predict_pairs.py on test (5,483 pairs, T4), 0.46 min incl. loading
+params: {total: 125827586, trainable: 125827586}   # used by the baseline: roberta-base encoder 124,645,632 + predictor 1,181,954. Lightning reports 168 M: it also counts the diffusion network (39,159,552) and proj (3,540,480), built but never used (no gradients)
+backbone: roberta-base
+batch: 16
+grad_accum: 1
+peak_vram_gb: 8.74             # 8,945 MiB (session 2; session 1 8,501 MiB), run_meta.txt peak_vram_mib, nvidia-smi memory.used of the pinned GPU every 10 s (run_fold.sh)
+checkpoint: "Kaggle output: /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest1.0_fold4_intra_inter_fold4/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=20-hp_metric=0.38.ckpt (best, weights only, 674,219,337 bytes); last.ckpt (full state, 1,676,290,255 bytes)"
+log: "same run dir: train.log, run_meta.txt, gpu_mem_s<N>.csv, ram_mem_s<N>.csv; copies (train.log without progress bars, session 1 memory logs) in runs/evidence/roberta_base_fold4/"
+llm: null
+sessions:
+  - {n: 1, account: TV4, repo_commit: 8ae6379, epochs: "0-30",         minutes: 592, exit: 3, peak_vram_mib: 8501, peak_ram_mib: 8210,  budget_min: 600}
+  - {n: 2, account: TV4, repo_commit: 8ae6379, epochs: "31-34 + test", minutes: 80,  exit: 0, peak_vram_mib: 8945, peak_ram_mib: 11372, budget_min: 600}
+results:                       # test: <run>/predictions/roberta_base/fold4.eval.json (python -m eval.eval), %; same numbers when re-run locally on predictions/roberta_base/fold4.jsonl
+  test_p_r_f1_all: [59.09, 55.24, 57.10]     # tp 569, n_pred 963, n_gold 1030, 5,483 pairs
+  test_p_r_f1_intra: [66.32, 62.42, 64.31]   # tp 191, n_pred 288, n_gold 306, 1,103 pairs
+  test_p_r_f1_inter: [56.00, 52.21, 54.04]   # tp 378, n_pred 675, n_gold 724, 4,380 pairs
+  dev_f1_best_repo_metric: 0.3759            # epoch 20 (P 0.4732, R 0.3117), "Best result is updated" line, train.log:12191
+  dev_best_updates: [[2, 0.2021], [3, 0.2262], [4, 0.3291], [6, 0.3307], [7, 0.3364], [8, 0.3595], [13, 0.3662], [17, 0.3685], [20, 0.3759]]   # [epoch, F1]; no better epoch in 21-34
+  dev_f1_per_epoch: [0.154, 0.145, 0.202, 0.226, 0.329, 0.298, 0.331, 0.336, 0.360, 0.353, 0.297, 0.322, 0.353, 0.366, 0.336, 0.343, 0.361, 0.369, 0.362, 0.356, 0.376, 0.349, 0.354, 0.354, 0.373, 0.365, 0.352, 0.363, 0.364, 0.361, 0.359, 0.357, 0.357, 0.352, 0.353]
+  test_f1_repo_main: 0.5714                  # main.py "RESULT IN FOLD 0" (+1 smoothing), P 0.5913, R 0.5529; per-pair repo_metric_f1_all 0.5714
+notes: >-
+  Same baseline and configuration as runs/roberta_base_fold1.yaml (DiffusECI without the diffusion module, log line
+  "[roberta_pair] DiffusIEModel patched: use_diff = False in train / val / test"; params.log:28-35, encoder_lr 3e-6,
+  batch 16 x 1, 35 epochs, checkpoint selected by dev F1 on topics 37/41, no lr search). Run: notebook colab_run.ipynb
+  with TASK='train', SETTING='manifest', MANIFEST_FOLD=[3,4], BASELINE='roberta', folds 3 and 4 in parallel on a
+  T4 x2 machine (fold 4 on GPU 1), about 19-20 min per epoch incl. dev validation, split over 2 sessions with patch P4
+  (resume from last.ckpt, exit 3 PAUSED at epoch 31/35); Lightning does not save RNG state, so epochs 31-34 differ
+  from an uninterrupted run (the best checkpoint, epoch 20, is from session 1). The zip sent back has only the
+  session 1 memory logs; session 2 peaks come from run_meta.txt. Dev F1 of epochs 0-4 (0.154, 0.145, 0.202, 0.226,
+  0.329) equals DiffusECI fold 4 (Kaggle log of the fold 3+4 run): same seed, and DiffusECI does not use diffusion
+  during encoder warm-up. The early epochs have low dev recall (0.13-0.24 in epochs 2-4), but unlike DiffusECI fold 4
+  (upstream early stop at epoch 15, dev F1 < 0.1) the baseline never falls below 0.1 and runs all 35 epochs; dev F1
+  plateaus at 0.35-0.38 after epoch 8. The fold 4 test split is small and dense (47 documents, 5,483 pairs, 18.8%
+  positive vs 5.0% in fold 5), which explains the much higher F1 than folds 1, 2 and 5. DiffusECI fold 4 comparison:
+  TODO(verify) after the DiffusECI fold 4 prediction on the epoch 10 checkpoint finishes.
