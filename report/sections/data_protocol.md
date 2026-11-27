@@ -1,6 +1,6 @@
 # Dữ liệu và giao thức đánh giá
 
-> Trạng thái: **nháp** (W3-TV4-02, 24/11/2026). Chủ sở hữu: TV4. Mọi số trong mục này sinh từ script, lệnh tái tạo ở
+> Trạng thái: **nháp** (W3-TV4-02, 24/11/2026; cập nhật 27/11/2026 theo reproduce iLIF `exist/` và #38). Chủ sở hữu: TV4. Mọi số trong mục này sinh từ script, lệnh tái tạo ở
 > mục 8. Chi tiết đầy đủ và lịch sử quyết định: `data/README.md`, `data/checks/report.md`, `docs/contracts.md`.
 
 ## 1. Hai phiên bản EventStoryLine và vai trò của từng bản
@@ -76,7 +76,7 @@ chiếm 40% số cặp inter của 5 fold nhưng chỉ 19% số cặp dương in
 |---|---|---|---|
 | DiffusECI | topic 37, 41 (cố định) | KFold(5) theo **tài liệu** trên 20 topic còn lại, seed 1741 | Paper ghi ngược lại: 37, 41 là dev. Fold 0 của mã = fold 1 của nhóm |
 | iLIF | KFold(5, shuffle) theo **tài liệu** trên 233 tài liệu, fold 1 seed 209: 47 tài liệu test | topic 37, 41 | Chọn epoch theo F1 dev |
-| Dr.ECI | toàn bộ `full_eventstoryline.csv` theo giao thức Zhang et al. (zero-shot, không chia fold) | — | Tuần 2 chỉ chạy mẫu 200 cặp |
+| Dr.ECI | toàn bộ `full_eventstoryline.csv` theo giao thức Zhang et al. (zero-shot, không chia fold) | — | Reproduce chỉ chạy mẫu 200 cặp (Gemini; bản DeepSeek ở PR #32). Benchmark chạy DeepSeek trên `llm_subset` của manifest |
 
 Benchmark v1.5 dùng split của manifest cho mọi mô hình thông qua adapter (không dùng split của repo).
 
@@ -100,16 +100,22 @@ trễ, phần đã chạy luôn là một tiền tố của danh sách và tập
 Khác với cách chấm của repo gốc (đối chiếu trong `report/tables/eval_crosscheck.md`, W3-TV4-01):
 - DiffusECI cộng 1 vào TP, số dự đoán dương và số gold dương trước khi tính P/R (+1 smoothing,
   `trainer.py:126-128`) và chấm theo mẫu của repo (có cặp xuất hiện hai chiều);
-- iLIF upstream lấy trung bình metric từng fold và chấm nhạy chiều; reproduce của nhóm gộp existence độc lập
-  (`reproduce_ilif.md`).
+- iLIF upstream lấy trung bình số học F1 của từng fold (không phải micro). Reproduce Existence của nhóm train 2 lớp
+  trên bộ `exist/` của tác giả như paper; với nhãn 0/1, metric upstream trùng existence. Run 3 lớp (bộ mặc định) chỉ
+  dùng cho Direction; existence gộp từ run này (46,79 ở fold 1) chỉ để tham khảo (`reproduce_ilif.md`, PR #37, #39).
 
 ## 6. Chia theo tài liệu và chia theo topic
 
 Reproduce cho thấy cùng một mô hình được F1 cao hơn hẳn khi dữ liệu đánh giá chia **theo tài liệu**:
 - DiffusECI fold 0, cùng checkpoint epoch 17: dev (KFold theo tài liệu) Intra+Inter **63,16**, test topic 37/41 **40,41**
   (`reproduce_diffusECI.md` mục 2).
-- iLIF, checkpoint epoch 22: **46,79** trên test KFold theo tài liệu, **33,36** trên topic 37/41 (`reproduce_ilif.md`).
-  Topic 37/41 là dev của iLIF, tức chính tập dùng để chọn epoch, mà vẫn thấp hơn.
+- iLIF Existence (2 lớp, bộ `exist/`), đủ 5 fold: F1 test (KFold theo tài liệu) **59,26 – 66,97**, trung bình
+  **62,94** (công bố 62,5); F1 dev tốt nhất trên topic 37/41 chỉ **47,19 – 47,92** ở cả 5 fold (`best_dev_f1` trong
+  `runs/ilif_repro_exist_fold<k>.yaml`, PR #39). Topic 37/41 là dev của iLIF, tức chính tập dùng để chọn epoch (số
+  dev là giá trị cao nhất qua 30 epoch, nên đã lạc quan), mà vẫn thấp hơn test của cùng fold 12–20 điểm. Run 3 lớp cho cùng hướng:
+  46,79 trên test, 33,36 trên topic 37/41.
+- Cùng mô hình iLIF trên benchmark v1.5 chia theo topic: micro 5 fold **34,43** (`predictions/ilif`). Mức này khác
+  reproduce cả ở cách chia lẫn dữ liệu (v1.5) và nhãn (manifest thay pickle), nên không quy hết cho cách chia.
 
 Khi chia theo tài liệu, tài liệu đánh giá có thể cùng topic (cùng sự việc, nhiều bài báo về cùng một câu chuyện) với tài
 liệu train. Đây có thể là một dạng **rò rỉ topic**. Tuy nhiên đây mới là **giả thuyết**: topic 37/41 có thể vốn khó hơn,
@@ -121,7 +127,9 @@ thức**, không đọc như mô hình kém đi.
 ## 7. Giới hạn
 
 - Một seed cho mỗi mô hình; chưa đo phương sai giữa các seed.
-- Dev cố định (2 topic, 25 tài liệu) nên chọn epoch / ngưỡng có độ nhiễu lớn.
+- Dev cố định (2 topic, 25 tài liệu) nên chọn epoch / ngưỡng có độ nhiễu lớn. Với DiffusECI-base, mức `score` thay
+  đổi theo topic: ngưỡng chọn trên dev 37/41 áp sang test làm micro F1 giảm từ 40,26 xuống 38,79, nên số chính giữ
+  ngưỡng 0,5 (`reproduce_diffusECI.md` mục 3.1, `python -m models.diffusECI.scripts.score_threshold`).
 - Nhãn `.tab` được mở rộng tự động theo đồng tham chiếu ECB+, có thể chứa nhiễu; slice `source` dùng để xem lỗi tập trung ở
   đâu, không dùng để loại cặp.
 - LLM chỉ chấm trên fold 1, nên so sánh LLM với mô hình có huấn luyện chỉ dựa trên 1/5 dữ liệu.
