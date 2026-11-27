@@ -1,0 +1,45 @@
+{
+  "ckpt": "/kaggle/input/datasets/vinhtri/eci-dev-ckpt/diffusECI_manifest1.0_fold4_epoch10.ckpt",
+  "ckpt_epoch": 10,
+  "split": "dev",
+  "fold": 4,
+  "esc_dir": null,
+  "manifest": "/tmp/ECI_NLP/data/manifest",
+  "dev_md5": "ca8efc91c2",
+  "seed": 1741,
+  "limit_docs": null,
+  "n_docs": 25,
+  "n_examples": 8947,
+  "device": "Tesla T4",
+  "infer_min": 8.57,
+  "total_min": 8.82,
+  "all": {
+    "p": 0.3939873417721519,
+    "r": 0.3516949152542373,
+    "f1": 0.37164179104477607,
+    "tp": 249,
+    "n_pred": 632,
+    "n_gold": 708,
+    "n": 8947
+  },
+  "intra": {
+    "p": 0.47346938775510206,
+    "r": 0.47346938775510206,
+    "f1": 0.47346938775510206,
+    "tp": 116,
+    "n_pred": 245,
+    "n_gold": 245,
+    "n": 1254
+  },
+  "inter": {
+    "p": 0.34366925064599485,
+    "r": 0.28725701943844495,
+    "f1": 0.3129411764705883,
+    "tp": 133,
+    "n_pred": 387,
+    "n_gold": 463,
+    "n": 7693
+  },
+  "repo_metric_f1_all": 0.3725782414307005,
+  "note": "unit = upstream example (55 pairs appear in both directions on v0.9); P/R/F1 without smoothing; repo_metric_f1_all reproduces the +1-smoothed number main.py prints"
+}

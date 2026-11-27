@@ -1,6 +1,6 @@
 # Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
 
-> Trạng thái: **bản đủ để review** (cập nhật 2026-11-23). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev và F1 test cho Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Mục 3.0 (W3-TV1-04) tóm tắt các nguồn chênh lệch kèm trạng thái kiểm chứng.
+> Trạng thái: **bản đủ để review** (cập nhật 2026-11-23). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev và F1 test cho Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Mục 3.0 (W3-TV1-04) tóm tắt các nguồn chênh lệch kèm trạng thái kiểm chứng. Cập nhật 2026-11-27, mục 3.1 đã có kết quả benchmark đủ 5 fold cho DiffusECI-base và RoBERTa-base.
 > Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
 
 ## 1. Thiết lập
@@ -15,7 +15,7 @@
 | Chia dữ liệu | Paper: 2 topic cuối làm **dev**, 5-fold CV trên 20 topic còn lại. Mã: 2 topic cuối (37, 41) làm **test**, dev là KFold(5) theo tài liệu, seed 1741 (nguồn 2) | như mã, sau P3 (thứ tự file đã sắp xếp) |
 | Số fold | `params.log`: `n_fold=5` | chỉ fold 0 (TV4 chốt 2026-11-14: không chạy fold 1–4 trên v0.9) |
 | Phần cứng | Không nêu trong bài (paper dẫn tới reproducibility checklist ở Appendix, không có trong bản proceedings) | 1 × T4 16 GB trên Kaggle, fp16 mixed precision, 4 phiên resume (`runs/diffusECI_repro_fold1.yaml`) |
-| Độ đo | F1 lớp nhân quả | (a) số repo tự in, chỉ để đối chiếu; (b) P/R/F1 không smoothing từ file dự đoán từng cặp (`scripts/score_contract.py`; sẽ chấm lại bằng `eval/eval.py` chung) |
+| Độ đo | F1 lớp nhân quả | (a) số repo tự in, chỉ để đối chiếu; (b) P/R/F1 không smoothing từ file dự đoán từng cặp bằng `eval/eval.py` chung qua `models/diffusECI/scripts/score_repro.py`; trùng từng chữ số với `scripts/score_contract.py` |
 
 ## 2. Kết quả (F1, %)
 
@@ -27,7 +27,7 @@
 
 P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2. Trên benchmark v1.5, nhóm chạy DiffusECI và baseline RoBERTa cùng dùng base, nên so sánh đó là bật/tắt diffusion (nguồn 11).
 
-Cột test: dự đoán từng cặp của checkpoint tốt nhất (epoch 17/35) trên topic 37/41, không smoothing, đơn vị là cặp sự kiện không thứ tự (9.514 cặp: 1.348 intra, 8.166 inter; 544 cặp dương). Chạy bằng `scripts/predict_fold.sh` (notebook mục 7, Kaggle T4, suy luận 9,8 phút), chấm bằng `scripts/score_contract.py`, tạm thay cho `eval/eval.py` chung chưa có. File: `runs/evidence/diffusECI_repro_fold1/` (`diffusECI_repro_test.jsonl` theo giao ước mục 4, `.score.json`, `.summary.json`).
+Cột test: dự đoán từng cặp của checkpoint tốt nhất (epoch 17/35) trên topic 37/41, không smoothing, đơn vị là cặp sự kiện không thứ tự (9.514 cặp: 1.348 intra, 8.166 inter; 544 cặp dương). Chạy bằng `scripts/predict_fold.sh` (notebook mục 7, Kaggle T4, suy luận 9,8 phút), chấm bằng `eval/eval.py` chung qua `models/diffusECI/scripts/score_repro.py` (`--manifest data/checks/manifest_v0.9 --expect dev_topics`): `validate_predictions` báo 0 lỗi, 0 cảnh báo trên 9.514 dòng của 25 tài liệu, và P/R/F1 trùng từng chữ số với `scripts/score_contract.py` dùng trước đó. File: `runs/evidence/diffusECI_repro_fold1/` (`diffusECI_repro_test.jsonl` theo giao ước mục 4, `.eval.json`, `.score.json`, `.summary.json`).
 - **Kiểm chứng:** tính lại theo độ đo của repo (+1 smoothing) trên cùng dự đoán ra 0,4051282051282052, **trùng từng chữ số** với dòng `RESULT IN FOLD 0` của `main.py` lúc train. Như vậy `predict_pairs.py` tái lập đúng bước test của mã gốc. `dev_md5` trùng lần train (`0373a1c920`).
 - **Nhãn gold:** dùng nhãn của repo (`--gold input`); trên cả 9.514 cặp, nhãn này trùng nhãn manifest v0.2 (`data/checks/manifest_v0.9`).
 - Ở topic 37/41 không có cặp nào mã gốc tạo theo hai chiều, nên mẫu của repo và cặp không thứ tự là một.
@@ -147,40 +147,72 @@ Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và
    - **Phần cứng:** paper không nêu GPU (mục 1). Nhóm chạy trên T4 với `16-mixed` như mã; GPU khác có thể cho sai số làm tròn fp16 khác (cùng loại với nguồn 7).
    - **Seed:** nhóm chạy **một seed** (1741, `main.py:59`), chưa đo phương sai giữa các seed, nên không biết 23 điểm chênh ở test có bao nhiêu phần là dao động. Suy luận của DiffusECI cũng có yếu tố ngẫu nhiên: DDIM bắt đầu từ `torch.rand` (`trainer.py:114`). Trên test, dù test loader của mã có xáo (`data_modules.py:209`) còn `predict_pairs.py` thì không, F1 của hai bên trùng từng chữ số (mục 2). Trên dev, F1 theo độ đo repo tính lại là 62,97, còn lúc train là 63,25 (lệch 0,28 điểm). Vậy yếu tố ngẫu nhiên lúc suy luận chỉ đổi kết quả cỡ vài phần mười điểm, rất nhỏ so với khoảng cách dev–test.
 
-### 3.1 Benchmark DiffusECI-base fold 1–2: kết quả thấp và giả thuyết overfit (2026-11-25)
+### 3.1 Benchmark DiffusECI-base 5 fold trên manifest v1.0 (cập nhật 2026-11-27)
 
-Phần này không thuộc lần reproduce v0.9 ở trên. Nó ghi lại theo yêu cầu của TV4 (review PR #29) vì kết quả benchmark thấp hơn dự kiến. Cấu hình: manifest v1.0 (ESC v1.5), `roberta-base`, `encoder_lr` 3e-6, batch 16 × 1, 35 epoch, checkpoint chọn theo F1 dev trên topic 37/41 (`runs/diffusECI_fold1.yaml`, `runs/diffusECI_fold2.yaml`). Số test lấy từ `python -m eval.eval --pred predictions/diffusECI` (%):
+Phần này không thuộc lần reproduce v0.9 ở trên. Benchmark dùng manifest v1.0 (ESC v1.5), backbone `roberta-base`, `encoder_lr` 3e-6, batch 16 với gradient accumulation 1 và seed 1741. Lịch huấn luyện dự kiến gồm 35 epoch, trong đó 5 epoch đầu dành cho encoder warm-up. Checkpoint được chọn theo F1 dev trên hai topic cố định 37/41. DiffusECI-base resume ở phiên thứ hai từ epoch 24 cho fold 3 và từ epoch 32 cho fold 5. Fold 4 dừng ở epoch 15 khi F1 dev giảm xuống 0,0910 (exit 4). Theo quyết định của TV4 ngày 2026-11-26, kết quả test của fold này dùng checkpoint tốt nhất, ở epoch 10. Chi tiết nằm trong run card của [fold 3](../../runs/diffusECI_fold3.yaml), [fold 4](../../runs/diffusECI_fold4.yaml) và [fold 5](../../runs/diffusECI_fold5.yaml).
 
-| Fold | Intra P / R / F1 | Inter P / R / F1 | Intra+Inter P / R / F1 | Best epoch (F1 dev, độ đo repo) |
-|---|---|---|---|---|
-| 1 | 45,23 / 33,68 / 38,61 | 35,52 / 8,50 / 13,71 | 41,42 / 16,86 / 23,96 | 17 (0,3838; P 0,3286, R 0,4612) |
-| 2 | 51,80 / 42,82 / 46,88 | 42,96 / 23,61 / 30,47 | 46,76 / 30,02 / 36,56 | 10 (0,4547; P 0,3765, R 0,5740) |
-| 1+2 (micro) | 48,64 / 38,18 / 42,78 | 40,65 / 15,91 / 22,87 | 44,64 / 23,32 / 30,64 | |
+**Bảng 1. Kết quả test của DiffusECI-base và checkpoint được chọn.** P/R/F1 test (%) lấy từ `python -m eval.eval --pred predictions/diffusECI` cho từng fold và cả 5 fold. Các số dev ở thang 0–1 theo độ đo của repo, lấy từ `dev_f1_best_repo_metric` và chú thích trong `runs/diffusECI_fold{1..5}.yaml`.
 
-Fold 1 thấp hơn cả số RoBERTa-base mà TV4 dẫn trong review (40,1) và ablation "RoBERTa" 42,2 của paper. Hai fold chênh nhau 12,6 điểm F1. Các giả thuyết dưới đây **chưa kiểm chứng**:
+| Fold | Intra P / R / F1 | Inter P / R / F1 | Intra+Inter P / R / F1 | Best epoch (F1 dev, P, R) |
+|---|---:|---:|---:|---|
+| 1 | 45,23 / 33,68 / 38,61 | 35,52 / 8,50 / 13,71 | 41,42 / 16,86 / 23,96 | 17 (0,3838, P 0,3286, R 0,4612) |
+| 2 | 51,80 / 42,82 / 46,88 | 42,96 / 23,61 / 30,47 | 46,76 / 30,02 / 36,56 | 10 (0,4547, P 0,3765, R 0,5740) |
+| 3 | 48,25 / 62,01 / 54,27 | 43,58 / 49,00 / 46,14 | 45,22 / 53,17 / 48,87 | 6 (0,4497, P 0,3673, R 0,5797) |
+| 4 | 60,17 / 67,65 / 63,69 | 47,12 / 58,70 / 52,28 | 50,72 / 61,36 / 55,54 | 10 (0,3716, P 0,3910, R 0,3540) |
+| 5 | 44,19 / 57,56 / 50,00 | 18,41 / 37,32 / 24,66 | 25,45 / 44,78 / 32,45 | 26 (0,4299, P 0,3577, R 0,5388) |
+| **Micro 5 fold** | **49,36 / 52,28 / 50,78** | **34,58 / 35,37 / 34,97** | **39,58 / 40,96 / 40,26** | — |
+| Trung bình ± độ lệch chuẩn (chỉ F1) | 50,69 ± 9,26 | 33,45 ± 15,74 | 39,48 ± 12,70 | — |
 
-1. **Overfit sớm** [giả thuyết]. Ở cả hai fold, F1 dev tăng nhanh trong 2–3 epoch đầu rồi đi ngang (fold 1 khoảng 0,35–0,38 từ epoch 2, fold 2 khoảng 0,39–0,45), trong khi `task_loss` trên train giảm về khoảng 1e-5. Mô hình gần như thuộc lòng tập train, nên các epoch sau không còn cải thiện khả năng tổng quát. Theo quyết định của TV4 (23/11, NOTES.md mục 12), vẫn chạy đủ 35 epoch cho đồng nhất giữa 5 fold; checkpoint chọn theo dev nên các epoch sau không đổi kết quả test.
-2. **Dev và test lệch nhau về ngưỡng quyết định** [giả thuyết]. Trên dev, checkpoint tốt nhất có recall cao hơn precision (fold 1: R 0,46 > P 0,33), nhưng trên test thì ngược lại (R 16,86 < P 41,42). Như vậy trên test mô hình dự đoán nhân quả ít hơn hẳn so với trên dev. Dev là hai topic cố định 37/41, còn test của mỗi fold là các topic khác, nên checkpoint tối ưu cho dev chưa chắc phù hợp với phân phối của test.
-3. **Inter-sentence bị ảnh hưởng nặng nhất** [giả thuyết]. Recall inter ở fold 1 chỉ 8,50%. Cặp inter có ít tín hiệu cục bộ hơn và ngữ cảnh của mã chỉ là hợp hai cửa sổ câu (nguồn 12), nên khi mô hình overfit thì loại cặp này mất recall trước.
-4. **Dao động giữa các fold** [giả thuyết]. Mỗi fold có tập test gồm các topic khác nhau, nên chênh 12,6 điểm giữa fold 1 và fold 2 có thể phần lớn đến từ độ khó của topic, không phải từ cấu hình. Vì vậy kết quả cuối báo cáo dạng trung bình ± độ lệch chuẩn qua 5 fold.
+**Bảng 2. So sánh F1 test (%) với baseline RoBERTa-base.** Baseline là DiffusECI bỏ module diffusion, dùng cùng dữ liệu, siêu tham số nền, seed 1741 và lịch 35 epoch dự kiến. F1 dev của các epoch 0–4 trùng nhau giữa hai mô hình ở từng fold vì DiffusECI chưa dùng diffusion trong 5 epoch encoder warm-up. Theo `runs/roberta_base_fold{1..5}.yaml`, checkpoint của baseline lần lượt ở epoch 19, 13, 6, 20 và 13, với F1 dev tương ứng 0,3878, 0,4536, 0,3957, 0,3759 và 0,4206.
 
-**So với baseline RoBERTa-base cùng cấu hình trên fold 1 (đã chạy 2026-11-25).** Baseline là DiffusECI bỏ module diffusion, dùng cùng dữ liệu, cùng siêu tham số, cùng seed và cùng 35 epoch (`runs/roberta_base_fold1.yaml`, bằng chứng ở `runs/evidence/roberta_base_fold1/`). Số test lấy từ `python -m eval.eval --pred predictions/roberta_base --folds 1` (%):
+| Fold | DiffusECI-base F1 Intra / Inter / Intra+Inter | RoBERTa-base F1 Intra / Inter / Intra+Inter | Chênh lệch F1 Intra+Inter (điểm %) | Gold / cặp test |
+|---|---:|---:|---:|---:|
+| 1 | 38,61 / 13,71 / 23,96 | 32,91 / 14,00 / 21,59 | +2,37 | 1.145 / 12.685 (9,03%) |
+| 2 | 46,88 / 30,47 / 36,56 | 43,77 / 23,61 / 31,17 | +5,39 | 1.106 / 10.559 (10,47%) |
+| 3 | 54,27 / 46,14 / 48,87 | 53,51 / 46,00 / 48,55 | +0,32 | 1.183 / 6.848 (17,28%) |
+| 4 | 63,69 / 52,28 / 55,54 | 64,31 / 54,04 / 57,10 | −1,56 | 1.030 / 5.483 (18,79%) |
+| 5 | 50,00 / 24,66 / 32,45 | 51,25 / 26,48 / 34,87 | −2,42 | 1.112 / 22.127 (5,03%) |
+| **Micro 5 fold** | **50,78 / 34,97 / 40,26** | **49,43 / 34,94 / 39,96** | **+0,30** | 5.576 / 57.702 (9,66%) |
+| Trung bình ± độ lệch chuẩn | 50,69 ± 9,26 / 33,45 ± 15,74 / 39,48 ± 12,70 | 49,15 ± 11,68 / 32,83 ± 16,61 / 38,66 ± 14,14 | +0,82 ± 3,15 | — |
 
-| Fold 1 | Intra P / R / F1 | Inter P / R / F1 | Intra+Inter P / R / F1 | Best epoch (F1 dev, độ đo repo) |
-|---|---|---|---|---|
-| RoBERTa-base | 41,27 / 27,37 / 32,91 | 37,08 / 8,63 / 14,00 | 39,53 / 14,85 / 21,59 | 19 (0,3878; P 0,3368, R 0,4570) |
-| DiffusECI-base | 45,23 / 33,68 / 38,61 | 35,52 / 8,50 / 13,71 | 41,42 / 16,86 / 23,96 | 17 (0,3838; P 0,3286, R 0,4612) |
+Số test của baseline lấy từ `python -m eval.eval --pred predictions/roberta_base`. Tỉ lệ gold tính từ `n_gold` và `n_pairs` trong JSON của evaluator. Chênh lệch là F1 của DiffusECI-base trừ F1 của RoBERTa-base. Trung bình theo fold cho mỗi fold trọng số như nhau. Chênh lệch, trung bình và độ lệch chuẩn mẫu (n − 1) được tính từ F1 mà evaluator xuất ở hai chữ số thập phân. Dòng micro tính P/R/F1 sau khi gộp các cặp từ 5 fold.
 
-Baseline cũng thấp tương tự và có cùng các dấu hiệu: F1 dev đi ngang ở khoảng 0,36–0,39 từ epoch 2 trong khi `task_loss` giảm về khoảng 1e-5 (giả thuyết 1); trên dev recall cao hơn precision còn trên test thì ngược lại (giả thuyết 2); recall inter chỉ 8,63% (giả thuyết 3). Vậy kết quả thấp của fold 1 không do module diffusion gây ra, mà đến từ phần chung của hai mô hình (encoder, dữ liệu, cách chọn checkpoint theo dev) hoặc từ độ khó của fold. Trên fold này diffusion giúp phần intra (+5,7 điểm F1) nhưng không giúp phần inter (−0,3 điểm F1). F1 dev của epoch 0–4 trùng nhau ở hai mô hình (0,323; 0,329; 0,374; 0,353; 0,341), vì cùng seed và DiffusECI chưa dùng diffusion trong 5 epoch encoder warm-up. Đây mới là một fold và một seed nên chưa đủ để kết luận về mức chênh giữa hai mô hình.
+DiffusECI-base có micro F1 Intra+Inter cao hơn 0,30 điểm, với P/R là 39,58% / 40,96% so với 44,54% / 36,23% của RoBERTa-base. Chênh lệch F1 dương ở fold 1–3 và âm ở fold 4–5. Mỗi mô hình chỉ chạy một seed, và chênh lệch micro nhỏ hơn nhiều so với độ lệch chuẩn giữa các fold của cả hai mô hình (12,70 và 14,14 điểm).
 
-Cách kiểm còn lại (chưa làm): khi đủ 5 fold của cả hai mô hình, xem độ lệch chuẩn giữa các fold; đọc phân bố `score` của cặp inter trên test để biết recall thấp là do ngưỡng 0,5 hay do mô hình không phân biệt được. Phân tích lỗi chi tiết để dành cho phần phân tích lỗi của báo cáo.
+1. **Overfit sớm.** [đã kiểm] F1 dev tốt nhất của DiffusECI-base rơi vào epoch 17, 10, 6, 10 và 26 theo thứ tự fold. `dev_f1_per_epoch` cho thấy F1 dev đã đạt 0,374 ở epoch 2 của fold 1 và 0,408 ở epoch 3 của fold 2, trong khi run card ghi `task_loss` giảm về khoảng 1e-5. Ở fold 3, F1 dev sau đỉnh epoch 6 nằm trong khoảng 0,366–0,415. Fold 4 giảm từ mức tốt nhất 0,3716 xuống 0,0910 khi dừng. Fold 5 đạt đỉnh muộn ở epoch 26 và kết thúc ở 0,426. [giả thuyết] Việc loss train tiếp tục giảm trong khi F1 dev cải thiện ít ở fold 1–2 phù hợp với khả năng overfit. Thời điểm đạt đỉnh thay đổi theo fold và chưa có thí nghiệm đối chứng để xác định nguyên nhân.
+2. **Tương quan precision và recall thay đổi theo fold.** [đã kiểm] Trên test của DiffusECI-base, R thấp hơn P ở fold 1–2, lần lượt là 16,86% so với 41,42% và 30,02% so với 46,76%. Quan hệ đảo chiều ở fold 3–5, với R/P lần lượt là 53,17% / 45,22%, 61,36% / 50,72% và 44,78% / 25,45%. R thấp hơn P vì vậy không còn là xu hướng chung. Ở baseline, test R vượt P ở fold 3 và 5, còn fold 4 có R 55,24% và P 59,09%. Trên dev của DiffusECI-base, checkpoint được chọn cũng có R thấp hơn P ở fold 4 (0,3540 so với 0,3910). [giả thuyết] Khác biệt giữa hai topic dev cố định và từng tập test có thể ảnh hưởng đến mức độ phù hợp của ngưỡng quyết định.
+3. **F1 Inter thấp hơn F1 Intra.** [đã kiểm] Điều này xảy ra ở cả 5 fold của cả hai mô hình. Trên micro 5 fold, DiffusECI-base đạt 34,97% Inter và 50,78% Intra, còn RoBERTa-base đạt 34,94% và 49,43%. Với cả hai mô hình, nhóm cách nhau ít nhất 6 câu có F1 thấp nhất trong các lát cắt khoảng cách câu bên dưới. [giả thuyết] Cửa sổ ngữ cảnh của mã (nguồn 12) có thể bỏ qua tín hiệu giữa hai sự kiện ở xa nhau.
+4. **Dao động giữa các fold.** [đã kiểm] F1 Intra+Inter của hai mô hình tăng từ fold 1 đến fold 4 rồi giảm ở fold 5. Fold 3 và 4 có F1 cao nhất ở cả hai mô hình, đồng thời có tỉ lệ gold cao nhất (17,28% và 18,79%, so với 5,03–10,47% ở ba fold còn lại). Độ lệch chuẩn mẫu của F1 Intra+Inter lần lượt là 12,70 và 14,14 điểm. [giả thuyết] Độ khó của các topic test và mật độ cặp nhân quả có thể góp phần tạo ra dao động này. Các fold hiện có chưa cho phép xác định mức đóng góp của từng yếu tố.
+
+**Lát cắt lỗi trên 5 fold.** Kết quả micro từ `analysis.slices` dưới đây ghi theo thứ tự DiffusECI-base / RoBERTa-base. Với `sent_dist` bằng 0, 1, 2, 3–5 và ≥6, F1 (%) lần lượt là 50,78 / 49,43, 37,02 / 37,18, 38,99 / 39,24, 34,74 / 33,97 và 28,43 / 28,74. Với `signal`, nhóm `cue` có F1 33,72% / 33,98%, còn nhóm `no_cue` có F1 40,86% / 40,49%. Trường `source` chỉ có ở cặp gold dương, nên lát cắt này báo recall. Recall của nhóm `xml` là 48,52% / 42,65%, còn của nhóm `tab` là 35,79% / 31,83%. Chi tiết nằm trong [notebook phân tích lỗi](../../analysis/error_analysis.ipynb).
+
+Trong các trường hợp được TV4 rà soát trên `llm_subset` (PR #36), chỉ cặp *plea–case* trong `1_1ecbplus` là nhiễu nhãn, còn hai FN kia là COREF theo quy ước sự kiện bao trùm (*umbrella event*) của ESC. Mẫu lỗi nằm trong [tệp CSV](../../analysis/annotations/diffusECI.csv) và [notebook phân tích lỗi](../../analysis/error_analysis.ipynb).
+
+**Phân bố `score` của cặp Inter (2026-11-27).** Phần này trả lời câu hỏi recall Inter thấp ở fold 1–2 là do ngưỡng 0,5 hay do mô hình không phân biệt được cặp nhân quả. Mọi số trong bảng dưới đây và trong các điểm 2–5 được sinh bằng `python -m models.diffusECI.scripts.score_threshold` từ trường `score` của `predictions/<model>/fold<k>.jsonl` (chỉ cặp `pair_type = inter`) và từ dự đoán dev trong `runs/evidence/diffusECI_dev_preds/`. Ngưỡng được quét từ 0,01 đến 0,99 với bước 0,01. Trên mọi dòng của cả hai mô hình, `pred` đúng bằng `score ≥ 0,5`. AUC là xác suất một cặp gold dương ngẫu nhiên có `score` cao hơn một cặp gold âm ngẫu nhiên (hoà tính một nửa).
+
+| Fold | AUC DiffusECI / RoBERTa | Trung vị `score` cặp gold dương, DiffusECI / RoBERTa | DiffusECI: FN tại ngưỡng 0,5 (số có `score` < 0,1) | F1 Inter DiffusECI tại 0,5 → ngưỡng tốt nhất trên test |
+|---|---:|---:|---:|---:|
+| 1 | 0,805 / 0,793 | 0,022 / 0,009 | 700 (489) | 13,71 → 33,47 (ngưỡng 0,03) |
+| 2 | 0,804 / 0,784 | 0,026 / 0,009 | 563 (452) | 30,47 → 34,79 (0,06) |
+| 3 | 0,824 / 0,834 | 0,492 / 0,413 | 410 (194) | 46,14 → 48,33 (0,29) |
+| 4 | 0,849 / 0,855 | 0,792 / 0,634 | 299 (214) | 52,28 → 52,30 (0,49) |
+| 5 | 0,838 / 0,864 | 0,082 / 0,130 | 440 (360) | 24,66 → 25,73 (0,26) |
+
+1. **Khả năng xếp hạng gần như như nhau giữa các fold.** [đã kiểm] AUC Inter của DiffusECI-base nằm trong khoảng 0,80–0,85 ở cả 5 fold (RoBERTa-base 0,78–0,86), trong khi F1 Inter tại ngưỡng 0,5 dao động từ 13,71 đến 52,28. Như vậy recall Inter rất thấp ở fold 1 không phải vì mô hình mất khả năng phân biệt cặp nhân quả.
+2. **`score` bị dồn về 0 ở fold 1–2.** [đã kiểm] `score` có dạng hai đỉnh, gần 0 hoặc gần 1: gộp 5 fold, 1.709 trên 3.732 cặp Inter gold dương và 40.631 trên 45.488 cặp gold âm của DiffusECI-base có `score` < 0,1. Ở fold 1–2, trung vị `score` của cặp gold dương chỉ khoảng 0,02, nên phần lớn FN nằm xa ngưỡng (fold 1: 489 trên 700 FN có `score` < 0,1), không phải sát ngưỡng. Ở fold 3–4 trung vị là 0,49 và 0,79.
+3. **Recall Inter thấp ở fold 1–2 do `score` của cặp dương bị dồn dưới 0,5 (vấn đề hiệu chỉnh), không do khả năng xếp hạng.** [đã kiểm trên test, chỉ để chẩn đoán] Hạ ngưỡng xuống 0,03 đưa F1 Inter fold 1 từ 13,71 lên 33,47 (P 25,66, R 48,10), gần mức của các fold khác; ở fold 3–5 ngưỡng tốt nhất chỉ thêm 0,02–2,19 điểm. Gộp 5 fold, ngưỡng tốt nhất là 0,11 với F1 Inter 38,16 so với 34,97 tại 0,5; RoBERTa-base có cùng hiện tượng (ngưỡng 0,09, 37,72 so với 34,94). Các ngưỡng này **chọn trên chính tập test** nên không phải kết quả báo cáo; cách chọn hợp lệ là chọn trên dev (điểm 4).
+4. **Chọn ngưỡng trên dev không sửa được.** [đã kiểm, DiffusECI-base] Nhóm chạy lại checkpoint best của 5 fold trên dev (topic 37/41, 8.947 mẫu, bằng chứng ở `runs/evidence/diffusECI_dev_preds/`), chọn ngưỡng cho F1 dev Intra+Inter cao nhất rồi áp sang test. Ngưỡng chọn được là 0,62 / 0,49 / 0,50 / 0,17 / 0,01 cho fold 1–5. Micro F1 test giảm từ 40,26 xuống 38,79 (P 33,69, R 45,70); chọn ngưỡng riêng cho Intra và Inter cho 40,12. Fold 1 còn tệ hơn (F1 23,96 → 18,17, recall Inter 4,71%), vì trên dev checkpoint này không hề bị dồn `score`: ở ngưỡng 0,5, recall Inter trên dev là 42,98% và trung vị `score` cặp Inter gold dương là 0,129, so với 8,50% và 0,022 trên test. Fold 4 thì ngược lại: trên dev trung vị là 0,120 (recall Inter 28,73%), trên test là 0,792, nên ngưỡng 0,17 chọn trên dev làm precision test giảm (F1 55,54 → 54,91). Như vậy cùng một checkpoint cho `score` cao trên topic này và thấp trên topic khác; dev hai topic cố định không đại diện được mức `score` của tập test từng fold. DDIM lấy mẫu từ nhiễu ngẫu nhiên, nên `score` dev (lần chạy ngày 2026-11-27) và `score` test (lúc train) không đến từ cùng một lần lấy mẫu; ngưỡng dev áp sang test vì vậy có thêm nhiễu này, dù nhỏ so với chênh lệch theo topic (F1 dev fold 1: 0,3804 ở lần chạy lại, 0,3838 lúc train).
+5. [giả thuyết] Độ hiệu chỉnh của `score` thay đổi theo **topic**, còn thứ hạng trong một topic thì ổn định (AUC Inter trên dev 0,86–0,90, trên test 0,80–0,85). Điều này khớp với giả thuyết 2 và 4 ở trên: chênh lệch giữa các fold chủ yếu đến từ việc topic test khác topic dev, và không sửa được bằng một ngưỡng chung chọn trên dev. Cách kiểm cần thí nghiệm đối chứng, ví dụ chia dev theo nhiều topic hơn hoặc hiệu chỉnh `score` theo từng tài liệu; nhóm chưa làm.
+
+Nhóm chưa đánh giá qua nhiều seed, chưa chạy dự đoán dev cho RoBERTa-base (checkpoint nằm trên tài khoản Kaggle khác) và chưa thực hiện thí nghiệm đối chứng về cách chia dữ liệu.
 
 ## 4. Việc còn lại
+- [x] Hoàn thành benchmark 5 fold của DiffusECI-base và RoBERTa-base trên manifest v1.0 (mục 3.1, run card fold 1–5 của hai mô hình, PR #35 và #38).
 - [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
 - [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
 - [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
 - [x] Chạy `predict_pairs.py` trên test của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter (2026-11-17, notebook `TASK = 'predict'`, `scripts/predict_fold.sh`, nhánh `tv1/w3-predict-notebook`).
 - [x] Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter (2026-11-19, TV4 chạy trên Kaggle).
-- [ ] Chấm lại bằng `eval/eval.py` chung: `eval.py` đã có trên main (PR #23). File reproduce phủ topic 37/41 chứ không phải `test_docs` của một fold manifest, nên chấm qua `models/diffusECI/scripts/score_repro.py` (PR #16, W3-TV1-01). Điền số sau khi PR #16 merge và TV4 đối chiếu xong (W3-TV4-01).
+- [x] Chấm lại bằng `eval/eval.py` chung (2026-11-27): file reproduce phủ topic 37/41 chứ không phải `test_docs` của một fold manifest, nên chấm qua `models/diffusECI/scripts/score_repro.py` (PR #16, W3-TV1-01). Test (`--expect dev_topics`) và dev (`--expect dev_md5:0373a1c920`) đều qua `validate_predictions` với 0 lỗi; P/R/F1 trùng từng chữ số với số trong mục 2, nên không đổi số nào.
 - [x] Bảng tóm tắt nguồn chênh lệch kèm trạng thái kiểm chứng (mục 3.0, W3-TV1-04).
 - [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
