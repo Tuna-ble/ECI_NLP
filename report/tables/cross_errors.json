@@ -1,0 +1,1468 @@
+{
+  "annotation_counts": "chờ W5-TV*-01",
+  "availability": {
+    "fold1": {
+      "cot_llm": "chưa có",
+      "diffusECI": "ok",
+      "dreci": "chưa có",
+      "ilif": "ok",
+      "roberta_base": "ok",
+      "vanilla_llm": "chưa có"
+    },
+    "fold2": {
+      "cot_llm": "chưa có",
+      "diffusECI": "ok",
+      "dreci": "chưa có",
+      "ilif": "ok",
+      "roberta_base": "ok",
+      "vanilla_llm": "chưa có"
+    },
+    "fold3": {
+      "cot_llm": "chưa có",
+      "diffusECI": "ok",
+      "dreci": "chưa có",
+      "ilif": "ok",
+      "roberta_base": "ok",
+      "vanilla_llm": "chưa có"
+    },
+    "fold4": {
+      "cot_llm": "chưa có",
+      "diffusECI": "ok",
+      "dreci": "chưa có",
+      "ilif": "ok",
+      "roberta_base": "ok",
+      "vanilla_llm": "chưa có"
+    },
+    "fold5": {
+      "cot_llm": "chưa có",
+      "diffusECI": "ok",
+      "dreci": "chưa có",
+      "ilif": "ok",
+      "roberta_base": "ok",
+      "vanilla_llm": "chưa có"
+    },
+    "llm_subset": {
+      "cot_llm": "chưa có",
+      "diffusECI": "ok",
+      "dreci": "chưa có",
+      "ilif": "ok",
+      "roberta_base": "ok",
+      "vanilla_llm": "chưa có"
+    }
+  },
+  "dataset": "ESC v1.5",
+  "examples": {
+    "all_wrong_fn": [
+      {
+        "doc_id": "5_1ecbplus",
+        "e1": "e20",
+        "e2": "e37",
+        "error_types": [],
+        "gold": 1,
+        "pair_type": "inter",
+        "pred": {
+          "diffusECI": 0,
+          "ilif": 0,
+          "roberta_base": 0
+        },
+        "sent_dist": 37,
+        "sentences": [
+          "King said he decided on Saturday to fire O'Brien , and then checked with Cheeks to see if he'd be interested in the **job** .",
+          "But O'Brien is **gone** now ."
+        ],
+        "split": "fold1"
+      },
+      {
+        "doc_id": "1_4ecbplus",
+        "e1": "e17",
+        "e2": "e18",
+        "error_types": [],
+        "gold": 1,
+        "pair_type": "intra",
+        "pred": {
+          "diffusECI": 0,
+          "ilif": 0,
+          "roberta_base": 0
+        },
+        "sent_dist": 0,
+        "sentences": [
+          "According to the NYDN , LiLo **showed up** to Morningside at around noon , **spent** a couple of minutes there , got spooked by the paparazzi ( uh huh ) and then jumped back into her SUV ."
+        ],
+        "split": "fold1"
+      },
+      {
+        "doc_id": "1_14ecbplus",
+        "e1": "e2",
+        "e2": "e3",
+        "error_types": [],
+        "gold": 1,
+        "pair_type": "inter",
+        "pred": {
+          "diffusECI": 0,
+          "ilif": 0,
+          "roberta_base": 0
+        },
+        "sent_dist": 3,
+        "sentences": [
+          "Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'",
+          "Lindsay Lohan **checked into** the Betty Ford Clinic in Rancho Mirage , Calif . , on Thursday night , for what is to be a three - month stay , her rep confirms to PEOPLE ."
+        ],
+        "split": "fold1"
+      }
+    ],
+    "all_wrong_fp": [
+      {
+        "doc_id": "4_4ecbplus",
+        "e1": "e7",
+        "e2": "e8",
+        "error_types": [],
+        "gold": 0,
+        "pair_type": "intra",
+        "pred": {
+          "diffusECI": 1,
+          "ilif": 1,
+          "roberta_base": 1
+        },
+        "sent_dist": 0,
+        "sentences": [
+          "It has been confirmed by publicist Harlan Boll that the 1940s Hollywood actress and record - setting swimmer , Esther Williams , **died** on 6th June in her **sleep** ."
+        ],
+        "split": "fold1"
+      },
+      {
+        "doc_id": "1_8ecbplus",
+        "e1": "e7",
+        "e2": "e11",
+        "error_types": [],
+        "gold": 0,
+        "pair_type": "inter",
+        "pred": {
+          "diffusECI": 1,
+          "ilif": 1,
+          "roberta_base": 1
+        },
+        "sent_dist": 1,
+        "sentences": [
+          "The actress re - hired longtime **attorney** Shawn Holley to handle her case .",
+          "Heller told a judge during a **hearing** Thursday morning that Lohan had checked in to the Morningside Recovery rehab facility , but the starlet left it after a few minutes ."
+        ],
+        "split": "fold1"
+      },
+      {
+        "doc_id": "3_11ecbplus",
+        "e1": "e12",
+        "e2": "e33",
+        "error_types": [],
+        "gold": 0,
+        "pair_type": "inter",
+        "pred": {
+          "diffusECI": 1,
+          "ilif": 1,
+          "roberta_base": 1
+        },
+        "sent_dist": 3,
+        "sentences": [
+          "The Nov . 30 escape by Arcade Joseph Comeaux Jr . , a convicted rapist recaptured last month after eight days on the run in Baytown and Houston , has led to unprecedented **fallout** at the prison unit where he was housed , with the largest number of TDCJ employees ever facing termination or disciplinary action because of a single incident , said TDCJ Inspector General John Moriarty .",
+          "So far , 11 Estelle unit employees have been recommended for termination or faced **consequences** related to Comeaux's escape ."
+        ],
+        "split": "fold1"
+      }
+    ],
+    "llm_only": "chưa có",
+    "trained_only": "chưa có"
+  },
+  "manifest_version": "1.0",
+  "model_metrics": {
+    "cot_llm": {
+      "fold_micro": "chưa có",
+      "folds": [],
+      "per_split": {}
+    },
+    "diffusECI": {
+      "fold_micro": {
+        "all": {
+          "f1": 40.26,
+          "fn": 3292,
+          "fp": 3486,
+          "p": 39.58,
+          "r": 40.96,
+          "tp": 2284
+        },
+        "inter": {
+          "f1": 34.97,
+          "fn": 2412,
+          "fp": 2497,
+          "p": 34.58,
+          "r": 35.37,
+          "tp": 1320
+        },
+        "intra": {
+          "f1": 50.78,
+          "fn": 880,
+          "fp": 989,
+          "p": 49.36,
+          "r": 52.28,
+          "tp": 964
+        }
+      },
+      "folds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_split": {
+        "fold1": {
+          "all": {
+            "f1": 23.96,
+            "fn": 952,
+            "fp": 273,
+            "p": 41.42,
+            "r": 16.86,
+            "tp": 193
+          },
+          "inter": {
+            "f1": 13.71,
+            "fn": 700,
+            "fp": 118,
+            "p": 35.52,
+            "r": 8.5,
+            "tp": 65
+          },
+          "intra": {
+            "f1": 38.61,
+            "fn": 252,
+            "fp": 155,
+            "p": 45.23,
+            "r": 33.68,
+            "tp": 128
+          }
+        },
+        "fold2": {
+          "all": {
+            "f1": 36.56,
+            "fn": 774,
+            "fp": 378,
+            "p": 46.76,
+            "r": 30.02,
+            "tp": 332
+          },
+          "inter": {
+            "f1": 30.47,
+            "fn": 563,
+            "fp": 231,
+            "p": 42.96,
+            "r": 23.61,
+            "tp": 174
+          },
+          "intra": {
+            "f1": 46.88,
+            "fn": 211,
+            "fp": 147,
+            "p": 51.8,
+            "r": 42.82,
+            "tp": 158
+          }
+        },
+        "fold3": {
+          "all": {
+            "f1": 48.87,
+            "fn": 554,
+            "fp": 762,
+            "p": 45.22,
+            "r": 53.17,
+            "tp": 629
+          },
+          "inter": {
+            "f1": 46.14,
+            "fn": 410,
+            "fp": 510,
+            "p": 43.58,
+            "r": 49.0,
+            "tp": 394
+          },
+          "intra": {
+            "f1": 54.27,
+            "fn": 144,
+            "fp": 252,
+            "p": 48.25,
+            "r": 62.01,
+            "tp": 235
+          }
+        },
+        "fold4": {
+          "all": {
+            "f1": 55.54,
+            "fn": 398,
+            "fp": 614,
+            "p": 50.72,
+            "r": 61.36,
+            "tp": 632
+          },
+          "inter": {
+            "f1": 52.28,
+            "fn": 299,
+            "fp": 477,
+            "p": 47.12,
+            "r": 58.7,
+            "tp": 425
+          },
+          "intra": {
+            "f1": 63.69,
+            "fn": 99,
+            "fp": 137,
+            "p": 60.17,
+            "r": 67.65,
+            "tp": 207
+          }
+        },
+        "fold5": {
+          "all": {
+            "f1": 32.45,
+            "fn": 614,
+            "fp": 1459,
+            "p": 25.45,
+            "r": 44.78,
+            "tp": 498
+          },
+          "inter": {
+            "f1": 24.66,
+            "fn": 440,
+            "fp": 1161,
+            "p": 18.41,
+            "r": 37.32,
+            "tp": 262
+          },
+          "intra": {
+            "f1": 50.0,
+            "fn": 174,
+            "fp": 298,
+            "p": 44.19,
+            "r": 57.56,
+            "tp": 236
+          }
+        },
+        "llm_subset": {
+          "all": {
+            "f1": 23.96,
+            "fn": 952,
+            "fp": 273,
+            "p": 41.42,
+            "r": 16.86,
+            "tp": 193
+          },
+          "inter": {
+            "f1": 13.71,
+            "fn": 700,
+            "fp": 118,
+            "p": 35.52,
+            "r": 8.5,
+            "tp": 65
+          },
+          "intra": {
+            "f1": 38.61,
+            "fn": 252,
+            "fp": 155,
+            "p": 45.23,
+            "r": 33.68,
+            "tp": 128
+          }
+        }
+      }
+    },
+    "dreci": {
+      "fold_micro": "chưa có",
+      "folds": [],
+      "per_split": {}
+    },
+    "ilif": {
+      "fold_micro": {
+        "all": {
+          "f1": 34.43,
+          "fn": 3440,
+          "fp": 4695,
+          "p": 31.27,
+          "r": 38.31,
+          "tp": 2136
+        },
+        "inter": {
+          "f1": 29.22,
+          "fn": 2411,
+          "fp": 3990,
+          "p": 24.87,
+          "r": 35.4,
+          "tp": 1321
+        },
+        "intra": {
+          "f1": 48.45,
+          "fn": 1029,
+          "fp": 705,
+          "p": 53.62,
+          "r": 44.2,
+          "tp": 815
+        }
+      },
+      "folds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_split": {
+        "fold1": {
+          "all": {
+            "f1": 19.49,
+            "fn": 935,
+            "fp": 800,
+            "p": 20.79,
+            "r": 18.34,
+            "tp": 210
+          },
+          "inter": {
+            "f1": 15.4,
+            "fn": 646,
+            "fp": 661,
+            "p": 15.26,
+            "r": 15.56,
+            "tp": 119
+          },
+          "intra": {
+            "f1": 29.84,
+            "fn": 289,
+            "fp": 139,
+            "p": 39.57,
+            "r": 23.95,
+            "tp": 91
+          }
+        },
+        "fold2": {
+          "all": {
+            "f1": 29.66,
+            "fn": 806,
+            "fp": 617,
+            "p": 32.72,
+            "r": 27.12,
+            "tp": 300
+          },
+          "inter": {
+            "f1": 26.89,
+            "fn": 540,
+            "fp": 531,
+            "p": 27.06,
+            "r": 26.73,
+            "tp": 197
+          },
+          "intra": {
+            "f1": 36.92,
+            "fn": 266,
+            "fp": 86,
+            "p": 54.5,
+            "r": 27.91,
+            "tp": 103
+          }
+        },
+        "fold3": {
+          "all": {
+            "f1": 45.67,
+            "fn": 608,
+            "fp": 760,
+            "p": 43.07,
+            "r": 48.61,
+            "tp": 575
+          },
+          "inter": {
+            "f1": 42.36,
+            "fn": 431,
+            "fp": 584,
+            "p": 38.98,
+            "r": 46.39,
+            "tp": 373
+          },
+          "intra": {
+            "f1": 53.37,
+            "fn": 177,
+            "fp": 176,
+            "p": 53.44,
+            "r": 53.3,
+            "tp": 202
+          }
+        },
+        "fold4": {
+          "all": {
+            "f1": 53.98,
+            "fn": 467,
+            "fp": 493,
+            "p": 53.31,
+            "r": 54.66,
+            "tp": 563
+          },
+          "inter": {
+            "f1": 49.49,
+            "fn": 361,
+            "fp": 380,
+            "p": 48.86,
+            "r": 50.14,
+            "tp": 363
+          },
+          "intra": {
+            "f1": 64.62,
+            "fn": 106,
+            "fp": 113,
+            "p": 63.9,
+            "r": 65.36,
+            "tp": 200
+          }
+        },
+        "fold5": {
+          "all": {
+            "f1": 26.92,
+            "fn": 624,
+            "fp": 2025,
+            "p": 19.42,
+            "r": 43.88,
+            "tp": 488
+          },
+          "inter": {
+            "f1": 19.18,
+            "fn": 433,
+            "fp": 1834,
+            "p": 12.79,
+            "r": 38.32,
+            "tp": 269
+          },
+          "intra": {
+            "f1": 53.41,
+            "fn": 191,
+            "fp": 191,
+            "p": 53.41,
+            "r": 53.41,
+            "tp": 219
+          }
+        },
+        "llm_subset": {
+          "all": {
+            "f1": 19.49,
+            "fn": 935,
+            "fp": 800,
+            "p": 20.79,
+            "r": 18.34,
+            "tp": 210
+          },
+          "inter": {
+            "f1": 15.4,
+            "fn": 646,
+            "fp": 661,
+            "p": 15.26,
+            "r": 15.56,
+            "tp": 119
+          },
+          "intra": {
+            "f1": 29.84,
+            "fn": 289,
+            "fp": 139,
+            "p": 39.57,
+            "r": 23.95,
+            "tp": 91
+          }
+        }
+      }
+    },
+    "roberta_base": {
+      "fold_micro": {
+        "all": {
+          "f1": 39.96,
+          "fn": 3556,
+          "fp": 2515,
+          "p": 44.54,
+          "r": 36.23,
+          "tp": 2020
+        },
+        "inter": {
+          "f1": 34.94,
+          "fn": 2577,
+          "fp": 1724,
+          "p": 40.12,
+          "r": 30.95,
+          "tp": 1155
+        },
+        "intra": {
+          "f1": 49.43,
+          "fn": 979,
+          "fp": 791,
+          "p": 52.23,
+          "r": 46.91,
+          "tp": 865
+        }
+      },
+      "folds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_split": {
+        "fold1": {
+          "all": {
+            "f1": 21.59,
+            "fn": 975,
+            "fp": 260,
+            "p": 39.53,
+            "r": 14.85,
+            "tp": 170
+          },
+          "inter": {
+            "f1": 14.0,
+            "fn": 699,
+            "fp": 112,
+            "p": 37.08,
+            "r": 8.63,
+            "tp": 66
+          },
+          "intra": {
+            "f1": 32.91,
+            "fn": 276,
+            "fp": 148,
+            "p": 41.27,
+            "r": 27.37,
+            "tp": 104
+          }
+        },
+        "fold2": {
+          "all": {
+            "f1": 31.17,
+            "fn": 859,
+            "fp": 232,
+            "p": 51.57,
+            "r": 22.33,
+            "tp": 247
+          },
+          "inter": {
+            "f1": 23.61,
+            "fn": 620,
+            "fp": 137,
+            "p": 46.06,
+            "r": 15.88,
+            "tp": 117
+          },
+          "intra": {
+            "f1": 43.77,
+            "fn": 239,
+            "fp": 95,
+            "p": 57.78,
+            "r": 35.23,
+            "tp": 130
+          }
+        },
+        "fold3": {
+          "all": {
+            "f1": 48.55,
+            "fn": 581,
+            "fp": 695,
+            "p": 46.41,
+            "r": 50.89,
+            "tp": 602
+          },
+          "inter": {
+            "f1": 46.0,
+            "fn": 427,
+            "fp": 458,
+            "p": 45.15,
+            "r": 46.89,
+            "tp": 377
+          },
+          "intra": {
+            "f1": 53.51,
+            "fn": 154,
+            "fp": 237,
+            "p": 48.7,
+            "r": 59.37,
+            "tp": 225
+          }
+        },
+        "fold4": {
+          "all": {
+            "f1": 57.1,
+            "fn": 461,
+            "fp": 394,
+            "p": 59.09,
+            "r": 55.24,
+            "tp": 569
+          },
+          "inter": {
+            "f1": 54.04,
+            "fn": 346,
+            "fp": 297,
+            "p": 56.0,
+            "r": 52.21,
+            "tp": 378
+          },
+          "intra": {
+            "f1": 64.31,
+            "fn": 115,
+            "fp": 97,
+            "p": 66.32,
+            "r": 62.42,
+            "tp": 191
+          }
+        },
+        "fold5": {
+          "all": {
+            "f1": 34.87,
+            "fn": 680,
+            "fp": 934,
+            "p": 31.63,
+            "r": 38.85,
+            "tp": 432
+          },
+          "inter": {
+            "f1": 26.48,
+            "fn": 485,
+            "fp": 720,
+            "p": 23.16,
+            "r": 30.91,
+            "tp": 217
+          },
+          "intra": {
+            "f1": 51.25,
+            "fn": 195,
+            "fp": 214,
+            "p": 50.12,
+            "r": 52.44,
+            "tp": 215
+          }
+        },
+        "llm_subset": {
+          "all": {
+            "f1": 21.59,
+            "fn": 975,
+            "fp": 260,
+            "p": 39.53,
+            "r": 14.85,
+            "tp": 170
+          },
+          "inter": {
+            "f1": 14.0,
+            "fn": 699,
+            "fp": 112,
+            "p": 37.08,
+            "r": 8.63,
+            "tp": 66
+          },
+          "intra": {
+            "f1": 32.91,
+            "fn": 276,
+            "fp": 148,
+            "p": 41.27,
+            "r": 27.37,
+            "tp": 104
+          }
+        }
+      }
+    },
+    "vanilla_llm": {
+      "fold_micro": "chưa có",
+      "folds": [],
+      "per_split": {}
+    }
+  },
+  "table_a": {
+    "folds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "oracle": {
+      "diffusECI": {
+        "all": {
+          "f1": 40.26,
+          "fn": 3292,
+          "fp": 3486,
+          "p": 39.58,
+          "r": 40.96,
+          "tp": 2284
+        },
+        "inter": {
+          "f1": 34.97,
+          "fn": 2412,
+          "fp": 2497,
+          "p": 34.58,
+          "r": 35.37,
+          "tp": 1320
+        },
+        "intra": {
+          "f1": 50.78,
+          "fn": 880,
+          "fp": 989,
+          "p": 49.36,
+          "r": 52.28,
+          "tp": 964
+        }
+      },
+      "dreci": "chưa có",
+      "ilif": {
+        "all": {
+          "f1": 34.43,
+          "fn": 3440,
+          "fp": 4695,
+          "p": 31.27,
+          "r": 38.31,
+          "tp": 2136
+        },
+        "inter": {
+          "f1": 29.22,
+          "fn": 2411,
+          "fp": 3990,
+          "p": 24.87,
+          "r": 35.4,
+          "tp": 1321
+        },
+        "intra": {
+          "f1": 48.45,
+          "fn": 1029,
+          "fp": 705,
+          "p": 53.62,
+          "r": 44.2,
+          "tp": 815
+        }
+      },
+      "main_union": "chưa có",
+      "roberta_base": {
+        "all": {
+          "f1": 39.96,
+          "fn": 3556,
+          "fp": 2515,
+          "p": 44.54,
+          "r": 36.23,
+          "tp": 2020
+        },
+        "inter": {
+          "f1": 34.94,
+          "fn": 2577,
+          "fp": 1724,
+          "p": 40.12,
+          "r": 30.95,
+          "tp": 1155
+        },
+        "intra": {
+          "f1": 49.43,
+          "fn": 979,
+          "fp": 791,
+          "p": 52.23,
+          "r": 46.91,
+          "tp": 865
+        }
+      },
+      "trained_union": {
+        "all": {
+          "f1": 39.52,
+          "fn": 2507,
+          "fp": 6885,
+          "p": 30.83,
+          "r": 55.04,
+          "tp": 3069
+        },
+        "inter": {
+          "f1": 33.63,
+          "fn": 1856,
+          "fp": 5549,
+          "p": 25.27,
+          "r": 50.27,
+          "tp": 1876
+        },
+        "intra": {
+          "f1": 54.56,
+          "fn": 651,
+          "fp": 1336,
+          "p": 47.17,
+          "r": 64.7,
+          "tp": 1193
+        }
+      }
+    },
+    "overlap": {
+      "diffusECI/ilif": {
+        "fn": {
+          "all": {
+            "intersection": 2610,
+            "jaccard": 0.6331877729257642,
+            "union": 4122
+          },
+          "inter": {
+            "intersection": 1921,
+            "jaccard": 0.6619572708476913,
+            "union": 2902
+          },
+          "intra": {
+            "intersection": 689,
+            "jaccard": 0.5647540983606557,
+            "union": 1220
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 1538,
+            "jaccard": 0.23152190275477946,
+            "union": 6643
+          },
+          "inter": {
+            "intersection": 1102,
+            "jaccard": 0.20464252553389042,
+            "union": 5385
+          },
+          "intra": {
+            "intersection": 436,
+            "jaccard": 0.3465818759936407,
+            "union": 1258
+          }
+        }
+      },
+      "diffusECI/roberta_base": {
+        "fn": {
+          "all": {
+            "intersection": 3091,
+            "jaccard": 0.8227309023156774,
+            "union": 3757
+          },
+          "inter": {
+            "intersection": 2285,
+            "jaccard": 0.8450443786982249,
+            "union": 2704
+          },
+          "intra": {
+            "intersection": 806,
+            "jaccard": 0.7654320987654321,
+            "union": 1053
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 2115,
+            "jaccard": 0.5442614513638703,
+            "union": 3886
+          },
+          "inter": {
+            "intersection": 1430,
+            "jaccard": 0.5123611608742387,
+            "union": 2791
+          },
+          "intra": {
+            "intersection": 685,
+            "jaccard": 0.6255707762557078,
+            "union": 1095
+          }
+        }
+      },
+      "ilif/roberta_base": {
+        "fn": {
+          "all": {
+            "intersection": 2780,
+            "jaccard": 0.6593927893738141,
+            "union": 4216
+          },
+          "inter": {
+            "intersection": 2022,
+            "jaccard": 0.681726230613621,
+            "union": 2966
+          },
+          "intra": {
+            "intersection": 758,
+            "jaccard": 0.6064,
+            "union": 1250
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 1306,
+            "jaccard": 0.2212059620596206,
+            "union": 5904
+          },
+          "inter": {
+            "intersection": 917,
+            "jaccard": 0.19116114238065457,
+            "union": 4797
+          },
+          "intra": {
+            "intersection": 389,
+            "jaccard": 0.35140018066847334,
+            "union": 1107
+          }
+        }
+      }
+    },
+    "patterns": {
+      "D✓ I✓ R✓": {
+        "0": {
+          "all": 45241,
+          "inter": 39939,
+          "intra": 5302
+        },
+        "1": {
+          "all": 1262,
+          "inter": 704,
+          "intra": 558
+        }
+      },
+      "D✓ I✓ R✗": {
+        "0": {
+          "all": 242,
+          "inter": 164,
+          "intra": 78
+        },
+        "1": {
+          "all": 192,
+          "inter": 126,
+          "intra": 66
+        }
+      },
+      "D✓ I✗ R✓": {
+        "0": {
+          "all": 2999,
+          "inter": 2758,
+          "intra": 241
+        },
+        "1": {
+          "all": 557,
+          "inter": 324,
+          "intra": 233
+        }
+      },
+      "D✓ I✗ R✗": {
+        "0": {
+          "all": 158,
+          "inter": 130,
+          "intra": 28
+        },
+        "1": {
+          "all": 273,
+          "inter": 166,
+          "intra": 107
+        }
+      },
+      "D✗ I✓ R✓": {
+        "0": {
+          "all": 981,
+          "inter": 752,
+          "intra": 229
+        },
+        "1": {
+          "all": 98,
+          "inter": 62,
+          "intra": 36
+        }
+      },
+      "D✗ I✓ R✗": {
+        "0": {
+          "all": 967,
+          "inter": 643,
+          "intra": 324
+        },
+        "1": {
+          "all": 584,
+          "inter": 429,
+          "intra": 155
+        }
+      },
+      "D✗ I✗ R✓": {
+        "0": {
+          "all": 390,
+          "inter": 315,
+          "intra": 75
+        },
+        "1": {
+          "all": 103,
+          "inter": 65,
+          "intra": 38
+        }
+      },
+      "D✗ I✗ R✗": {
+        "0": {
+          "all": 1148,
+          "inter": 787,
+          "intra": 361
+        },
+        "1": {
+          "all": 2507,
+          "inter": 1856,
+          "intra": 651
+        }
+      }
+    },
+    "totals": {
+      "0": {
+        "all": 52126,
+        "inter": 45488,
+        "intra": 6638
+      },
+      "1": {
+        "all": 5576,
+        "inter": 3732,
+        "intra": 1844
+      }
+    }
+  },
+  "table_b": {
+    "dreci_correct_vanilla_cot_wrong": "chưa có",
+    "groups": {
+      "all_correct": "chưa có",
+      "llm_only": "chưa có",
+      "other": "chưa có",
+      "paper_wrong": "chưa có",
+      "trained_only": "chưa có"
+    },
+    "oracle": {
+      "diffusECI": {
+        "all": {
+          "f1": 23.96,
+          "fn": 952,
+          "fp": 273,
+          "p": 41.42,
+          "r": 16.86,
+          "tp": 193
+        },
+        "inter": {
+          "f1": 13.71,
+          "fn": 700,
+          "fp": 118,
+          "p": 35.52,
+          "r": 8.5,
+          "tp": 65
+        },
+        "intra": {
+          "f1": 38.61,
+          "fn": 252,
+          "fp": 155,
+          "p": 45.23,
+          "r": 33.68,
+          "tp": 128
+        }
+      },
+      "dreci": "chưa có",
+      "ilif": {
+        "all": {
+          "f1": 19.49,
+          "fn": 935,
+          "fp": 800,
+          "p": 20.79,
+          "r": 18.34,
+          "tp": 210
+        },
+        "inter": {
+          "f1": 15.4,
+          "fn": 646,
+          "fp": 661,
+          "p": 15.26,
+          "r": 15.56,
+          "tp": 119
+        },
+        "intra": {
+          "f1": 29.84,
+          "fn": 289,
+          "fp": 139,
+          "p": 39.57,
+          "r": 23.95,
+          "tp": 91
+        }
+      },
+      "main_union": "chưa có",
+      "roberta_base": {
+        "all": {
+          "f1": 21.59,
+          "fn": 975,
+          "fp": 260,
+          "p": 39.53,
+          "r": 14.85,
+          "tp": 170
+        },
+        "inter": {
+          "f1": 14.0,
+          "fn": 699,
+          "fp": 112,
+          "p": 37.08,
+          "r": 8.63,
+          "tp": 66
+        },
+        "intra": {
+          "f1": 32.91,
+          "fn": 276,
+          "fp": 148,
+          "p": 41.27,
+          "r": 27.37,
+          "tp": 104
+        }
+      },
+      "trained_union": {
+        "all": {
+          "f1": 27.83,
+          "fn": 793,
+          "fp": 1033,
+          "p": 25.42,
+          "r": 30.74,
+          "tp": 352
+        },
+        "inter": {
+          "f1": 20.57,
+          "fn": 589,
+          "fp": 770,
+          "p": 18.6,
+          "r": 23.01,
+          "tp": 176
+        },
+        "intra": {
+          "f1": 42.98,
+          "fn": 204,
+          "fp": 263,
+          "p": 40.09,
+          "r": 46.32,
+          "tp": 176
+        }
+      }
+    },
+    "overlap": {
+      "diffusECI/cot_llm": "chưa có",
+      "diffusECI/dreci": "chưa có",
+      "diffusECI/ilif": {
+        "fn": {
+          "all": {
+            "intersection": 827,
+            "jaccard": 0.780188679245283,
+            "union": 1060
+          },
+          "inter": {
+            "intersection": 614,
+            "jaccard": 0.8387978142076503,
+            "union": 732
+          },
+          "intra": {
+            "intersection": 213,
+            "jaccard": 0.649390243902439,
+            "union": 328
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 97,
+            "jaccard": 0.09938524590163934,
+            "union": 976
+          },
+          "inter": {
+            "intersection": 40,
+            "jaccard": 0.05412719891745602,
+            "union": 739
+          },
+          "intra": {
+            "intersection": 57,
+            "jaccard": 0.24050632911392406,
+            "union": 237
+          }
+        }
+      },
+      "diffusECI/roberta_base": {
+        "fn": {
+          "all": {
+            "intersection": 907,
+            "jaccard": 0.8892156862745098,
+            "union": 1020
+          },
+          "inter": {
+            "intersection": 670,
+            "jaccard": 0.9190672153635117,
+            "union": 729
+          },
+          "intra": {
+            "intersection": 237,
+            "jaccard": 0.8144329896907216,
+            "union": 291
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 176,
+            "jaccard": 0.49299719887955185,
+            "union": 357
+          },
+          "inter": {
+            "intersection": 65,
+            "jaccard": 0.3939393939393939,
+            "union": 165
+          },
+          "intra": {
+            "intersection": 111,
+            "jaccard": 0.578125,
+            "union": 192
+          }
+        }
+      },
+      "diffusECI/vanilla_llm": "chưa có",
+      "dreci/cot_llm": "chưa có",
+      "dreci/vanilla_llm": "chưa có",
+      "ilif/cot_llm": "chưa có",
+      "ilif/dreci": "chưa có",
+      "ilif/roberta_base": {
+        "fn": {
+          "all": {
+            "intersection": 839,
+            "jaccard": 0.7833800186741363,
+            "union": 1071
+          },
+          "inter": {
+            "intersection": 605,
+            "jaccard": 0.8175675675675675,
+            "union": 740
+          },
+          "intra": {
+            "intersection": 234,
+            "jaccard": 0.7069486404833837,
+            "union": 331
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 94,
+            "jaccard": 0.09730848861283643,
+            "union": 966
+          },
+          "inter": {
+            "intersection": 39,
+            "jaccard": 0.05313351498637602,
+            "union": 734
+          },
+          "intra": {
+            "intersection": 55,
+            "jaccard": 0.23706896551724138,
+            "union": 232
+          }
+        }
+      },
+      "ilif/vanilla_llm": "chưa có",
+      "roberta_base/cot_llm": "chưa có",
+      "roberta_base/dreci": "chưa có",
+      "roberta_base/vanilla_llm": "chưa có",
+      "vanilla_llm/cot_llm": "chưa có"
+    },
+    "patterns": {
+      "D✓ I✓ R✓": {
+        "0": {
+          "all": 10507,
+          "inter": 9154,
+          "intra": 1353
+        },
+        "1": {
+          "all": 63,
+          "inter": 20,
+          "intra": 43
+        }
+      },
+      "D✓ I✓ R✗": {
+        "0": {
+          "all": 57,
+          "inter": 31,
+          "intra": 26
+        },
+        "1": {
+          "all": 22,
+          "inter": 13,
+          "intra": 9
+        }
+      },
+      "D✓ I✗ R✓": {
+        "0": {
+          "all": 676,
+          "inter": 605,
+          "intra": 71
+        },
+        "1": {
+          "all": 62,
+          "inter": 16,
+          "intra": 46
+        }
+      },
+      "D✓ I✗ R✗": {
+        "0": {
+          "all": 27,
+          "inter": 16,
+          "intra": 11
+        },
+        "1": {
+          "all": 46,
+          "inter": 16,
+          "intra": 30
+        }
+      },
+      "D✗ I✓ R✓": {
+        "0": {
+          "all": 67,
+          "inter": 36,
+          "intra": 31
+        },
+        "1": {
+          "all": 11,
+          "inter": 5,
+          "intra": 6
+        }
+      },
+      "D✗ I✓ R✗": {
+        "0": {
+          "all": 109,
+          "inter": 42,
+          "intra": 67
+        },
+        "1": {
+          "all": 114,
+          "inter": 81,
+          "intra": 33
+        }
+      },
+      "D✗ I✗ R✓": {
+        "0": {
+          "all": 30,
+          "inter": 17,
+          "intra": 13
+        },
+        "1": {
+          "all": 34,
+          "inter": 25,
+          "intra": 9
+        }
+      },
+      "D✗ I✗ R✗": {
+        "0": {
+          "all": 67,
+          "inter": 23,
+          "intra": 44
+        },
+        "1": {
+          "all": 793,
+          "inter": 589,
+          "intra": 204
+        }
+      }
+    },
+    "split": "llm_subset",
+    "totals": {
+      "0": {
+        "all": 11540,
+        "inter": 9924,
+        "intra": 1616
+      },
+      "1": {
+        "all": 1145,
+        "inter": 765,
+        "intra": 380
+      }
+    },
+    "trained_only": {
+      "D": "chưa có",
+      "D+I": "chưa có",
+      "D+I+R": "chưa có",
+      "D+R": "chưa có",
+      "I": "chưa có",
+      "I+R": "chưa có",
+      "R": "chưa có"
+    }
+  }
+}
