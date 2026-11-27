@@ -1,0 +1,48 @@
+# DiffusECI (RoBERTa-base), benchmark fold 4 (W4-TV1-01). Format: runs/TEMPLATE.yaml (docs/contracts.md section 6).
+# One Kaggle session (exit 4 after early stopping); upstream test and per-pair predictions used the best checkpoint.
+# Sources: Kaggle notebook nguynthintun/diffuseci-base-fold-3-v-4 output, copied to runs/evidence/diffusECI_fold4/
+# (run_meta.txt, train_noprogress.txt, gpu_mem_s1.csv, ram_mem_s1.csv, fold4.eval.json,
+# pairs_test.jsonl.summary.json, result_ESL_intra_True_inter_True.txt).
+model: diffusECI
+setting: manifest
+data: esc_v1.5                 # frozen manifest v1.0, data/manifest/SHA256SUMS; dev_md5 ca8efc91c2 (dev topics 37/41)
+upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3
+repo_commit: a8cc94e           # a8cc94eb145fa99005a307a750dddaf6fd004f5d (run_meta.txt)
+fold: 4
+seed: 1741                     # train_noprogress.txt and pairs_test.jsonl.summary.json
+hardware: {gpu: "Tesla T4 15360 MiB (machine has 2 x T4; fold 4 on GPU 1, fold 3 in parallel on GPU 0; Lightning devices=[0])", ram_gb: null, platform: "Kaggle"}   # cuda_visible_devices: 1; total RAM unrecorded, peak used 8,628 MiB (ram_mem_s1.csv:730)
+time: {train_min: 374, infer_min: 5.53}   # wall_time_min in run_meta.txt includes dev validation and upstream test; training stopped after 16 epochs (0-15) of the configured 35. Inference: pairs_test.jsonl.summary.json (5.68 min incl. loading).
+# Counted from a roberta-base DiffusIEModel: encoder 124645632 + diffusion 39159552 + projection 3540480 + predictor 1181954.
+params: {total: 168527618, trainable: 168527618} # runs/diffusECI_w2_base_timing.yaml
+backbone: roberta-base
+batch: 16
+grad_accum: 1
+peak_vram_gb: 8.41             # 8,611 MiB (gpu_mem_s1.csv:585); no index column, run_fold.sh queried only physical GPU 1 every 10 s
+checkpoint: "Kaggle output of nguynthintun/diffuseci-base-fold-3-v-4: /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold4_intra_inter_fold4/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=10-hp_metric=0.37.ckpt (best, weights only, 674,219,273 bytes); last.ckpt (full state, 1,847,982,151 bytes)"
+log: "same run dir: train.log, run_meta.txt, gpu_mem_s1.csv, ram_mem_s1.csv; local evidence in runs/evidence/diffusECI_fold4/ includes train_noprogress.txt"
+llm: null
+sessions:
+  - {n: 1, account: "nguynthintun (Kaggle, tài khoản mượn)", repo_commit: a8cc94e, epochs: "0-15 + test", minutes: 374, exit: 4, peak_vram_mib: 8611, peak_ram_mib: 8628, budget_min: 600}
+results:                       # test: fold4.eval.json (python -m eval.eval), %; same numbers locally on predictions/diffusECI/fold4.jsonl. n_pred = tp + fp.
+  test_p_r_f1_all: [50.72, 61.36, 55.54]     # tp 632, n_pred 1246, n_gold 1030, 5,483 pairs
+  test_p_r_f1_intra: [60.17, 67.65, 63.69]   # tp 207, n_pred 344, n_gold 306, 1,103 pairs
+  test_p_r_f1_inter: [47.12, 58.7, 52.28]    # tp 425, n_pred 902, n_gold 724, 4,380 pairs
+  dev_f1_best_repo_metric: 0.3716            # epoch 10 (P 0.3910, R 0.3540), train_noprogress.txt:245 ("Best result is updated")
+  dev_f1_epoch0: 0.154                       # train_noprogress.txt:62; progress display after validation, 3 decimals
+  dev_f1_epoch5: 0.211                       # train_noprogress.txt:155; first epoch with diffusion enabled
+  dev_best_updates: [[2, 0.2021], [3, 0.2262], [4, 0.3291], [10, 0.3716]]   # [epoch, F1] from "Best result is updated", 4 decimals as in fold 5
+  dev_f1_per_epoch: [0.154, 0.145, 0.202, 0.226, 0.329, 0.211, 0.313, 0.309, 0.266, 0.288, 0.372, 0.246, 0.288, 0.276, 0.101, 0.091]   # last hp_metric/f1_val line for each epoch after validation
+  early_stop: {epoch: 15, dev_f1: 0.0910}    # train_noprogress.txt:336
+  test_f1_repo_main: 0.5525                  # main.py "RESULT IN FOLD 0" (+1 smoothing, result_ESL_intra_True_inter_True.txt), P 0.5036, R 0.6120; per-pair repo_metric_f1_all 0.5558 (pairs_test.jsonl.summary.json)
+notes: >-
+  Report as DiffusECI (RoBERTa-base), with the same configuration as folds 1, 2, and 5: intra_inter,
+  in-context, diffusion depth 2, diff_lr and head_lr 5e-5, encoder_lr 3e-6, T=1000, L=100, batch 16,
+  gradient accumulation 1, and 35 planned epochs (5 encoder warm-up plus 30 with diffusion).
+  Fold 4 ran in a single session on GPU 1 while fold 3 ran on GPU 0. The upstream rule stopped training
+  at epoch 15 when dev F1 dropped to 0.0910, below 0.1, and run_fold.sh returned exit 4. TV4 decided
+  on 2026-11-26 that an exit 4 run is usable when the best checkpoint has dev F1 >= 0.1. The upstream
+  test used best_model_path, and predict_pairs.py used the same epoch 10 checkpoint (dev F1 0.3716).
+  The final "the result above is not usable" line in train_noprogress.txt is the old P5 message that
+  predates TV4's decision. A repeat run with the same seed produced the same Best result line.
+  Fold 4 reached a higher test F1 (55.54) than folds 1, 2, and 5 with a best dev F1 of 0.3716
+  (47 test documents, 5,483 pairs, and 1,030 gold causal pairs).
