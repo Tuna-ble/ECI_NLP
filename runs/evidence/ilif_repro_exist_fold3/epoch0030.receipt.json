@@ -1,0 +1,211 @@
+{
+  "schema": 1,
+  "folder_id": "1dm04gVponTobkC4p6qa-wH7A4a5SUXKg",
+  "epoch": 30,
+  "snapshot": {
+    "id": "1kgYzji6rhDoY6HXNEm0rJG9bfqB3HJdA",
+    "sha256": "aef0864c8eb277989baf7640b08982eb25e0fca7d461da0d664d0134158c8cb0",
+    "md5Checksum": "1c80a1712b2004166aaabfcd94afe164",
+    "size": "1893519360"
+  },
+  "run_card": {
+    "model": "ilif",
+    "setting": "original",
+    "data": "esc_v0.9",
+    "upstream_commit": "d89b0267051183da52d59ac5bb8d2b3fa775c8eb",
+    "fold": 3,
+    "seed": 209,
+    "epochs": 30,
+    "completed_epoch": 30,
+    "time": {
+      "train_min": 72.24228855396674,
+      "infer_min": 14.229029127450014,
+      "dev_min": 10.716817997083323
+    },
+    "sessions": [
+      {
+        "started_at": "2026-11-26T19:52:14.951219+00:00",
+        "resume": false,
+        "repo_commit": "f4a25a29ee221d8e1926ff1c5a391ad1f49a6ae3"
+      }
+    ],
+    "llm": null,
+    "notes": "Author exist/ binary training, KFold over documents, best by upstream direction-sensitive dev F1 (ties latest). Test inference time is cumulative across all evaluated epochs. Raw IDs/node indices belong to pickle, not the W3 manifest prediction contract. Resume starts at the next durable epoch; interrupted partial epochs are replayed. Folds >1 run in isolation have different RNG state from sequential upstream CV.",
+    "data_variant": "exist",
+    "status": "completed",
+    "log": "/kaggle/working/ilif_reproduce_runs/exist/session-4rp3a4sq/run.log",
+    "hardware": {
+      "gpu": "Tesla T4",
+      "platform": "Linux-6.18.55+-x86_64-with-debian-trixie-sid",
+      "ram_gb": 31.346603393554688
+    },
+    "environment": {
+      "python": "3.7.16",
+      "torch": "1.13.1+cu117",
+      "pyg": "2.1.0",
+      "cuda": "11.7"
+    },
+    "repo_commit": "f4a25a29ee221d8e1926ff1c5a391ad1f49a6ae3",
+    "hyperparameters": {
+      "dataset_type": "EventStoryLine",
+      "model_type": "bert",
+      "inter_or_intra": "intra_and_inter",
+      "k_fold": 5,
+      "disable_cuda": false,
+      "use_cache": true,
+      "in_channels": {
+        "event": 768
+      },
+      "metadata": [
+        [
+          "event"
+        ],
+        [
+          [
+            "event",
+            "intra",
+            "event"
+          ],
+          [
+            "event",
+            "inter",
+            "event"
+          ]
+        ]
+      ],
+      "beta_inter": 0.7,
+      "beta_intra": 0.3,
+      "model_name": "bert-base-uncased",
+      "mlp_size": 2304,
+      "mlp_drop": 0.4,
+      "n_last": 768,
+      "threshold": 2,
+      "w": 0.6,
+      "gamma": 2.0,
+      "no_of_classes": 2,
+      "loss_type": "focal",
+      "max_iteration": 9,
+      "min_iteration": 2,
+      "num_heads": 4,
+      "seed": 209,
+      "batch_size": 1,
+      "epoch": 30,
+      "t_lr": 2e-05,
+      "lr": 0.0001,
+      "gradient_accumulation_steps": 1,
+      "weight_decay": 0.01,
+      "rate": 0.0,
+      "adam_epsilon": 1e-08,
+      "max_grad_norm": 1.0,
+      "warm_up_ratio": 0.1,
+      "class_weight": 0.75,
+      "logging_steps": 50,
+      "valid_epoch": 1,
+      "test_epoch": 1,
+      "log": ""
+    },
+    "data_sha256": {
+      "train": "728c00c43f74c34a95883984c02e7a78d553be5186f9e83df8c954ed71a18999",
+      "dev": "c128c11485793ba8095d1cf2b56abb665cb57c7cc60c0a0305b1672940eb057f"
+    },
+    "source_sha256": {
+      "models/ilif/upstream/data/__init__.py": "bf3bee192acc8c845ed64ae956aab88f4c91b04197c43382b87f477ad1ad7883",
+      "models/ilif/upstream/data/process_esc_csr.py": "4cc1a3a64a6a90deba431ddce3918cb2e42dcbc6c8af6176da8d036f065da2a2",
+      "models/ilif/upstream/features_pkl_process/process.py": "b7a9e1aefa01b3bf86b1422aa2683035a1f07fa957b9f37defa1ad7d53997561",
+      "models/ilif/upstream/features_pkl_process/process_event.py": "78d16a291a53372e7d24e293541638dc2ca7bff9814651e917745b28f7d4a86a",
+      "models/ilif/upstream/main.py": "f71198d1642eebcdb67ced9831dd33dafee26a8f0b5d7a0f0055e127aee1d7e2",
+      "models/ilif/upstream/model/CGE.py": "fdede4ed80343cbde1bc84e409037ab7c5458f992bfd42e9e86c056b36b94072",
+      "models/ilif/upstream/model/__init__.py": "4e8174bf7ec353ef201a4e6a14f2cf3672030fefdd9ad0943de40888d4c4e31e",
+      "models/ilif/upstream/model/model.py": "ea1a8f6d280cdc8311fdf09971de79cc094658b40b8a6dd000cbea9324d41198",
+      "models/ilif/upstream/parameter.py": "7ba9df9b4d5122e8664e4596b517423bb608d5f684a2a4151b1a79de81fe6f5a",
+      "models/ilif/upstream/utils.py": "e46bb6f4dc0f4006ee09d04d1cda8d4a4972567808548002976293395d651165",
+      "models/ilif/scripts/run_reproduce.py": "10aefeec8caeb709ff6d350c4cdbfac0d0e2522addc41205d217815532bc5cc8",
+      "models/ilif/adapters/merge_labels.py": "9a7a7bf417a83875747bcc7a2a83f49fc149b39933bbdabf9188fe07e8abd08c"
+    },
+    "params": {
+      "total": 115391234,
+      "trainable": 115391234
+    },
+    "best_dev_f1": 0.4732690622261174,
+    "best_epoch": 28,
+    "best_checkpoint": "/kaggle/working/ilif_reproduce_runs/exist/session-4rp3a4sq/best_epoch28.pt",
+    "checkpoint": "/kaggle/working/ilif_reproduce_runs/exist/session-4rp3a4sq/last.pt",
+    "peak_vram_gb": 7.926666736602783,
+    "checkpoint_storage": "local staging; resume authority is verified Drive API receipt",
+    "durable_epoch": 29,
+    "durable_receipt": "1J1AdKZbzFJfEAkDif28lVOTUy_iLW_gT"
+  },
+  "metrics_best": {
+    "epoch": 28,
+    "test": {
+      "intra": {
+        "pairs": 1842,
+        "existence": {
+          "tp": 209,
+          "fp": 49,
+          "fn": 118,
+          "precision": 0.810077519379845,
+          "recall": 0.6391437308868502,
+          "f1": 0.7145299145299145
+        },
+        "upstream_direction_sensitive": {
+          "tp": 209,
+          "fp": 49,
+          "fn": 118,
+          "precision": 0.810077519379845,
+          "recall": 0.6391437308868502,
+          "f1": 0.7145299145299145
+        }
+      },
+      "inter": {
+        "pairs": 10684,
+        "existence": {
+          "tp": 435,
+          "fp": 269,
+          "fn": 236,
+          "precision": 0.6178977272727273,
+          "recall": 0.6482861400894188,
+          "f1": 0.6327272727272727
+        },
+        "upstream_direction_sensitive": {
+          "tp": 435,
+          "fp": 269,
+          "fn": 236,
+          "precision": 0.6178977272727273,
+          "recall": 0.6482861400894188,
+          "f1": 0.6327272727272727
+        }
+      },
+      "all": {
+        "pairs": 12526,
+        "existence": {
+          "tp": 644,
+          "fp": 318,
+          "fn": 354,
+          "precision": 0.6694386694386695,
+          "recall": 0.6452905811623246,
+          "f1": 0.6571428571428571
+        },
+        "upstream_direction_sensitive": {
+          "tp": 644,
+          "fp": 318,
+          "fn": 354,
+          "precision": 0.6694386694386695,
+          "recall": 0.6452905811623246,
+          "f1": 0.6571428571428571
+        }
+      }
+    },
+    "upstream_dev": {
+      "p": 0.45302013422818793,
+      "r": 0.4954128440366973,
+      "f1": 0.4732690622261174
+    },
+    "upstream_test": {
+      "p": 0.6694386694386695,
+      "r": 0.6452905811623246,
+      "f1": 0.6571428571428573
+    }
+  },
+  "created_at": "2026-11-26T21:55:39.180702+00:00"
+}

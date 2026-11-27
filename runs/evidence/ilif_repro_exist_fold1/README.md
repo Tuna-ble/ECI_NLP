@@ -59,4 +59,4 @@ Split so với default phải trùng trực tiếp, không ánh xạ lại KFold
 không coi là trung bình 5 fold hay cô lập riêng hiệu ứng số lớp.
 
 AI hỗ trợ script, audit và báo cáo; TV2 thực thi run Kaggle. Task 07 đã đủ kết quả kiểm chứng;
-merge sau task W3-TV2-06 theo sprint để tránh xung đột báo cáo.
+theo sprint phải merge trước PR W3-TV2-06. Người dùng cho phép mở PR 06 phụ thuộc #37 trước khi #37 merge; thứ tự merge vẫn giữ 07 → 06.

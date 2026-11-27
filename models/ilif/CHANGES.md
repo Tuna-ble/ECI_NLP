@@ -155,3 +155,12 @@ zero binary-label/type differences; 2,867 reversed pairs. Evidence is in
   fold 1–5, dựng đúng KFold theo fold; không nới hash hoặc coverage.
 - `test_reproduce_fold_queue.py`: kiểm split đủ phủ pool một lần, routing và queue
   hai variant, skip fold hoàn tất, dừng khi lỗi/timeout, notebook không output.
+
+## W3-TV2-06 — nghiệm thu reproduce 5 fold (27/11/2026)
+
+- `summarize_reproduce_folds.py` (tự viết): kiểm card/scorer/audit, sinh bảng Direction và Existence 5 fold, trung bình F1 ± độ lệch chuẩn tổng thể, chênh với paper, fold 1 so với trung bình và chẩn đoán chọn epoch từ metric thật.
+- `test_reproduce_summary.py` (tự viết): kiểm trung bình F1 từng fold và quy ước `ddof=0`.
+- `runs/ilif_repro_exist_fold2..5.yaml`, `runs/ilif_repro_fold2..5.yaml` và evidence tương ứng: raw card/receipt, split, 30 metric, best predictions, log, audit/source/pickle/archive hashes. Checkpoint và toàn bộ dự đoán epoch giữ trên Drive.
+- `report/sections/reproduce_ilif.md` (sửa): cập nhật phạm vi Sprint 3 bản 1.2, bảng và phân tích chọn epoch sinh bằng script; giữ đối chứng fold 1 lịch sử.
+- Kiểm archive size/MD5/SHA256, native KFold seed 209, candidate/gold/pred và tính lại metric đủ 30 epoch cho từng run mới; không sửa `upstream/`, cấu hình train, split hay độ đo. Mỗi fold chạy riêng nên trạng thái RNG khác CV tuần tự upstream.
+- README evidence task 07: sửa câu nhầm thứ tự merge thành 07 → 06, ghi ngoại lệ người dùng cho phép mở PR 06 phụ thuộc #37 trước merge.
