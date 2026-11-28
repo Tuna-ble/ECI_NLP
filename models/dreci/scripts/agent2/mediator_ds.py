@@ -87,7 +87,7 @@ PARAMS = {
 
 
 
-SAMPLE_LIMIT = int(os.getenv("MEDIATOR_LIMIT", "10"))
+SAMPLE_LIMIT = int(os.getenv("MEDIATOR_LIMIT", "0"))
 
 
 

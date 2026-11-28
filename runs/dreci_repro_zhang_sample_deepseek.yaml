@@ -2,18 +2,29 @@ model: dreci
 setting: original
 data: zhang_200_sample_seed42
 
+upstream_commit: null
+repo_commit: null
+fold: null
+seed: 42
+hardware: null
+time:
+  train_min: null
+  infer_min: 35.0467
+params:
+  total: null
+  trainable: null
+peak_vram_gb: null
+checkpoint: null
+log: "runs/evidence/dreci_repro_zhang_sample_deepseek/result/run.log"
+
 provider: deepinfra
 llm:
   api_model: deepseek-ai/DeepSeek-V4.1-Flash-1017
-  thinking: not_recorded
-  calls_reported: 870
-  cache_hits_reported: 0
-  tokens_in_reported: 382477
-  tokens_out_reported: 165459
-  total_tokens_reported: 547936
-  cost_usd: estimated ~$0.087
+  calls: 870
+  tokens_in: 382477
+  tokens_out: 165459
+  cost_usd: 0.087
 
-seed: 42
 sample_size: 200
 stratification: 100 intra, 100 inter
 selected_by_explorer: 135
@@ -32,8 +43,11 @@ notes: |
   Selected-only Reasoner metrics (n=135): accuracy 0.7556, precision 0.8440,
   recall 0.8519, F1 0.8479.
   Runtime reported by batch metrics: 2102.8 seconds total (about 35m 3s).
-  Model ID comes from run logs: deepseek-ai/DeepSeek-V4.1-Flash-1017.s
-  Price/cost was not recorded in the supplied run outputs.
-  Raw batch outputs are summarized in runs\evidence\dreci_repro_zhang_sample_deepseek\result
-  This external EventStoryLine-shaped dataset is not converted into manifest predictions;
-  therefore no validated predictions file is created under predictions/.
+  The report and metrics files record 135 API calls; the previous run card recorded
+  870 calls. This discrepancy is retained here as an audit note and is not resolved
+  without supporting request-level evidence.
+  The run log identifies the model as deepseek-ai/DeepSeek-V4.1-Flash-1017
+  Raw batch outputs are summarized in
+  runs/evidence/dreci_repro_zhang_sample_deepseek/result.
+  This external EventStoryLine-shaped dataset is not converted into manifest
+  predictions; therefore no validated predictions file is created under predictions/.

@@ -1,5 +1,44 @@
 """Two-call one-shot CoT prompt templates adapted from the supplied baseline."""
 
+def mark_event_context(words: list[str], events: list[list[int]]) -> str:
+    """Mark source/target token spans in CoT context, including discontinuous spans.
+
+    Each contiguous segment of a discontinuous event gets its own marker pair.
+    This function is CoT-specific; it does not modify or import Vanilla code.
+    """
+    if len(events) != 2 or not all(isinstance(span, list) and span for span in events):
+        raise ValueError("Expected two non-empty event spans")
+
+    normalized: list[list[int]] = []
+    for span in events:
+        if any(not isinstance(i, int) or isinstance(i, bool) or i < 0 or i >= len(words) for i in span):
+            raise ValueError(f"Event span index out of range: {span}")
+        indices = sorted(set(span))
+        normalized.append(indices)
+    if set(normalized[0]) & set(normalized[1]):
+        raise ValueError("Source and target event spans overlap")
+
+    insertions: dict[int, list[str]] = {}
+    for label, indices in (("source", normalized[0]), ("target", normalized[1])):
+        segments: list[list[int]] = []
+        current: list[int] = []
+        for idx in indices:
+            if current and idx != current[-1] + 1:
+                segments.append(current)
+                current = []
+            current.append(idx)
+        if current:
+            segments.append(current)
+        for segment in segments:
+            insertions.setdefault(segment[0], []).append(f"<{label} event>")
+            insertions.setdefault(segment[-1] + 1, []).append(f"</{label} event>")
+
+    marked = list(words)
+    for position in sorted(insertions, reverse=True):
+        marked[position:position] = insertions[position]
+    return " ".join(marked)
+
+
 
 def cot_question(source: str, target: str) -> str:
     return f"Question: Is there a causal relationship between {source} and {target}. Let's think step by step?"

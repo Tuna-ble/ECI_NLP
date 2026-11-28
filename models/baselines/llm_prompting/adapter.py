@@ -3,6 +3,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+try:
+    from .cot import mark_event_context
+except ImportError:  # Support direct script execution from this directory.
+    from cot import mark_event_context
+
 PROMPT_DIR = Path(__file__).resolve().parent / "prompts"
 
 
@@ -35,7 +40,13 @@ def build_prompt_records(pair_records, templates: dict[str, str]) -> dict[str, l
         for method, template in templates.items():
             if method not in result:
                 raise ValueError(f"Unsupported method template: {method}")
-            result[method].append({**base, "prompt": template.format(source=source, target=target)})
+            if method == "vanilla":
+                # Preserve Vanilla's existing prompt content/behavior.
+                prompt = template.format(source=source, target=target)
+            else:
+                cot_context = mark_event_context(words, events)
+                prompt = template.format(context=cot_context, source=source, target=target)
+            result[method].append({**base, "prompt": prompt})
     return result
 
 
