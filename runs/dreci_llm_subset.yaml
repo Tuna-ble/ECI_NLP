@@ -2,20 +2,29 @@ model: dreci
 setting: original
 data: llm_subset_fold1
 
+upstream_commit: null
+repo_commit: null
+fold: 1
+seed: 42
+hardware: null
+time:
+  train_min: null
+  infer_min: null
+params:
+  total: null
+  trainable: null
+peak_vram_gb: null
+checkpoint: null
+log: null
+
 provider: deepinfra
 llm:
   api_model: deepseek-ai/DeepSeek-V4.1-Flash-1017
-  thinking: not_recorded
-  calls_reported: estimated ~48220
-  cache_hits_reported: 0
-  tokens_in_reported: estimated ~36680000
-  tokens_out_reported: estimated ~7700000
-  total_tokens_reported: estimated ~44380000
-  cost_usd: estimated ~$4.76
-  time: not_recorded
-
-
+  calls: 48220
+  tokens_in: 36680000
+  tokens_out: 7700000
+  cost_usd: 4.76
 
 notes: |
-  The total runtime was not recorded, so I will enter "not_recorded." However, an approximation can be obtained by calculating total_pair × 12 (seconds).
-  All figures are approximate, as they are derived from the Deepinfra dashboard.
+    The total runtime was not recorded, so I will enter "null." However, an approximation can be obtained by calculating total_pair × 12 (seconds).
+    All figures in "llm:" are approximate, as they are derived from the Deepinfra dashboard.
