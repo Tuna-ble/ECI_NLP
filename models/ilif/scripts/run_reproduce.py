@@ -116,8 +116,8 @@ def main():
     cli = parser.parse_args()
     if cli.epochs < 1 or (cli.stop_after_epoch is not None and not 1 <= cli.stop_after_epoch <= cli.epochs):
         parser.error('Invalid epoch limit')
-    if cli.data_variant == 'exist' and (cli.fold != 1 or cli.seed != 209 or cli.default_cache_path is None):
-        parser.error('exist requires fold 1, seed 209 and --default-cache-path')
+    if cli.data_variant == 'exist' and (cli.seed != 209 or cli.default_cache_path is None):
+        parser.error('exist requires seed 209 and --default-cache-path')
     output = cli.output_dir.resolve()
     if not os.environ.get('ECI_DRIVE_DIR'):
         parser.error('Set ECI_DRIVE_DIR')
@@ -193,7 +193,7 @@ def main():
         if cli.data_variant == 'exist':
             from models.ilif.scripts.audit_reproduce_exist import audit
             preflight = audit(cli.default_cache_path, cli.cache_path,
-                              root / 'runs/evidence/ilif_repro_fold1/split_documents.json')
+                              root / 'runs/evidence/ilif_repro_fold1/split_documents.json', fold=cli.fold)
             atomic_json(output / 'preflight.json', preflight)
         args = original.parse_args()
         args.device = torch.device('cuda')

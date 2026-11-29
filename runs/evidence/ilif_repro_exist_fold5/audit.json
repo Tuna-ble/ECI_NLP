@@ -1,0 +1,101 @@
+{
+  "score": {
+    "model": "ilif",
+    "data": "esc_v0.9",
+    "setting": "original",
+    "fold": 5,
+    "status": "completed",
+    "complete": true,
+    "best_epoch": 8,
+    "completed_epoch": 30,
+    "epochs": 30,
+    "predictions_sha256": "c3da3140870050519fd0e8683e4a7e04f1d7fe8f4b762ac906ab2c6eb0511c95",
+    "run_card_sha256": "f9c1bad0f8ef4a282e05cfb67d5a62a3caf7261063d2137c15c04655d63be08a",
+    "documents": 46,
+    "metrics": {
+      "intra": {
+        "pairs": 1818,
+        "existence": {
+          "tp": 214,
+          "fp": 88,
+          "fn": 99,
+          "precision": 0.7086092715231788,
+          "recall": 0.6837060702875399,
+          "f1": 0.6959349593495935
+        },
+        "upstream_direction_sensitive": {
+          "tp": 214,
+          "fp": 88,
+          "fn": 99,
+          "precision": 0.7086092715231788,
+          "recall": 0.6837060702875399,
+          "f1": 0.6959349593495935
+        }
+      },
+      "inter": {
+        "pairs": 10207,
+        "existence": {
+          "tp": 478,
+          "fp": 530,
+          "fn": 229,
+          "precision": 0.4742063492063492,
+          "recall": 0.6760961810466761,
+          "f1": 0.5574344023323615
+        },
+        "upstream_direction_sensitive": {
+          "tp": 478,
+          "fp": 530,
+          "fn": 229,
+          "precision": 0.4742063492063492,
+          "recall": 0.6760961810466761,
+          "f1": 0.5574344023323615
+        }
+      },
+      "all": {
+        "pairs": 12025,
+        "existence": {
+          "tp": 692,
+          "fp": 618,
+          "fn": 328,
+          "precision": 0.5282442748091603,
+          "recall": 0.6784313725490196,
+          "f1": 0.5939914163090129
+        },
+        "upstream_direction_sensitive": {
+          "tp": 692,
+          "fp": 618,
+          "fn": 328,
+          "precision": 0.5282442748091603,
+          "recall": 0.6784313725490196,
+          "f1": 0.5939914163090129
+        }
+      }
+    },
+    "selection": "Original upstream dev F1, not test F1"
+  },
+  "checks": {
+    "archive_sha256": "e6b103f29484aa6b0c691ac6b4f621fcbaafd82b31f6c6d897caeffbe1028b74",
+    "archive_bytes": 1891584000,
+    "source_files": 12,
+    "pinned_pickles": 2,
+    "epochs_candidate_gold_verified": 30,
+    "epochs_metrics_recomputed": 30,
+    "test_pairs": 12025,
+    "split_documents": {
+      "train": 187,
+      "dev": 25,
+      "test": 46
+    },
+    "best_selected_by_dev": 8
+  },
+  "confusion_gold_rows_pred_columns": [
+    [
+      10387,
+      618
+    ],
+    [
+      328,
+      692
+    ]
+  ]
+}

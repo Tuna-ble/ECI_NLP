@@ -10,6 +10,7 @@ from pathlib import Path
 
 from models.ilif.scripts.inspect_pickles import MetadataUnpickler
 from models.ilif.scripts.prepare_data import variant_hashes
+from models.ilif.scripts.audit_reproduce_exist import kfold_indices
 from models.ilif.scripts.score_reproduce import score_run
 from models.ilif.adapters.merge_labels import evaluate
 
@@ -23,16 +24,17 @@ def sha256(path):
 
 
 def verify(directory, receipt_path, archive_path, pickle_dir):
-    import numpy as np
-
     receipt = json.loads(receipt_path.read_text(encoding='utf-8'))
     if (archive_path.stat().st_size != int(receipt['snapshot']['size']) or
             sha256(archive_path) != receipt['snapshot']['sha256']):
         raise ValueError('Archive does not match confirmed snapshot')
-    card = json.loads((directory / 'ilif_repro_fold1.yaml').read_text(encoding='utf-8'))
+    cards = list(directory.glob('ilif_repro_fold*.yaml'))
+    if len(cards) != 1:
+        raise ValueError('Expected one raw reproduce card')
+    card = json.loads(cards[0].read_text(encoding='utf-8'))
     if card != receipt['run_card'] or receipt['epoch'] != 30:
         raise ValueError('Run card differs from receipt or epoch is not 30')
-    if card['fold'] != 1 or card['seed'] != 209 or card['epochs'] != 30:
+    if card['fold'] not in range(1, 6) or card['seed'] != 209 or card['epochs'] != 30:
         raise ValueError('Unexpected fold/seed/epoch protocol')
     root = Path(__file__).resolve().parents[3]
     for name, expected in card['source_sha256'].items():
@@ -50,11 +52,7 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
             pools[split] = MetadataUnpickler(handle).load()
     split = json.loads((directory / 'split_documents.json').read_text(encoding='utf-8'))
     pool = pools['train']
-    indices = np.arange(len(pool))
-    np.random.RandomState(card['seed']).shuffle(indices)
-    # sklearn KFold: first fold gets ceil(n / 5) shuffled indices, in index order.
-    test_indices = sorted(int(i) for i in indices[:(len(pool) + 4) // 5])
-    train_indices = sorted(set(range(len(pool))) - set(test_indices))
+    train_indices, test_indices = kfold_indices(len(pool), card['fold'], card['seed'])
     expected_split = dict(train=[str(pool[i].doc_id) for i in train_indices],
                           test=[str(pool[i].doc_id) for i in test_indices],
                           dev=[str(d.doc_id) for d in pools['dev']],
@@ -79,7 +77,7 @@ def verify(directory, receipt_path, archive_path, pickle_dir):
             key = (row['doc_id'], row['node1'], row['node2'])
             if key in seen or expected.get(key) != (row['gold'], row['pair_type']):
                 raise ValueError('Candidate/gold mismatch at epoch {}'.format(epoch))
-            if row['epoch'] != epoch or row['fold'] != 1 or row['model'] != 'ilif':
+            if row['epoch'] != epoch or row['fold'] != card['fold'] or row['model'] != 'ilif':
                 raise ValueError('Prediction identity mismatch')
             if type(row['pred']) is not int or row['pred'] not in range(classes):
                 raise ValueError('Invalid raw prediction')

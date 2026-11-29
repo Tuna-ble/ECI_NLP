@@ -149,3 +149,46 @@ lại cùng source và run name `repro_exist_fold1_seed209` để restore từ D
 và card đúng tên vào `/kaggle/working/ilif_repro_exist_fold1/`. Snapshot Drive chứa
 last/best checkpoint; tên card nội bộ vẫn là `ilif_repro_fold1.yaml` để tương thích
 supervisor. Chỉ điền bảng báo cáo sau khi đủ 30 epoch và kiểm chứng kết quả.
+
+## W3-TV2-06 — chạy liền fold 2–5, không dừng ở epoch 1
+
+Source: nhánh `tv2/w3-ilif-repro-folds` (kế thừa code task 07 khi PR #37 chưa merge).
+Hai notebook:
+
+- `kaggle_reproduce_exist_folds2_5.ipynb`: bộ tác giả `data/database/exist/`,
+  `--no_of_classes 2`, kết quả Existence chính của task 06. Ưu tiên chạy trước.
+- `kaggle_reproduce_direction_folds2_5.ipynb`: bộ mặc định ba lớp, kết quả Direction;
+  phần tùy chọn khi còn GPU. Existence gộp từ run này chỉ để tham khảo.
+
+Bật Internet, T4×2 và hai Secrets giống task 07. Chạy tất cả ô từ trên xuống.
+`FOLDS=[2,3,4,5]`; không có `CHECK_RESUME_FIRST`, không dừng ở epoch 1.
+Mỗi fold chạy 30 epoch trên GPU 0 như mã gốc, chấm bằng scorer độc lập và xuất
+text evidence ngay, rồi mới chạy fold tiếp theo. Không sửa upstream.
+
+Vẫn có checkpoint/receipt Drive mỗi epoch, giữ hai snapshot đã xác nhận gần nhất.
+Khi mất phiên: chạy lại **cùng source/nhánh**, giữ nguyên tên run; supervisor tự
+restore và tiếp tục. Fold đủ 30 epoch được bỏ qua train, chấm/xuất lại rồi chuyển
+fold kế. Không chạy hai runtime ghi cùng variant/fold. Các fold độc lập nên RNG
+khác CV tuần tự của tác giả, như ghi chú reproduce fold 1; không sửa RNG để ép khớp.
+
+Folder riêng trong Drive TV2:
+`checkpoints/ilif/fold<k>/repro_exist_fold<k>_seed209/` hoặc
+`checkpoints/ilif/fold<k>/repro_direction_fold<k>_seed209/`.
+Không ghi vào run fold 1. Native KFold có 47 test ở fold 1–3, 46 ở fold 4–5;
+train tương ứng 186 hoặc 187 tài liệu, dev luôn 25. Exist kiểm lại gate fold 1
+và so split mỗi fold với bộ mặc định trước train, không ánh xạ lại tài liệu.
+
+Ngưỡng 3 giờ/fold được kiểm bởi supervisor. Khi resume, thời gian train/dev/test
+đã ghi được trừ khỏi hạn; thời gian phiên mới tính cả upload/checkpoint nên ngưỡng
+này có thể dừng sớm hơn mốc 3 giờ thuần GPU. Khi vượt, dừng queue và báo TV4;
+checkpoint đã xác nhận gần nhất vẫn có thể phục hồi, không tự bỏ qua hạn rồi chạy tiếp.
+
+Kết quả tải từ `/kaggle/working/ilif_reproduce_results/<exist|default>/runs/`:
+card đúng tên và `evidence/ilif_repro_exist_fold<k>/` (exist) hoặc
+`evidence/ilif_repro_fold<k>/` (direction). Card local có thể là bản sau ACK;
+card gốc trong archive/receipt Drive là nguồn cho full audit như task 07.
+Có `epoch_metrics.json` và 30 file metric để phân tích checkpoint theo dev so với
+best test (chỉ chẩn đoán). Không dùng epoch chọn trên test làm kết quả chính.
+Chỉ tổng hợp trung bình ± độ lệch chuẩn 5 fold khi đã tải và kiểm chứng đủ artifact;
+không gọi trung bình F1 từng fold là micro. Chưa có kết quả fold 2–5 trong Git.
+PR task 06 chỉ mở sau khi task 07 merge và thực nghiệm 06 đủ kết quả kiểm chứng.

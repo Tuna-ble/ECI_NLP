@@ -162,7 +162,9 @@ def checkpoint_server(store, run_dir, key):
 
 
 def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_durable_v2',
-        service=None, local_root=None, data_variant='default', default_data_dir=None, store_factory=DriveStore):
+        service=None, local_root=None, data_variant='default', default_data_dir=None, store_factory=DriveStore, fold=1, timeout_seconds=None):
+    if type(fold) is not int or fold not in range(1, 6):
+        raise ValueError('Expected fold 1..5')
     if data_variant not in ('default', 'exist'):
         raise ValueError('Unknown data variant')
     if data_variant == 'exist' and (not default_data_dir or 'exist' not in run_name):
@@ -178,7 +180,7 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
     if root.get('mimeType') != 'application/vnd.google-apps.folder':
         raise ValueError('Expected the shared results folder')
     folder = ROOT_FOLDER_ID
-    for name in ('checkpoints', 'ilif', 'fold1', run_name):
+    for name in ('checkpoints', 'ilif', 'fold{}'.format(fold), run_name):
         folder = child_folder(service, folder, name)
     store = store_factory(service, folder)
     # Verify list access before allocating GPU training work.
@@ -199,7 +201,7 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
     receipt = restore_latest(store, work)
     completed = 0 if receipt is None else receipt['epoch']
     if receipt is not None:
-        if receipt['run_card'].get('data_variant', 'default') != data_variant:
+        if receipt['run_card'].get('data_variant', 'default') != data_variant or receipt['run_card']['fold'] != fold:
             raise ValueError('Restored run has a different data variant')
         card_path = next(work.glob('ilif_repro_fold*.yaml'))
         card = json.loads(card_path.read_text())
@@ -210,20 +212,27 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
     print('Drive folder: https://drive.google.com/drive/folders/' + folder, flush=True)
     print('Restored confirmed epoch:', completed, '| local work:', work, flush=True)
     if completed == 30 or (stop_after_epoch is not None and completed >= stop_after_epoch):
-        print('Requested epoch already confirmed; set CHECK_RESUME_FIRST=False to continue.', flush=True)
+        print('30 epochs already confirmed; skipping training.' if completed == 30 else
+              'Requested pause epoch confirmed; remove the pause to continue.', flush=True)
         return dict(durable_epoch=completed, folder_id=folder, local_run=str(work))
     key = secrets.token_hex(32)
     with checkpoint_server(store, work, key) as endpoint:
-        command = ['bash', 'models/ilif/scripts/run_reproduce.sh', '1', '209', str(work), '--local-checkpoints']
+        command = ['bash', 'models/ilif/scripts/run_reproduce.sh', str(fold), '209', str(work), '--local-checkpoints']
         if data_variant == 'exist':
             command += ['--data-variant', 'exist', '--default-cache-path', str(default_data_dir)]
         if receipt is not None:
             command.append('--resume')
         if stop_after_epoch is not None:
             command += ['--stop-after-epoch', str(stop_after_epoch)]
+        limits = {}
+        if timeout_seconds is not None:
+            spent = sum(receipt['run_card']['time'].values()) * 60 if receipt else 0
+            if spent >= timeout_seconds:
+                raise TimeoutError('Fold already exceeded time limit; stop and report to TV4')
+            limits['timeout_seconds'] = timeout_seconds - spent
         run_logged(command, work / 'supervisor.log', 'iLIF train + verified Drive snapshots', cwd=str(repo),
                    env_overrides=dict(ILIF_LOCAL_ROOT=str(local_root), ILIF_DURABILITY_URL=endpoint,
-                                      ILIF_DURABILITY_KEY=key, ILIF_DATA_DIR=str(data_dir), ILIF_PYTHON=str(python)))
+                                      ILIF_DURABILITY_KEY=key, ILIF_DATA_DIR=str(data_dir), ILIF_PYTHON=str(python)), **limits)
     # The worker only returns success after each epoch has a confirmed receipt.
     card = json.loads(next(work.glob('ilif_repro_fold*.yaml')).read_text())
     return dict(durable_epoch=card['durable_epoch'], folder_id=folder, local_run=str(work))
