@@ -161,21 +161,26 @@ def checkpoint_server(store, run_dir, key):
         thread.join()
 
 
-def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_durable_v2'):
-    from google.colab import auth
-    import google.auth
-
-    configure_gcloud_python()
-    auth.authenticate_user()
-    credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive'])
-    service = build_drive_service(credentials)
+def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_durable_v2',
+        service=None, local_root=None, data_variant='default', default_data_dir=None, store_factory=DriveStore):
+    if data_variant not in ('default', 'exist'):
+        raise ValueError('Unknown data variant')
+    if data_variant == 'exist' and (not default_data_dir or 'exist' not in run_name):
+        raise ValueError('exist needs a separate run name and default data for preflight')
+    if service is None:
+        from google.colab import auth
+        import google.auth
+        configure_gcloud_python()
+        auth.authenticate_user()
+        credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/drive'])
+        service = build_drive_service(credentials)
     root = service.files().get(fileId=ROOT_FOLDER_ID, fields='id,mimeType').execute()
     if root.get('mimeType') != 'application/vnd.google-apps.folder':
         raise ValueError('Expected the shared results folder')
     folder = ROOT_FOLDER_ID
     for name in ('checkpoints', 'ilif', 'fold1', run_name):
         folder = child_folder(service, folder, name)
-    store = DriveStore(service, folder)
+    store = store_factory(service, folder)
     # Verify list access before allocating GPU training work.
     store.receipts()
     with tempfile.TemporaryDirectory(prefix='ilif-drive-probe-') as temporary:
@@ -188,12 +193,14 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
             raise ValueError('Drive API preflight readback failed')
         store.delete(uploaded['id'])
     print('Drive API preflight upload/checksum/download: PASS', flush=True)
-    local_root = Path('/content/ilif_local_runs')
+    local_root = Path(local_root or '/content/ilif_local_runs')
     local_root.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix='session-', dir=str(local_root)))
     receipt = restore_latest(store, work)
     completed = 0 if receipt is None else receipt['epoch']
     if receipt is not None:
+        if receipt['run_card'].get('data_variant', 'default') != data_variant:
+            raise ValueError('Restored run has a different data variant')
         card_path = next(work.glob('ilif_repro_fold*.yaml'))
         card = json.loads(card_path.read_text())
         card.update(durable_epoch=completed, durable_receipt=receipt['receipt_id'],
@@ -208,6 +215,8 @@ def run(repo, python, data_dir, stop_after_epoch=1, run_name='repro_w2_seed209_d
     key = secrets.token_hex(32)
     with checkpoint_server(store, work, key) as endpoint:
         command = ['bash', 'models/ilif/scripts/run_reproduce.sh', '1', '209', str(work), '--local-checkpoints']
+        if data_variant == 'exist':
+            command += ['--data-variant', 'exist', '--default-cache-path', str(default_data_dir)]
         if receipt is not None:
             command.append('--resume')
         if stop_after_epoch is not None:
