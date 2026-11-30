@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Run the two-call one-shot CoT baseline with custom input/output paths."""
 from __future__ import annotations
-import argparse, json, os, re, time, urllib.error, urllib.request
+import argparse, json, os, re, time, urllib.error, urllib.request, sys
 from pathlib import Path
 from datetime import datetime
+from types import SimpleNamespace
 import cot
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+from common.llm_cache import LLMCache
 DEFAULT_INPUT = ROOT / "data/llm_subset/explorer_pairs.jsonl"
 BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepinfra.com/v1/openai").rstrip("/")
 MODEL = os.getenv("LLM_MODEL_NAME", "deepseek-ai/DeepSeek-V4.1-Flash-1017")
@@ -50,6 +55,48 @@ def call_api(prompt, max_retries=4):
     raise RuntimeError("API retries exhausted")
 
 
+def cache_directory():
+    explicit = os.getenv("LLM_CACHE_DIR")
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    drive_dir = os.getenv("ECI_DRIVE_DIR")
+    if drive_dir:
+        return (Path(drive_dir).expanduser() / "api_cache" / "cot").resolve()
+    return (ROOT / "api_cache" / "cot").resolve()
+
+
+def cached_call(prompt, cache):
+    messages = [{"role": "user", "content": prompt}]
+    params = {
+        "temperature": TEMPERATURE,
+        "top_p": TOP_P,
+        "provider": os.getenv("LLM_PROVIDER", ""),
+        "base_url": BASE_URL,
+    }
+
+    def api_call_as_response():
+        answer, usage = call_api(prompt)
+        usage_obj = SimpleNamespace(
+            prompt_tokens=usage.get("prompt_tokens", 0) or 0,
+            completion_tokens=usage.get("completion_tokens", 0) or 0,
+        )
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=answer))],
+            usage=usage_obj,
+            model=MODEL,
+        )
+
+    cached_result, cache_hit, metadata = cache.cached_call(
+        model=MODEL, messages=messages, params=params, api_call=api_call_as_response
+    )
+    usage = {
+        "prompt_tokens": metadata.get("input_tokens", 0),
+        "completion_tokens": metadata.get("output_tokens", 0),
+    }
+    usage["total_tokens"] = usage["prompt_tokens"] + usage["completion_tokens"]
+    return cached_result["content"], usage, cache_hit
+
+
 def parse_prediction(answer):
     match = re.search(r'"Answer"\s*:\s*"(Yes|No)"', answer, re.I)
     if match: return int(match.group(1).lower() == "yes")
@@ -74,6 +121,8 @@ def main():
     if args.start < 1 or end < args.start or end > len(rows): ap.error(f"Range must be 1..{len(rows)}")
     if args.batch_size < 1: ap.error("--batch-size must be >= 1")
     selected = rows[args.start-1:end]
+    cache_dir = cache_directory()
+    cache = LLMCache(cache_dir)
     row = selected[0]; context = get_context(row); source, target = get_source_target(row)
     prompt1 = cot.build_reasoning_prompt(context, source, target)
     if args.dry_run:
@@ -81,12 +130,15 @@ def main():
         prompt2 = cot.build_formalization_prompt(context, source, target, prompt2_placeholder)
         print(json.dumps({"input": str(input_path), "sample_index": args.start, "pair_id": row.get("pair_id"),
             "model": MODEL, "api_url": BASE_URL + "/chat/completions", "api_calls_per_sample": 2,
+            "cache_enabled": True, "cache_dir": str(cache_dir),
             "call_1_request_body": {"model": MODEL, "messages": [{"role": "user", "content": prompt1}], "temperature": TEMPERATURE, "top_p": TOP_P},
             "call_2_request_body_template": {"model": MODEL, "messages": [{"role": "user", "content": prompt2}], "temperature": TEMPERATURE, "top_p": TOP_P}}, indent=2, ensure_ascii=False))
         return
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S"); run_dir = output_parent / f"run_{args.start}_{end}_{stamp}"; run_dir.mkdir(parents=True, exist_ok=False)
     out_path = run_dir / "predictions.jsonl"; logs = []; results = []
-    usage_total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "api_calls": 0}; t0 = time.time()
+    usage_total = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0, "api_calls": 0}
+    cache_stats = {"hits": 0, "misses": 0, "api_calls": 0}
+    t0 = time.time()
     with out_path.open("w", encoding="utf-8") as out:
         for batch_i, batch_start in enumerate(range(0, len(selected), args.batch_size), 1):
             batch = selected[batch_start:batch_start+args.batch_size]
@@ -96,26 +148,36 @@ def main():
                 context = get_context(row); source, target = get_source_target(row)
                 prompt1 = cot.build_reasoning_prompt(context, source, target)
                 prompt2 = None; reasoning = None
+                cache_hit_1 = cache_hit_2 = None
+                api_calls_sample = 0
                 try:
-                    reasoning, usage1 = call_api(prompt1)
+                    reasoning, usage1, cache_hit_1 = cached_call(prompt1, cache)
+                    cache_stats["hits" if cache_hit_1 else "misses"] += 1
+                    if not cache_hit_1:
+                        cache_stats["api_calls"] += 1; api_calls_sample += 1
                     prompt2 = cot.build_formalization_prompt(context, source, target, reasoning)
-                    answer, usage2 = call_api(prompt2)
+                    answer, usage2, cache_hit_2 = cached_call(prompt2, cache)
+                    cache_stats["hits" if cache_hit_2 else "misses"] += 1
+                    if not cache_hit_2:
+                        cache_stats["api_calls"] += 1; api_calls_sample += 1
                     usage = {"call_1": usage1, "call_2": usage2}
                     for k in ("prompt_tokens", "completion_tokens", "total_tokens"):
                         usage_total[k] += int(usage1.get(k, 0) or 0) + int(usage2.get(k, 0) or 0)
-                    usage_total["api_calls"] += 2
+                    usage_total["api_calls"] += api_calls_sample
                     result = {"method": "cot_2_call", "sample_index": index, "pair_id": row.get("pair_id"),
                         "doc_id": row.get("doc_id"), "events_id": row.get("events_id"), "source": source, "target": target,
                         "context": context, "true_label": row.get("bi_causal_label"), "prompt_call_1": prompt1,
                         "raw_reasoning_call_1": reasoning, "prompt_call_2": prompt2, "raw_answer_call_2": answer,
-                        "prediction": parse_prediction(answer), "usage": usage, "api_calls": 2,
+                        "prediction": parse_prediction(answer), "usage": usage, "api_calls": api_calls_sample,
+                        "cache_hit_call_1": cache_hit_1, "cache_hit_call_2": cache_hit_2,
                         "elapsed_seconds": round(time.time()-sample_start, 3), "status": "SUCCESS"}
-                    print(f"  [{index}/{end}] OK · pred={result['prediction']} · 2 API calls · {result['elapsed_seconds']}s")
+                    print(f"  [{index}/{end}] OK · pred={result['prediction']} · cache=({'HIT' if cache_hit_1 else 'MISS'}, {'HIT' if cache_hit_2 else 'MISS'}) · API calls={api_calls_sample} · {result['elapsed_seconds']}s")
                 except Exception as exc:
                     result = {"method": "cot_2_call", "sample_index": index, "pair_id": row.get("pair_id"),
                         "doc_id": row.get("doc_id"), "true_label": row.get("bi_causal_label"),
                         "prompt_call_1": prompt1, "prompt_call_2": prompt2, "reasoning_call_1": reasoning,
-                        "error": str(exc), "api_calls_attempted": 1 if reasoning is None else 2, "status": "FAILED"}
+                        "error": str(exc), "api_calls_attempted": api_calls_sample,
+                        "cache_hit_call_1": cache_hit_1, "cache_hit_call_2": cache_hit_2, "status": "FAILED"}
                     print(f"  [{index}/{end}] FAILED: {exc}")
                 out.write(json.dumps(result, ensure_ascii=False) + "\n"); out.flush(); results.append(result); logs.append(json.dumps(result, ensure_ascii=False))
                 if args.cooldown > 0 and index < end: time.sleep(args.cooldown)
@@ -124,7 +186,8 @@ def main():
         "sample_start": args.start, "sample_end": end, "samples_requested": len(selected),
         "success": sum(r["status"] == "SUCCESS" for r in results), "failed": sum(r["status"] == "FAILED" for r in results),
         "api_calls_expected": 2 * len(selected), "api_calls_successful_samples": 2 * sum(r["status"] == "SUCCESS" for r in results),
-        "elapsed_seconds": elapsed, "usage": usage_total, "temperature": TEMPERATURE, "top_p": TOP_P}
+        "elapsed_seconds": elapsed, "usage": usage_total, "cache": cache_stats, "cache_dir": str(cache_dir),
+        "temperature": TEMPERATURE, "top_p": TOP_P}
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     (run_dir / "run.log").write_text("\n".join(logs) + "\n", encoding="utf-8")
     (run_dir / "report.md").write_text("# CoT two-call baseline report\n\n" + "\n".join(f"- {k}: {v}" for k, v in metrics.items()) + "\n", encoding="utf-8")

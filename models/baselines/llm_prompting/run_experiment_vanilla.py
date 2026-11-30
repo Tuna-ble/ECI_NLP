@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Run Vanilla baseline. Input/output paths can be explicitly selected."""
 from __future__ import annotations
-import argparse, json, os, re, time, urllib.error, urllib.request
+import argparse, json, os, re, time, urllib.error, urllib.request, sys
 from pathlib import Path
 from datetime import datetime
+from types import SimpleNamespace
 import vanilla
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+from common.llm_cache import LLMCache
 DEFAULT_INPUT = ROOT / "data/llm_subset/explorer_pairs.jsonl"
 BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepinfra.com/v1/openai").rstrip("/")
 MODEL = os.getenv("LLM_MODEL_NAME", "deepseek-ai/DeepSeek-V4.1-Flash-1017")
@@ -59,6 +64,48 @@ def call_api(prompt, max_retries=4):
     raise RuntimeError("API retries exhausted")
 
 
+
+def cache_directory():
+    explicit = os.getenv("LLM_CACHE_DIR")
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    drive_dir = os.getenv("ECI_DRIVE_DIR")
+    if drive_dir:
+        return (Path(drive_dir).expanduser() / "api_cache" / "vanilla").resolve()
+    return (ROOT / "api_cache" / "vanilla").resolve()
+
+
+def cached_call(prompt, cache):
+    messages = [{"role": "user", "content": prompt}]
+    params = {
+        "temperature": TEMPERATURE,
+        "top_p": TOP_P,
+        "provider": os.getenv("LLM_PROVIDER", ""),
+        "base_url": BASE_URL,
+    }
+
+    def api_call_as_response():
+        answer, usage = call_api(prompt)
+        usage_obj = SimpleNamespace(
+            prompt_tokens=usage.get("prompt_tokens", 0) or 0,
+            completion_tokens=usage.get("completion_tokens", 0) or 0,
+        )
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=answer))],
+            usage=usage_obj,
+            model=MODEL,
+        )
+
+    cached_result, cache_hit, metadata = cache.cached_call(
+        model=MODEL, messages=messages, params=params, api_call=api_call_as_response
+    )
+    usage = {
+        "prompt_tokens": metadata.get("input_tokens", 0),
+        "completion_tokens": metadata.get("output_tokens", 0),
+    }
+    return cached_result["content"], usage, cache_hit
+
+
 def parse_prediction(answer):
     # Prefer a JSON Answer field, then fall back to the first standalone Yes/No.
     match = re.search(r'"Answer"\s*:\s*"(Yes|No)"', answer, re.I)
@@ -87,17 +134,20 @@ def main():
     if args.start < 1 or end < args.start or end > len(rows): ap.error(f"Range must be 1..{len(rows)}")
     if args.batch_size < 1: ap.error("--batch-size must be >= 1")
     selected = rows[args.start-1:end]
+    cache_dir = cache_directory()
+    cache = LLMCache(cache_dir)
     if args.dry_run:
         row = selected[0]
         prompt = make_prompt(row)
         print(json.dumps({"input": str(input_path), "sample_index": args.start, "pair_id": row.get("pair_id"),
-            "model": MODEL, "api_url": BASE_URL + "/chat/completions", "request_body": {
+            "model": MODEL, "api_url": BASE_URL + "/chat/completions", "cache_enabled": True, "cache_dir": str(cache_dir), "request_body": {
                 "model": MODEL, "messages": [{"role": "user", "content": prompt}], "temperature": TEMPERATURE, "top_p": TOP_P}}, indent=2, ensure_ascii=False))
         return
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = output_parent / f"run_{args.start}_{end}_{stamp}"; run_dir.mkdir(parents=True, exist_ok=False)
     out_path, log_path = run_dir / "predictions.jsonl", run_dir / "run.log"
     logs, usage_total, results = [], {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}, []
+    cache_stats = {"hits": 0, "misses": 0, "api_calls": 0}
     t0 = time.time()
     with out_path.open("w", encoding="utf-8") as out:
         for batch_i, batch_start in enumerate(range(0, len(selected), args.batch_size), 1):
@@ -107,13 +157,20 @@ def main():
                 index = args.start + batch_start + local_i; prompt = make_prompt(row); start_time = time.time()
                 source, target = get_source_target(row)
                 try:
-                    answer, usage = call_api(prompt)
+                    answer, usage, cache_hit = cached_call(prompt, cache)
+                    cache_stats["hits" if cache_hit else "misses"] += 1
+                    if not cache_hit:
+                        cache_stats["api_calls"] += 1
                     result = {"method": "vanilla", "sample_index": index, "pair_id": row.get("pair_id"), "doc_id": row.get("doc_id"),
                         "events_id": row.get("events_id"), "source": source, "target": target, "context": " ".join(row.get("words", [])),
                         "true_label": row.get("bi_causal_label"), "prompt": prompt, "raw_answer": answer, "prediction": parse_prediction(answer),
-                        "usage": usage, "elapsed_seconds": round(time.time()-start_time, 3), "status": "SUCCESS"}
-                    for key in usage_total: usage_total[key] += int(usage.get(key, 0) or 0)
-                    print(f"  [{index}/{end}] OK · prediction={result['prediction']} · {result['elapsed_seconds']}s")
+                        "usage": usage, "cache_hit": cache_hit, "elapsed_seconds": round(time.time()-start_time, 3), "status": "SUCCESS"}
+                    if not cache_hit:
+                        usage_total["prompt_tokens"] += int(usage.get("prompt_tokens", 0) or 0)
+                        usage_total["completion_tokens"] += int(usage.get("completion_tokens", 0) or 0)
+                        usage_total["total_tokens"] += int(usage.get("prompt_tokens", 0) or 0) + int(usage.get("completion_tokens", 0) or 0)
+                    cache_status = "HIT" if cache_hit else "MISS"
+                    print(f"  [{index}/{end}] OK · prediction={result['prediction']} · cache={cache_status} · {result['elapsed_seconds']}s")
                 except Exception as exc:
                     result = {"method": "vanilla", "sample_index": index, "pair_id": row.get("pair_id"), "doc_id": row.get("doc_id"),
                         "true_label": row.get("bi_causal_label"), "prompt": prompt, "error": str(exc), "status": "FAILED"}
@@ -124,7 +181,7 @@ def main():
     metrics = {"method": "vanilla", "input": str(input_path), "model": MODEL, "base_url": BASE_URL,
         "sample_start": args.start, "sample_end": end, "samples_requested": len(selected),
         "success": sum(r["status"] == "SUCCESS" for r in results), "failed": sum(r["status"] == "FAILED" for r in results),
-        "elapsed_seconds": elapsed, "usage": usage_total, "temperature": TEMPERATURE, "top_p": TOP_P}
+        "elapsed_seconds": elapsed, "usage": usage_total, "cache": cache_stats, "cache_dir": str(cache_dir), "temperature": TEMPERATURE, "top_p": TOP_P}
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     log_path.write_text("\n".join(logs) + "\n", encoding="utf-8")
     (run_dir / "report.md").write_text("# Vanilla baseline report\n\n" + "\n".join(f"- {k}: {v}" for k, v in metrics.items()) + "\n", encoding="utf-8")
