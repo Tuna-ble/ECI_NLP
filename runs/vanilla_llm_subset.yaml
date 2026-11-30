@@ -1,0 +1,29 @@
+model: dreci
+setting: original
+data: llm_subset_fold1
+
+upstream_commit: null
+repo_commit: null
+fold: 1
+seed: 42
+hardware: null
+time:
+  train_min: null
+  infer_min: null
+params:
+  total: null
+  trainable: null
+peak_vram_gb: null
+checkpoint: null
+log: null
+
+provider: deepinfra
+llm:
+  api_model: deepseek-ai/DeepSeek-V4.1-Flash-1017
+  calls: 12631
+  tokens_in: 5166031
+  tokens_out: 1327416
+  cost_usd: 
+
+notes: |
+    The total runtime was not recorded, so I will enter "null."
