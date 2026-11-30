@@ -68,6 +68,11 @@ def get_label(item):
 parser = argparse.ArgumentParser(description="Evaluate Dr.ECI predictions")
 parser.add_argument("--ground-truth", required=True, help="Path to ground-truth JSONL file")
 parser.add_argument("--predictions", required=True, help="Path to prediction CSV file")
+parser.add_argument(
+    "--stage-status",
+    required=True,
+    help="JSONL trạng thái theo pair_id, được tạo từ đối soát pipeline",
+)
 args = parser.parse_args()
 
 json_path = Path(args.ground_truth)
@@ -123,6 +128,31 @@ missing_count = int(missing_mask.sum())
 missing_ids = df.loc[missing_mask, ["item_id", "type"]].copy()
 
 # Preserve previous policy: missing predictions are treated as negative (0), but report them explicitly.
+stage_status_path = Path(args.stage_status)
+stage_status_rows = load_jsonl(stage_status_path)
+status_by_id = {
+    row["pair_id"]: row
+    for row in stage_status_rows
+    if row.get("pair_id")
+}
+
+missing_ids_all = df.loc[missing_mask, "item_id"].tolist()
+retry_ids = []
+choose_rejected_ids = []
+
+for item_id in missing_ids_all:
+    status = status_by_id.get(item_id, {})
+    if status.get("status") == "CHOOSE_REJECTED":
+        choose_rejected_ids.append(item_id)
+    else:
+        retry_ids.append(item_id)
+
+if retry_ids:
+    raise ValueError(
+        "Missing/failed predictions for selected or unclassified IDs; "
+        "retry required: " + ", ".join(sorted(retry_ids))
+    )
+
 df["predicted_label"] = df["predicted_label"].fillna(0).astype(int)
 eval_df = df.copy()
 y_true = eval_df["true_label"]

@@ -5,7 +5,10 @@ import argparse, json, os, re, time, urllib.error, urllib.request, sys
 from pathlib import Path
 from datetime import datetime
 from types import SimpleNamespace
-import vanilla
+try:
+    from . import vanilla
+except ImportError:  # Support direct script execution from this directory.
+    import vanilla
 
 ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = ROOT.parents[2]
@@ -159,12 +162,14 @@ def main():
                 try:
                     answer, usage, cache_hit = cached_call(prompt, cache)
                     cache_stats["hits" if cache_hit else "misses"] += 1
+                    prediction = parse_prediction(answer)
+                    status = "SUCCESS" if prediction is not None else "PARSE_ERROR"
                     if not cache_hit:
                         cache_stats["api_calls"] += 1
                     result = {"method": "vanilla", "sample_index": index, "pair_id": row.get("pair_id"), "doc_id": row.get("doc_id"),
                         "events_id": row.get("events_id"), "source": source, "target": target, "context": " ".join(row.get("words", [])),
-                        "true_label": row.get("bi_causal_label"), "prompt": prompt, "raw_answer": answer, "prediction": parse_prediction(answer),
-                        "usage": usage, "cache_hit": cache_hit, "elapsed_seconds": round(time.time()-start_time, 3), "status": "SUCCESS"}
+                        "true_label": row.get("bi_causal_label"), "prompt": prompt, "raw_answer": answer, "prediction": prediction,
+                        "usage": usage, "cache_hit": cache_hit, "elapsed_seconds": round(time.time()-start_time, 3), "status": status}
                     if not cache_hit:
                         usage_total["prompt_tokens"] += int(usage.get("prompt_tokens", 0) or 0)
                         usage_total["completion_tokens"] += int(usage.get("completion_tokens", 0) or 0)
@@ -180,7 +185,9 @@ def main():
     elapsed = round(time.time()-t0, 2)
     metrics = {"method": "vanilla", "input": str(input_path), "model": MODEL, "base_url": BASE_URL,
         "sample_start": args.start, "sample_end": end, "samples_requested": len(selected),
-        "success": sum(r["status"] == "SUCCESS" for r in results), "failed": sum(r["status"] == "FAILED" for r in results),
+        "success": sum(r["status"] == "SUCCESS" for r in results),
+        "parse_error": sum(r["status"] == "PARSE_ERROR" for r in results),
+        "failed": sum(r["status"] == "FAILED" for r in results),
         "elapsed_seconds": elapsed, "usage": usage_total, "cache": cache_stats, "cache_dir": str(cache_dir), "temperature": TEMPERATURE, "top_p": TOP_P}
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     log_path.write_text("\n".join(logs) + "\n", encoding="utf-8")

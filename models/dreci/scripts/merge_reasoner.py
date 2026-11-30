@@ -11,9 +11,18 @@ OUTPUT_COLUMNS = ["item_id", "true_label", *RULES, "predicted_label"]
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in __import__("sys").path:
-    __import__("sys").path.insert(0, str(SCRIPT_DIR))
-from utils.pair_identity import get_pair_id
+PAIR_IDENTITY_PATH = SCRIPT_DIR / "utils" / "pair_identity.py"
+
+import importlib.util
+
+spec = importlib.util.spec_from_file_location(
+    "dreci_pair_identity",
+    PAIR_IDENTITY_PATH
+)
+pair_identity_module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(pair_identity_module)
+
+get_pair_id = pair_identity_module.get_pair_id
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -43,24 +52,36 @@ def extract_json_objects(text):
 
 
 def extract_rules(reasoner_ans):
-    results = {rule: "No" for rule in RULES}
-    objects = [obj for obj in extract_json_objects(reasoner_ans) if "Rules" in obj]
+    objects = [
+        obj for obj in extract_json_objects(reasoner_ans)
+        if "Rules" in obj
+    ]
     if not objects:
-        return results
-    rules_value = objects[-1].get("Rules")
+        raise ValueError("Reasoner answer has no parseable Rules field")
+
+    rules_value = objects[-1]["Rules"]
     if isinstance(rules_value, str):
         rules_value = [rules_value]
     if not isinstance(rules_value, list):
-        return results
+        raise ValueError("Reasoner Rules field must be a list or string")
+
+    results = {rule: "No" for rule in RULES}
     for rule in rules_value:
         rule = str(rule).strip()
-        if rule in results:
-            results[rule] = "Yes"
+        if rule not in results:
+            raise ValueError(f"Unknown Reasoner rule: {rule}")
+        results[rule] = "Yes"
+
     return results
 
 
 def process_item(item):
-    rules = extract_rules(item.get("reasoner_ans", ""))
+    item_id = get_pair_id(item)
+    try:
+        rules = extract_rules(item.get("reasoner_ans", ""))
+    except ValueError as exc:
+        raise ValueError(f"{item_id}: {exc}") from exc
+
     true_label = item.get("bi_causal_label")
     if true_label is not None:
         try:
@@ -69,11 +90,9 @@ def process_item(item):
             true_label = None
 
     predicted_label = int(any(value == "Yes" for value in rules.values()))
-    item_id = get_pair_id(item)
 
     result = {"item_id": item_id, "true_label": true_label}
-    for rule in RULES:
-        result[rule] = rules[rule]
+    result.update(rules)
     result["predicted_label"] = predicted_label
     return result
 
@@ -82,7 +101,7 @@ def main():
     args = parse_args()
     data_dir = Path(args.input_dir)
     output_dir = Path(args.output_dir)
-    input_files = sorted(data_dir.rglob("reasoner_ds.jsonl"))
+    input_files = sorted(path for path in data_dir.rglob("reasoner_ds.jsonl") if "previous_outputs_" not in path.parts)
     if not input_files:
         print(f"No reasoner_ds.jsonl files found in {data_dir}")
         return
@@ -91,6 +110,7 @@ def main():
     output_file = output_dir / "all_reasoner_extracted.csv"
     output_jsonl_file = output_dir / "all_reasoner_extracted.jsonl"
     all_rows = []
+    merge_errors = []
     print(f"Found {len(input_files)} run files.")
 
     for input_file in input_files:
@@ -105,8 +125,14 @@ def main():
                     all_rows.append(result)
                     file_count += 1
                 except Exception as exc:
-                    print(f"[ERROR] {input_file}, line {line_number}: {exc}")
+                    merge_errors.append(f"{input_file}, line {line_number}: {exc}")
         print(f"{input_file.parent.name}: {file_count} predictions")
+
+    if merge_errors:
+        raise RuntimeError(
+            "Reasoner outputs contain invalid records; retry these IDs:\n"
+            + "\n".join(merge_errors)
+        )
 
     if not all_rows:
         print("No predictions to merge.")
@@ -120,7 +146,6 @@ def main():
     with output_jsonl_file.open("w", encoding="utf-8") as f:
         for row in all_rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
-
     print("\n========== MERGE COMPLETED ==========")
     print(f"Total predictions: {len(all_rows)}")
     print(f"CSV Output: {output_file.resolve()}")

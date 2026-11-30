@@ -5,7 +5,10 @@ import argparse, json, os, re, time, urllib.error, urllib.request, sys
 from pathlib import Path
 from datetime import datetime
 from types import SimpleNamespace
-import cot
+try:
+    from . import cot
+except ImportError:  # Support direct script execution from this directory.
+    import cot
 
 ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = ROOT.parents[2]
@@ -103,7 +106,9 @@ def parse_prediction(answer):
     match = re.search(r"\b(yes|no)\b", answer, re.I)
     return int(match.group(1).lower() == "yes") if match else None
 
-
+def add_usage_to_totals(usage_total, usage):
+    for key in ("prompt_tokens", "completion_tokens", "total_tokens"):
+        usage_total[key] += int(usage.get(key, 0) or 0)
 
 def main():
     ap = argparse.ArgumentParser(description="Run two-call One-shot CoT baseline with custom dataset/output paths.")
@@ -154,38 +159,85 @@ def main():
                     reasoning, usage1, cache_hit_1 = cached_call(prompt1, cache)
                     cache_stats["hits" if cache_hit_1 else "misses"] += 1
                     if not cache_hit_1:
-                        cache_stats["api_calls"] += 1; api_calls_sample += 1
-                    prompt2 = cot.build_formalization_prompt(context, source, target, reasoning)
+                        cache_stats["api_calls"] += 1
+                        api_calls_sample += 1
+                        add_usage_to_totals(usage_total, usage1)
+                        usage_total["api_calls"] += 1
+
+                    prompt2 = cot.build_formalization_prompt(
+                        context, source, target, reasoning
+                    )
+
                     answer, usage2, cache_hit_2 = cached_call(prompt2, cache)
                     cache_stats["hits" if cache_hit_2 else "misses"] += 1
                     if not cache_hit_2:
-                        cache_stats["api_calls"] += 1; api_calls_sample += 1
+                        cache_stats["api_calls"] += 1
+                        api_calls_sample += 1
+                        add_usage_to_totals(usage_total, usage2)
+                        usage_total["api_calls"] += 1
+
                     usage = {"call_1": usage1, "call_2": usage2}
-                    for k in ("prompt_tokens", "completion_tokens", "total_tokens"):
-                        usage_total[k] += int(usage1.get(k, 0) or 0) + int(usage2.get(k, 0) or 0)
-                    usage_total["api_calls"] += api_calls_sample
-                    result = {"method": "cot_2_call", "sample_index": index, "pair_id": row.get("pair_id"),
-                        "doc_id": row.get("doc_id"), "events_id": row.get("events_id"), "source": source, "target": target,
-                        "context": context, "true_label": row.get("bi_causal_label"), "prompt_call_1": prompt1,
-                        "raw_reasoning_call_1": reasoning, "prompt_call_2": prompt2, "raw_answer_call_2": answer,
-                        "prediction": parse_prediction(answer), "usage": usage, "api_calls": api_calls_sample,
-                        "cache_hit_call_1": cache_hit_1, "cache_hit_call_2": cache_hit_2,
-                        "elapsed_seconds": round(time.time()-sample_start, 3), "status": "SUCCESS"}
-                    print(f"  [{index}/{end}] OK · pred={result['prediction']} · cache=({'HIT' if cache_hit_1 else 'MISS'}, {'HIT' if cache_hit_2 else 'MISS'}) · API calls={api_calls_sample} · {result['elapsed_seconds']}s")
+                    prediction = parse_prediction(answer)
+                    status = "SUCCESS" if prediction is not None else "PARSE_ERROR"
+
+                    result = {
+                        "method": "cot_2_call",
+                        "sample_index": index,
+                        "pair_id": row.get("pair_id"),
+                        "doc_id": row.get("doc_id"),
+                        "events_id": row.get("events_id"),
+                        "source": source,
+                        "target": target,
+                        "context": context,
+                        "true_label": row.get("bi_causal_label"),
+                        "prompt_call_1": prompt1,
+                        "raw_reasoning_call_1": reasoning,
+                        "prompt_call_2": prompt2,
+                        "raw_answer_call_2": answer,
+                        "prediction": prediction,
+                        "usage": usage,
+                        "api_calls": api_calls_sample,
+                        "cache_hit_call_1": cache_hit_1,
+                        "cache_hit_call_2": cache_hit_2,
+                        "elapsed_seconds": round(time.time() - sample_start, 3),
+                        "status": status,
+                    }
+
+                    print(
+                        f"  [{index}/{end}] {status} · pred={prediction} · "
+                        f"cache=({'HIT' if cache_hit_1 else 'MISS'}, "
+                        f"{'HIT' if cache_hit_2 else 'MISS'}) · "
+                        f"API calls={api_calls_sample} · "
+                        f"{result['elapsed_seconds']}s"
+                    )
                 except Exception as exc:
-                    result = {"method": "cot_2_call", "sample_index": index, "pair_id": row.get("pair_id"),
-                        "doc_id": row.get("doc_id"), "true_label": row.get("bi_causal_label"),
-                        "prompt_call_1": prompt1, "prompt_call_2": prompt2, "reasoning_call_1": reasoning,
-                        "error": str(exc), "api_calls_attempted": api_calls_sample,
-                        "cache_hit_call_1": cache_hit_1, "cache_hit_call_2": cache_hit_2, "status": "FAILED"}
+                    result = {
+                        "method": "cot_2_call",
+                        "sample_index": index,
+                        "pair_id": row.get("pair_id"),
+                        "doc_id": row.get("doc_id"),
+                        "true_label": row.get("bi_causal_label"),
+                        "prompt_call_1": prompt1,
+                        "prompt_call_2": prompt2,
+                        "reasoning_call_1": reasoning,
+                        "error": str(exc),
+                        "api_calls_attempted": api_calls_sample,
+                        "cache_hit_call_1": cache_hit_1,
+                        "cache_hit_call_2": cache_hit_2,
+                        "status": "FAILED",
+                    }
                     print(f"  [{index}/{end}] FAILED: {exc}")
+
                 out.write(json.dumps(result, ensure_ascii=False) + "\n"); out.flush(); results.append(result); logs.append(json.dumps(result, ensure_ascii=False))
                 if args.cooldown > 0 and index < end: time.sleep(args.cooldown)
     elapsed = round(time.time()-t0, 2)
     metrics = {"method": "cot_2_call", "input": str(input_path), "model": MODEL, "base_url": BASE_URL,
         "sample_start": args.start, "sample_end": end, "samples_requested": len(selected),
-        "success": sum(r["status"] == "SUCCESS" for r in results), "failed": sum(r["status"] == "FAILED" for r in results),
-        "api_calls_expected": 2 * len(selected), "api_calls_successful_samples": 2 * sum(r["status"] == "SUCCESS" for r in results),
+        "success": sum(r["status"] == "SUCCESS" for r in results),
+        "parse_error": sum(r["status"] == "PARSE_ERROR" for r in results),
+        "failed": sum(r["status"] == "FAILED" for r in results),
+        "api_calls_expected": 2 * len(selected),
+        "api_calls_actual": usage_total["api_calls"],
         "elapsed_seconds": elapsed, "usage": usage_total, "cache": cache_stats, "cache_dir": str(cache_dir),
         "temperature": TEMPERATURE, "top_p": TOP_P}
     (run_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")

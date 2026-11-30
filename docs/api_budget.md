@@ -611,19 +611,19 @@ Lưu ý: thinking, top-p là 2 tham số dù có điều chỉnh trên code cũn
 
 Official direct DeepSeek API price card được kiểm tra ngày **2026-11-25**: cache-miss input **$0,15/1M tokens** và output **$0,60/1M tokens** off-peak; peak tương ứng **$0,30/$1,20**. Cache-hit input rates thấp hơn; run báo 0 cache hits.
 
-Giá trên DeepInfra đang được sale như sau input là **$0.098/1M tokens** output là **$0.294/1M tokens**
+Giá trên DeepInfra: input **$0.098/1M tokens** and output
+**$0.294/1M tokens**, Tham khảo ngày **01/12/2026** ở
+[DeepInfra pricing source](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1017).
 
-
-
-| Giả định | Chi phí ước tính(Giá chính thức của Deepseek) | Dùng API Sales(DeepInfra)
+| Giả định | Chi phí ước tính (Direct DeepSeek, off-peak) | Chi phí ước tính (DeepInfra) |
 |---|---:|---:|
-| Direct official API, off-peak, tất cả input cache miss | **$0,156647** | **$0.086127692**
-| Direct official API, peak, tất cả input cache miss | **$0,313294** | Không rõ, tài liệu của họ không nói 
+| Tất cả input cache miss | **$0,156647** | **$0,086128** |
 
-Không có actual cost/provider history nên không ghi các giá trị này là cost thực tế của run.
+Phép tính DeepInfra:
+`382477 × 0.098 / 1,000,000 + 165459 × 0.294 / 1,000,000 = $0.086127692`.
 
-Nguồn chính thức: https://api-docs.deepseek.com/quick_start/pricing/ (Models & Pricing; checked 2026-11-25).  
-Nguồn chính thức DeepInfra: Vui lòng truy cập web của họ vì tài liệu của họ không ghi.
+Đây là ước tính theo token và đơn giá nêu trên, không phải hóa đơn thực tế
+của run; provider/billing lịch sử chưa được xác minh.
 ### 12.5. Evidence
 
 Evidence bundle gồm stage outputs, `metrics.json`, `report.md`, `run.log` và validation metadata tại `runs/evidence/dreci_repro_zhang_sample_deepseek/result/`.

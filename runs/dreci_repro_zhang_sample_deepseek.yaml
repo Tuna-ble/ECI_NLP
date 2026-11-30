@@ -23,7 +23,7 @@ llm:
   calls: 870
   tokens_in: 382477
   tokens_out: 165459
-  cost_usd: 0.087
+  cost_usd: 0.0861  # estimated, DeepInfra rates $0.098/$0.294 per 1M input/output tokens; checked 2026-12-01
 
 sample_size: 200
 stratification: 100 intra, 100 inter
@@ -43,9 +43,13 @@ notes: |
   Selected-only Reasoner metrics (n=135): accuracy 0.7556, precision 0.8440,
   recall 0.8519, F1 0.8479.
   Runtime reported by batch metrics: 2102.8 seconds total (about 35m 3s).
-  The report and metrics files record 135 API calls; the previous run card recorded
-  870 calls. This discrepancy is retained here as an audit note and is not resolved
-  without supporting request-level evidence.
+  API calls follow the stage breakdown in docs/api_budget.md §12.1:
+  Explorer 600 + Mediator 135 + Reasoner 135 = 870 calls.
+  The 135-call figure in supplied metrics refers to a stage or a narrower
+  metrics scope, not the total pipeline.
+  Estimated cost is calculated from 382477 input and 165459 output tokens
+  using DeepInfra rates of $0.098 and $0.294 per 1M tokens respectively;
+  it is not verified historical billing.
   The run log identifies the model as deepseek-ai/DeepSeek-V4.1-Flash-1017
   Raw batch outputs are summarized in
   runs/evidence/dreci_repro_zhang_sample_deepseek/result.

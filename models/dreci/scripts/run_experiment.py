@@ -32,7 +32,6 @@ STEPS = [
     ("Reasoner", ROOT / "models/dreci/scripts/agent3/reasoner_ds.py", "reasoner_ds.jsonl"),
 ]
 OUTPUT = ROOT / "output"
-RUNS = ROOT / "runs" / "dreci_zhang_200_seed42"
 API_COOLDOWN_SECONDS = int(os.getenv("GEMINI_STAGE_COOLDOWN", "1"))
 MAX_429_RETRIES = int(os.getenv("GEMINI_429_RETRIES", "2"))
 BATCH_SIZE = int(os.getenv("EXPERIMENT_BATCH_SIZE", "10"))
@@ -196,6 +195,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Chạy Dr.ECI trên một file dataset và một khoảng mẫu, chia batch."
     )
+    parser.add_argument("--run-dir",type=Path,default=ROOT / "runs" / "dreci_zhang_200_seed42",help="Thư mục chứa output/report của run này",)
     parser.add_argument("--input", required=True, type=Path,
                         help="Đường dẫn dataset đầu vào, ví dụ /content/drive/MyDrive/ECI/intra_sent_causality.json")
     parser.add_argument("--start", required=True, type=int,
@@ -203,6 +203,13 @@ def main():
     parser.add_argument("--end", required=True, type=int,
                         help="Số thứ tự mẫu kết thúc (inclusive).")
     args = parser.parse_args()
+
+
+    runs_dir = args.run_dir.expanduser()
+    if not runs_dir.is_absolute():
+        runs_dir = (ROOT / runs_dir).resolve()
+    else:
+        runs_dir = runs_dir.resolve()
 
     dataset = args.input.expanduser()
     if not dataset.is_absolute():
@@ -238,12 +245,22 @@ def main():
         raise ValueError("EXPERIMENT_BATCH_SIZE phải >= 1.")
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    RUNS.mkdir(parents=True, exist_ok=True)
-    # Move any pre-existing fixed-name outputs aside before starting this experiment.
+    runs_dir.mkdir(parents=True, exist_ok=True)
+
+    # Move existing fixed-name outputs aside before starting this experiment.
     initial_archive = None
-    old_files = [OUTPUT / filename for _, _, filename in STEPS if (OUTPUT / filename).exists()]
+    old_files = [
+        OUTPUT / filename
+        for _, _, filename in STEPS
+        if (OUTPUT / filename).exists()
+    ]
     if old_files:
-        initial_archive = RUNS / ("previous_outputs_" + datetime.now().strftime("%Y%m%d_%H%M%S"))
+        initial_archive = runs_dir / (
+            "previous_outputs_" + datetime.now().strftime("%Y%m%d_%H%M%S")
+        )
+        initial_archive.mkdir(parents=True, exist_ok=False)
+        for old_file in old_files:
+            shutil.move(str(old_file), str(initial_archive / old_file.name))
         initial_archive.mkdir(parents=True, exist_ok=False)
         for old_file in old_files:
             shutil.move(str(old_file), str(initial_archive / old_file.name))
@@ -274,7 +291,7 @@ def main():
             
 
         # Tạo thư mục báo cáo riêng cho từng batch.
-        base_run_dir = RUNS / (
+        base_run_dir = runs_dir / (
             "dreci_batch{:03d}_{}_{}".format(
                 batch_number, batch_start, batch_end
             )
