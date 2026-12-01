@@ -3,6 +3,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+try:
+    from . import vanilla, cot
+except ImportError:  # Support direct script execution from this directory.
+    import vanilla
+    import cot
+
+try:
+    from .cot import mark_event_context
+except ImportError:  # Support direct script execution from this directory.
+    from cot import mark_event_context
+
 PROMPT_DIR = Path(__file__).resolve().parent / "prompts"
 
 
@@ -32,10 +43,22 @@ def build_prompt_records(pair_records, templates: dict[str, str]) -> dict[str, l
             "true_label": row.get("bi_causal_label"),
             "pair_type": row.get("pair_type"),
         }
-        for method, template in templates.items():
+        for method in templates:
             if method not in result:
                 raise ValueError(f"Unsupported method template: {method}")
-            result[method].append({**base, "prompt": template.format(source=source, target=target)})
+
+            if method == "vanilla":
+                context = vanilla.mark_event_context(words, events)
+                prompt = vanilla.build_prompt(context, source, target)
+            else:
+                context = cot.mark_event_context(words, events)
+                prompt = cot.build_reasoning_prompt(context, source, target)
+
+            result[method].append({
+                **base,
+                "context": context,
+                "prompt": prompt,
+            })
     return result
 
 

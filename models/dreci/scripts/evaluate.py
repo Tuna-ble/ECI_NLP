@@ -68,6 +68,11 @@ def get_label(item):
 parser = argparse.ArgumentParser(description="Evaluate Dr.ECI predictions")
 parser.add_argument("--ground-truth", required=True, help="Path to ground-truth JSONL file")
 parser.add_argument("--predictions", required=True, help="Path to prediction CSV file")
+parser.add_argument(
+    "--stage-status",
+    required=True,
+    help="JSONL trạng thái theo pair_id, được tạo từ đối soát pipeline",
+)
 args = parser.parse_args()
 
 json_path = Path(args.ground_truth)
@@ -122,8 +127,32 @@ missing_mask = df["predicted_label"].isna()
 missing_count = int(missing_mask.sum())
 missing_ids = df.loc[missing_mask, ["item_id", "type"]].copy()
 
-# Preserve previous policy: missing predictions are treated as negative (0), but report them explicitly.
-df["predicted_label"] = df["predicted_label"].fillna(0).astype(int)
+# Preserve previous policy: only Choose-rejected pairs are treated as negative (0);
+# missing predictions for selected or failed pairs raise an error listing retry IDs.
+import importlib.util as _importlib_util
+
+_merge_spec = _importlib_util.spec_from_file_location(
+    "dreci_merge_reasoner",
+    Path(__file__).resolve().parent / "merge_reasoner.py",
+)
+_merge_mod = _importlib_util.module_from_spec(_merge_spec)
+_merge_spec.loader.exec_module(_merge_mod)
+
+stage_status_path = Path(args.stage_status)
+stage_status_rows = load_jsonl(stage_status_path)
+status_by_id = {
+    row["pair_id"]: row
+    for row in stage_status_rows
+    if row.get("pair_id")
+}
+pred_by_id = dict(zip(pred_df["item_id"], pred_df["predicted_label"]))
+resolved_preds, choose_rejected_ids = _merge_mod.reconcile_stage_predictions(
+    df["item_id"].tolist(),
+    pred_by_id,
+    status_by_id,
+)
+
+df["predicted_label"] = df["item_id"].map(resolved_preds).astype(int)
 eval_df = df.copy()
 y_true = eval_df["true_label"]
 y_pred = eval_df["predicted_label"]

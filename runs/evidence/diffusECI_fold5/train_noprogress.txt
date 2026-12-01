@@ -1,0 +1,831 @@
+Global seed set to 1741
+Namespace(data_name='ESL', inter=True, intra=True, batch_size=16, label_max_len=16, model_name='roberta-base', block_type='in-context', diff_depth=2, use_diffusion=False, diff_lr=5e-05, encoder_lr=3e-06, head_lr=5e-05, diffusion_train_step=1000, diffusion_inference_step=100, num_epochs=30, encoder_warm_up=5, gradient_accumulation_steps=1, config_file='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/config.ini', output_dir='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments', hf_cache='/tmp/hf_cache', cache='/tmp/cache/diffusECI/manifest1.0_fold5_roberta-base_splitP3', devices=[0], tuning=False, training=True, testing=True, load_checkpoint=None, datasets='ESL', seed=1741, n_fold=1, num_labels=2)
+TRAINING AND TESTING IN FOLD 0:
+Downloading tokenizer_config.json: 100%|██████████| 25.0/25.0 [00:00<00:00, 118kB/s]
+Downloading config.json: 100%|██████████| 481/481 [00:00<00:00, 2.53MB/s]
+Downloading vocab.json: 899kB [00:00, 19.6MB/s]
+Downloading merges.txt: 456kB [00:00, 25.8MB/s]
+Downloading tokenizer.json: 1.36MB [00:00, 40.3MB/s]
+Downloading model.safetensors: 100%|██████████| 499M/499M [00:04<00:00, 121MB/s]
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.layer_norm.bias', 'lm_head.bias', 'lm_head.layer_norm.weight', 'lm_head.dense.bias', 'lm_head.dense.weight']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.layer_norm.bias', 'lm_head.bias', 'lm_head.layer_norm.weight', 'lm_head.dense.bias', 'lm_head.dense.weight']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+HPU available: False, using: 0 HPUs
+Training....
+[from_manifest] /tmp/ECI_NLP/data/manifest v1.0 (ESC v1.5), fold 5, pairs ['inter', 'intra']: {"train": {"docs": 187, "inter_pairs": 29335, "inter_pos": 3030, "intra_pairs": 6240, "intra_pos": 1434}, "dev": {"docs": 25, "inter_pairs": 7693, "inter_pos": 463, "intra_pairs": 1254, "intra_pos": 245}, "test": {"docs": 46, "inter_pairs": 19885, "inter_pos": 702, "intra_pairs": 2242, "intra_pos": 410}}
+100%|██████████| 187/187 [00:18<00:00,  9.91it/s]
+100%|██████████| 25/25 [00:05<00:00,  4.64it/s]
+100%|██████████| 46/46 [00:13<00:00,  3.47it/s]
+Missing logger folder: /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/lightning_logs
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0,1]
+Loading `train_dataloader` to estimate number of stepping batches.
+/tmp/ie_env/lib/python3.10/site-packages/torch/utils/data/dataloader.py:560: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(_create_warning_msg(
+
+  | Name        | Type             | Params
+-------------------------------------------------
+0 | encoder     | RobertaModel     | 124 M
+1 | model       | DiffusIE         | 39.2 M
+2 | proj        | Sequential       | 3.5 M
+3 | predictor   | Sequential       | 1.2 M
+4 | task_loss   | CrossEntropyLoss | 0
+5 | diffus_loss | MSELoss          | 0
+-------------------------------------------------
+168 M     Trainable params
+0         Non-trainable params
+168 M     Total params
+674.110   Total estimated model params size (MB)
+  warning_cache.warn(
+Epoch 0: 100%|██████████| 2224/2224 [12:51<00:00,  2.88it/s, v_num=0, loss=0.328, task_loss=0.328]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [00:43<00:00, 12.83it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [00:43<00:00, 12.84it/s]/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 3. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+
+Validation DataLoader 0: 100%|██████████| 560/560 [00:43<00:00, 12.85it/s]Confusion Matrix:
+[[ 256  452]
+ [ 655 7584]]
+              precision    recall  f1-score   support
+
+           0       0.28      0.36      0.32       708
+           1       0.94      0.92      0.93      8239
+
+    accuracy                           0.88      8947
+   macro avg       0.61      0.64      0.62      8947
+weighted avg       0.89      0.88      0.88      8947
+
+Epoch 0: 100%|██████████| 2224/2224 [13:35<00:00,  2.73it/s, v_num=0, loss=0.328, task_loss=0.328, hp_metric/val_loss=0.436, hp_metric/f1_val=0.317]
+  warnings.warn(_create_warning_msg(
+Epoch 1: 100%|██████████| 2224/2224 [12:49<00:00,  2.89it/s, v_num=0, loss=0.00599, task_loss=0.00599, hp_metric/val_loss=0.436, hp_metric/f1_val=0.317]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [00:43<00:00, 12.72it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [00:43<00:00, 12.73it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [00:43<00:00, 12.75it/s]Confusion Matrix:
+[[ 335  373]
+ [ 934 7305]]
+              precision    recall  f1-score   support
+
+           0       0.26      0.47      0.34       708
+           1       0.95      0.89      0.92      8239
+
+    accuracy                           0.85      8947
+   macro avg       0.61      0.68      0.63      8947
+weighted avg       0.90      0.85      0.87      8947
+
+Best result is updated to (0.26456692913385826, 0.47390691114245415, 0.3395654370894391)
+Epoch 1: 100%|██████████| 2224/2224 [13:33<00:00,  2.73it/s, v_num=0, loss=0.00599, task_loss=0.00599, hp_metric/val_loss=0.443, hp_metric/f1_val=0.340]
+  warnings.warn(_create_warning_msg(
+Epoch 2: 100%|██████████| 2224/2224 [12:54<00:00,  2.87it/s, v_num=0, loss=0.265, task_loss=0.265, hp_metric/val_loss=0.443, hp_metric/f1_val=0.340]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [00:43<00:00, 12.81it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [00:43<00:00, 12.82it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [00:43<00:00, 12.84it/s]Confusion Matrix:
+[[ 316  392]
+ [ 752 7487]]
+              precision    recall  f1-score   support
+
+           0       0.30      0.45      0.36       708
+           1       0.95      0.91      0.93      8239
+
+    accuracy                           0.87      8947
+   macro avg       0.62      0.68      0.64      8947
+weighted avg       0.90      0.87      0.88      8947
+
+Best result is updated to (0.29653882132834425, 0.44710860366713684, 0.35658042744656915)
+Epoch 2: 100%|██████████| 2224/2224 [13:38<00:00,  2.72it/s, v_num=0, loss=0.265, task_loss=0.265, hp_metric/val_loss=0.435, hp_metric/f1_val=0.357]
+  warnings.warn(_create_warning_msg(
+Epoch 3: 100%|██████████| 2224/2224 [12:53<00:00,  2.87it/s, v_num=0, loss=0.0641, task_loss=0.0641, hp_metric/val_loss=0.435, hp_metric/f1_val=0.357]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [00:43<00:00, 12.79it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [00:43<00:00, 12.80it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [00:43<00:00, 12.82it/s]Confusion Matrix:
+[[ 338  370]
+ [ 682 7557]]
+              precision    recall  f1-score   support
+
+           0       0.33      0.48      0.39       708
+           1       0.95      0.92      0.93      8239
+
+    accuracy                           0.88      8947
+   macro avg       0.64      0.70      0.66      8947
+weighted avg       0.90      0.88      0.89      8947
+
+Best result is updated to (0.33202742409402547, 0.4781382228490832, 0.3919075144508671)
+Epoch 3: 100%|██████████| 2224/2224 [13:38<00:00,  2.72it/s, v_num=0, loss=0.0641, task_loss=0.0641, hp_metric/val_loss=0.427, hp_metric/f1_val=0.392]
+  warnings.warn(_create_warning_msg(
+Epoch 4: 100%|██████████| 2224/2224 [12:48<00:00,  2.89it/s, v_num=0, loss=0.058, task_loss=0.058, hp_metric/val_loss=0.427, hp_metric/f1_val=0.392]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [00:43<00:00, 12.86it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [00:43<00:00, 12.87it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [00:43<00:00, 12.89it/s]Confusion Matrix:
+[[ 278  430]
+ [ 526 7713]]
+              precision    recall  f1-score   support
+
+           0       0.35      0.39      0.37       708
+           1       0.95      0.94      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.65      0.66      0.65      8947
+weighted avg       0.90      0.89      0.90      8947
+
+Epoch 4: 100%|██████████| 2224/2224 [13:32<00:00,  2.74it/s, v_num=0, loss=0.058, task_loss=0.058, hp_metric/val_loss=0.417, hp_metric/f1_val=0.369]
+  warnings.warn(_create_warning_msg(
+Epoch 5: 100%|██████████| 2224/2224 [14:20<00:00,  2.58it/s, v_num=0, loss=0.107, task_loss=0.0226, hp_metric/val_loss=0.417, hp_metric/f1_val=0.369, diff_loss=0.0843]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:37<00:00,  2.01it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:37<00:00,  2.01it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:38<00:00,  2.01it/s]Confusion Matrix:
+[[ 277  431]
+ [ 487 7752]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.39      0.38       708
+           1       0.95      0.94      0.94      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.65      0.67      0.66      8947
+weighted avg       0.90      0.90      0.90      8947
+
+Epoch 5: 100%|██████████| 2224/2224 [18:59<00:00,  1.95it/s, v_num=0, loss=0.107, task_loss=0.0226, hp_metric/val_loss=0.413, hp_metric/f1_val=0.377, diff_loss=0.0843]
+  warnings.warn(_create_warning_msg(
+Epoch 6: 100%|██████████| 2224/2224 [14:23<00:00,  2.57it/s, v_num=0, loss=0.105, task_loss=0.0201, hp_metric/val_loss=0.413, hp_metric/f1_val=0.377, diff_loss=0.0847]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:33<00:00,  2.04it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:34<00:00,  2.04it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:34<00:00,  2.04it/s]Confusion Matrix:
+[[ 283  425]
+ [ 468 7771]]
+              precision    recall  f1-score   support
+
+           0       0.38      0.40      0.39       708
+           1       0.95      0.94      0.95      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.66      0.67      0.67      8947
+weighted avg       0.90      0.90      0.90      8947
+
+Epoch 6: 100%|██████████| 2224/2224 [18:58<00:00,  1.95it/s, v_num=0, loss=0.105, task_loss=0.0201, hp_metric/val_loss=0.412, hp_metric/f1_val=0.389, diff_loss=0.0847]
+  warnings.warn(_create_warning_msg(
+Epoch 7: 100%|██████████| 2224/2224 [14:20<00:00,  2.58it/s, v_num=0, loss=0.233, task_loss=0.149, hp_metric/val_loss=0.412, hp_metric/f1_val=0.389, diff_loss=0.084]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:34<00:00,  2.04it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:34<00:00,  2.04it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:35<00:00,  2.04it/s]Confusion Matrix:
+[[ 304  404]
+ [ 539 7700]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.43      0.39       708
+           1       0.95      0.93      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.66      0.68      0.67      8947
+weighted avg       0.90      0.89      0.90      8947
+
+Best result is updated to (0.3613744075829384, 0.4301833568406206, 0.39278815196394073)
+Epoch 7: 100%|██████████| 2224/2224 [18:56<00:00,  1.96it/s, v_num=0, loss=0.233, task_loss=0.149, hp_metric/val_loss=0.414, hp_metric/f1_val=0.393, diff_loss=0.084]
+  warnings.warn(_create_warning_msg(
+Epoch 8: 100%|██████████| 2224/2224 [14:16<00:00,  2.60it/s, v_num=0, loss=0.0853, task_loss=0.00105, hp_metric/val_loss=0.414, hp_metric/f1_val=0.393, diff_loss=0.0843]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:42<00:01,  1.98it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:42<00:00,  1.98it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:43<00:00,  1.98it/s]Confusion Matrix:
+[[ 278  430]
+ [ 423 7816]]
+              precision    recall  f1-score   support
+
+           0       0.40      0.39      0.39       708
+           1       0.95      0.95      0.95      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.67      0.67      0.67      8947
+weighted avg       0.90      0.90      0.90      8947
+
+Best result is updated to (0.3974358974358974, 0.3935119887165021, 0.39546420978029767)
+Epoch 8: 100%|██████████| 2224/2224 [19:00<00:00,  1.95it/s, v_num=0, loss=0.0853, task_loss=0.00105, hp_metric/val_loss=0.404, hp_metric/f1_val=0.395, diff_loss=0.0843]
+  warnings.warn(_create_warning_msg(
+Epoch 9: 100%|██████████| 2224/2224 [14:21<00:00,  2.58it/s, v_num=0, loss=0.101, task_loss=0.0169, hp_metric/val_loss=0.404, hp_metric/f1_val=0.395, diff_loss=0.0841]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:40<00:01,  1.99it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:40<00:00,  1.99it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:41<00:00,  1.99it/s]Confusion Matrix:
+[[ 324  384]
+ [ 558 7681]]
+              precision    recall  f1-score   support
+
+           0       0.37      0.46      0.41       708
+           1       0.95      0.93      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.66      0.69      0.67      8947
+weighted avg       0.91      0.89      0.90      8947
+
+Best result is updated to (0.36806342015855037, 0.45839210155148097, 0.4082914572864322)
+Epoch 9: 100%|██████████| 2224/2224 [19:02<00:00,  1.95it/s, v_num=0, loss=0.101, task_loss=0.0169, hp_metric/val_loss=0.413, hp_metric/f1_val=0.408, diff_loss=0.0841]
+  warnings.warn(_create_warning_msg(
+Epoch 10: 100%|██████████| 2224/2224 [14:21<00:00,  2.58it/s, v_num=0, loss=0.116, task_loss=0.0321, hp_metric/val_loss=0.413, hp_metric/f1_val=0.408, diff_loss=0.0838]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:41<00:01,  1.98it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:42<00:00,  1.98it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:42<00:00,  1.98it/s]Confusion Matrix:
+[[ 336  372]
+ [ 553 7686]]
+              precision    recall  f1-score   support
+
+           0       0.38      0.47      0.42       708
+           1       0.95      0.93      0.94      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.67      0.70      0.68      8947
+weighted avg       0.91      0.90      0.90      8947
+
+Best result is updated to (0.37865168539325844, 0.47531734837799716, 0.42151344590368983)
+Epoch 10: 100%|██████████| 2224/2224 [19:04<00:00,  1.94it/s, v_num=0, loss=0.116, task_loss=0.0321, hp_metric/val_loss=0.412, hp_metric/f1_val=0.422, diff_loss=0.0838]
+  warnings.warn(_create_warning_msg(
+Epoch 11: 100%|██████████| 2224/2224 [14:15<00:00,  2.60it/s, v_num=0, loss=0.118, task_loss=0.034, hp_metric/val_loss=0.412, hp_metric/f1_val=0.422, diff_loss=0.0841]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:43<00:01,  1.97it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:44<00:00,  1.97it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:44<00:00,  1.97it/s]Confusion Matrix:
+[[ 346  362]
+ [ 623 7616]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.49      0.41       708
+           1       0.95      0.92      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.66      0.71      0.68      8947
+weighted avg       0.91      0.89      0.90      8947
+
+Epoch 11: 100%|██████████| 2224/2224 [19:00<00:00,  1.95it/s, v_num=0, loss=0.118, task_loss=0.034, hp_metric/val_loss=0.420, hp_metric/f1_val=0.413, diff_loss=0.0841]
+  warnings.warn(_create_warning_msg(
+Epoch 12: 100%|██████████| 2224/2224 [14:12<00:00,  2.61it/s, v_num=0, loss=0.105, task_loss=0.0202, hp_metric/val_loss=0.420, hp_metric/f1_val=0.413, diff_loss=0.0844]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:38<00:00,  2.00it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:39<00:00,  2.00it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:39<00:00,  2.00it/s]Confusion Matrix:
+[[ 298  410]
+ [ 468 7771]]
+              precision    recall  f1-score   support
+
+           0       0.39      0.42      0.40       708
+           1       0.95      0.94      0.95      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.67      0.68      0.68      8947
+weighted avg       0.91      0.90      0.90      8947
+
+Epoch 12: 100%|██████████| 2224/2224 [18:53<00:00,  1.96it/s, v_num=0, loss=0.105, task_loss=0.0202, hp_metric/val_loss=0.409, hp_metric/f1_val=0.405, diff_loss=0.0844]
+  warnings.warn(_create_warning_msg(
+Epoch 13: 100%|██████████| 2224/2224 [14:19<00:00,  2.59it/s, v_num=0, loss=0.213, task_loss=0.129, hp_metric/val_loss=0.409, hp_metric/f1_val=0.405, diff_loss=0.0842]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:40<00:01,  1.99it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:41<00:00,  1.99it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:41<00:00,  1.99it/s]Confusion Matrix:
+[[ 233  475]
+ [ 344 7895]]
+              precision    recall  f1-score   support
+
+           0       0.40      0.33      0.36       708
+           1       0.94      0.96      0.95      8239
+
+    accuracy                           0.91      8947
+   macro avg       0.67      0.64      0.66      8947
+weighted avg       0.90      0.91      0.90      8947
+
+Epoch 13: 100%|██████████| 2224/2224 [19:01<00:00,  1.95it/s, v_num=0, loss=0.213, task_loss=0.129, hp_metric/val_loss=0.402, hp_metric/f1_val=0.364, diff_loss=0.0842]
+  warnings.warn(_create_warning_msg(
+Epoch 14: 100%|██████████| 2224/2224 [14:16<00:00,  2.60it/s, v_num=0, loss=0.331, task_loss=0.248, hp_metric/val_loss=0.402, hp_metric/f1_val=0.364, diff_loss=0.0833]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:41<00:01,  1.99it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:41<00:00,  1.99it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:41<00:00,  1.99it/s]Confusion Matrix:
+[[ 283  425]
+ [ 497 7742]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.40      0.38       708
+           1       0.95      0.94      0.94      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.66      0.67      0.66      8947
+weighted avg       0.90      0.90      0.90      8947
+
+Epoch 14: 100%|██████████| 2224/2224 [18:59<00:00,  1.95it/s, v_num=0, loss=0.331, task_loss=0.248, hp_metric/val_loss=0.412, hp_metric/f1_val=0.381, diff_loss=0.0833]
+  warnings.warn(_create_warning_msg(
+Epoch 15: 100%|██████████| 2224/2224 [14:15<00:00,  2.60it/s, v_num=0, loss=0.0854, task_loss=0.00151, hp_metric/val_loss=0.412, hp_metric/f1_val=0.381, diff_loss=0.0838]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:37<00:00,  2.01it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:37<00:00,  2.01it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:38<00:00,  2.01it/s]Confusion Matrix:
+[[ 440  268]
+ [ 923 7316]]
+              precision    recall  f1-score   support
+
+           0       0.32      0.62      0.42       708
+           1       0.96      0.89      0.92      8239
+
+    accuracy                           0.87      8947
+   macro avg       0.64      0.75      0.67      8947
+weighted avg       0.91      0.87      0.89      8947
+
+Best result is updated to (0.32331378299120234, 0.6220028208744711, 0.42547033285094066)
+Epoch 15: 100%|██████████| 2224/2224 [18:53<00:00,  1.96it/s, v_num=0, loss=0.0854, task_loss=0.00151, hp_metric/val_loss=0.442, hp_metric/f1_val=0.425, diff_loss=0.0838]
+  warnings.warn(_create_warning_msg(
+Epoch 16: 100%|██████████| 2224/2224 [14:14<00:00,  2.60it/s, v_num=0, loss=0.155, task_loss=0.0714, hp_metric/val_loss=0.442, hp_metric/f1_val=0.425, diff_loss=0.0838]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:39<00:01,  2.00it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:39<00:00,  2.00it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:40<00:00,  2.00it/s]Confusion Matrix:
+[[ 270  438]
+ [ 430 7809]]
+              precision    recall  f1-score   support
+
+           0       0.39      0.38      0.38       708
+           1       0.95      0.95      0.95      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.67      0.66      0.67      8947
+weighted avg       0.90      0.90      0.90      8947
+
+Epoch 16: 100%|██████████| 2224/2224 [18:55<00:00,  1.96it/s, v_num=0, loss=0.155, task_loss=0.0714, hp_metric/val_loss=0.407, hp_metric/f1_val=0.384, diff_loss=0.0838]
+  warnings.warn(_create_warning_msg(
+Epoch 17: 100%|██████████| 2224/2224 [14:09<00:00,  2.62it/s, v_num=0, loss=0.103, task_loss=0.0188, hp_metric/val_loss=0.407, hp_metric/f1_val=0.384, diff_loss=0.0839]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:35<00:00,  2.03it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:35<00:00,  2.03it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:36<00:00,  2.03it/s]Confusion Matrix:
+[[ 346  362]
+ [ 627 7612]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.49      0.41       708
+           1       0.95      0.92      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.66      0.71      0.68      8947
+weighted avg       0.91      0.89      0.90      8947
+
+Epoch 17: 100%|██████████| 2224/2224 [18:46<00:00,  1.97it/s, v_num=0, loss=0.103, task_loss=0.0188, hp_metric/val_loss=0.419, hp_metric/f1_val=0.412, diff_loss=0.0839]
+  warnings.warn(_create_warning_msg(
+Epoch 18: 100%|██████████| 2224/2224 [14:11<00:00,  2.61it/s, v_num=0, loss=0.0851, task_loss=0.0014, hp_metric/val_loss=0.419, hp_metric/f1_val=0.412, diff_loss=0.0837]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:38<00:00,  2.00it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:38<00:00,  2.00it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:39<00:00,  2.00it/s]Confusion Matrix:
+[[ 350  358]
+ [ 670 7569]]
+              precision    recall  f1-score   support
+
+           0       0.34      0.49      0.41       708
+           1       0.95      0.92      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.65      0.71      0.67      8947
+weighted avg       0.91      0.89      0.89      8947
+
+Epoch 18: 100%|██████████| 2224/2224 [18:51<00:00,  1.97it/s, v_num=0, loss=0.0851, task_loss=0.0014, hp_metric/val_loss=0.423, hp_metric/f1_val=0.406, diff_loss=0.0837]
+  warnings.warn(_create_warning_msg(
+Epoch 19: 100%|██████████| 2224/2224 [14:10<00:00,  2.61it/s, v_num=0, loss=0.0837, task_loss=0.000133, hp_metric/val_loss=0.423, hp_metric/f1_val=0.406, diff_loss=0.0835]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:42<00:01,  1.97it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:43<00:00,  1.97it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:43<00:00,  1.97it/s]Confusion Matrix:
+[[ 373  335]
+ [ 782 7457]]
+              precision    recall  f1-score   support
+
+           0       0.32      0.53      0.40       708
+           1       0.96      0.91      0.93      8239
+
+    accuracy                           0.88      8947
+   macro avg       0.64      0.72      0.67      8947
+weighted avg       0.91      0.88      0.89      8947
+
+Epoch 19: 100%|██████████| 2224/2224 [18:55<00:00,  1.96it/s, v_num=0, loss=0.0837, task_loss=0.000133, hp_metric/val_loss=0.434, hp_metric/f1_val=0.401, diff_loss=0.0835]
+  warnings.warn(_create_warning_msg(
+Epoch 20: 100%|██████████| 2224/2224 [14:09<00:00,  2.62it/s, v_num=0, loss=0.0983, task_loss=0.0143, hp_metric/val_loss=0.434, hp_metric/f1_val=0.401, diff_loss=0.0839]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:40<00:01,  1.99it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:41<00:00,  1.99it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:41<00:00,  1.99it/s]Confusion Matrix:
+[[ 395  313]
+ [ 755 7484]]
+              precision    recall  f1-score   support
+
+           0       0.34      0.56      0.43       708
+           1       0.96      0.91      0.93      8239
+
+    accuracy                           0.88      8947
+   macro avg       0.65      0.73      0.68      8947
+weighted avg       0.91      0.88      0.89      8947
+
+Best result is updated to (0.34404865334491747, 0.5585331452750353, 0.42580645161290326)
+Epoch 20: 100%|██████████| 2224/2224 [18:51<00:00,  1.97it/s, v_num=0, loss=0.0983, task_loss=0.0143, hp_metric/val_loss=0.429, hp_metric/f1_val=0.426, diff_loss=0.0839]
+  warnings.warn(_create_warning_msg(
+Epoch 21: 100%|██████████| 2224/2224 [14:17<00:00,  2.59it/s, v_num=0, loss=0.0834, task_loss=1.7e-6, hp_metric/val_loss=0.429, hp_metric/f1_val=0.426, diff_loss=0.0834]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [05:07<00:01,  1.81it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [05:08<00:00,  1.81it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [05:09<00:00,  1.81it/s]Confusion Matrix:
+[[ 317  391]
+ [ 505 7734]]
+              precision    recall  f1-score   support
+
+           0       0.39      0.45      0.41       708
+           1       0.95      0.94      0.95      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.67      0.69      0.68      8947
+weighted avg       0.91      0.90      0.90      8947
+
+Epoch 21: 100%|██████████| 2224/2224 [19:26<00:00,  1.91it/s, v_num=0, loss=0.0834, task_loss=1.7e-6, hp_metric/val_loss=0.410, hp_metric/f1_val=0.415, diff_loss=0.0834]
+  warnings.warn(_create_warning_msg(
+Epoch 22: 100%|██████████| 2224/2224 [14:16<00:00,  2.60it/s, v_num=0, loss=0.0891, task_loss=0.00557, hp_metric/val_loss=0.410, hp_metric/f1_val=0.415, diff_loss=0.0836]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:43<00:01,  1.97it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:44<00:00,  1.97it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:44<00:00,  1.97it/s]Confusion Matrix:
+[[ 301  407]
+ [ 498 7741]]
+              precision    recall  f1-score   support
+
+           0       0.38      0.43      0.40       708
+           1       0.95      0.94      0.94      8239
+
+    accuracy                           0.90      8947
+   macro avg       0.66      0.68      0.67      8947
+weighted avg       0.90      0.90      0.90      8947
+
+Epoch 22: 100%|██████████| 2224/2224 [19:01<00:00,  1.95it/s, v_num=0, loss=0.0891, task_loss=0.00557, hp_metric/val_loss=0.412, hp_metric/f1_val=0.400, diff_loss=0.0836]
+  warnings.warn(_create_warning_msg(
+Epoch 23: 100%|██████████| 2224/2224 [14:09<00:00,  2.62it/s, v_num=0, loss=0.0871, task_loss=0.00355, hp_metric/val_loss=0.412, hp_metric/f1_val=0.400, diff_loss=0.0836]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:38<00:00,  2.01it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:38<00:00,  2.01it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:38<00:00,  2.01it/s]Confusion Matrix:
+[[ 310  398]
+ [ 554 7685]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.44      0.39       708
+           1       0.95      0.93      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.65      0.69      0.67      8947
+weighted avg       0.90      0.89      0.90      8947
+
+Epoch 23: 100%|██████████| 2224/2224 [18:49<00:00,  1.97it/s, v_num=0, loss=0.0871, task_loss=0.00355, hp_metric/val_loss=0.416, hp_metric/f1_val=0.395, diff_loss=0.0836]
+  warnings.warn(_create_warning_msg(
+Epoch 24: 100%|██████████| 2224/2224 [14:12<00:00,  2.61it/s, v_num=0, loss=0.325, task_loss=0.241, hp_metric/val_loss=0.416, hp_metric/f1_val=0.395, diff_loss=0.0835]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:47<00:01,  1.94it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:48<00:00,  1.94it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:48<00:00,  1.94it/s]Confusion Matrix:
+[[ 309  399]
+ [ 543 7696]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.44      0.40       708
+           1       0.95      0.93      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.66      0.69      0.67      8947
+weighted avg       0.90      0.89      0.90      8947
+
+Epoch 24: 100%|██████████| 2224/2224 [19:01<00:00,  1.95it/s, v_num=0, loss=0.325, task_loss=0.241, hp_metric/val_loss=0.415, hp_metric/f1_val=0.397, diff_loss=0.0835]
+  warnings.warn(_create_warning_msg(
+Epoch 25: 100%|██████████| 2224/2224 [14:10<00:00,  2.62it/s, v_num=0, loss=0.0829, task_loss=8.8e-5, hp_metric/val_loss=0.415, hp_metric/f1_val=0.397, diff_loss=0.0828]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:32<00:00,  2.05it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:33<00:00,  2.05it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:33<00:00,  2.05it/s]Confusion Matrix:
+[[ 334  374]
+ [ 601 7638]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.47      0.41       708
+           1       0.95      0.93      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.66      0.70      0.67      8947
+weighted avg       0.91      0.89      0.90      8947
+
+Epoch 25: 100%|██████████| 2224/2224 [18:44<00:00,  1.98it/s, v_num=0, loss=0.0829, task_loss=8.8e-5, hp_metric/val_loss=0.419, hp_metric/f1_val=0.407, diff_loss=0.0828]
+  warnings.warn(_create_warning_msg(
+Epoch 26: 100%|██████████| 2224/2224 [14:15<00:00,  2.60it/s, v_num=0, loss=0.102, task_loss=0.0183, hp_metric/val_loss=0.419, hp_metric/f1_val=0.407, diff_loss=0.0835]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:31<00:00,  2.05it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:32<00:00,  2.05it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:32<00:00,  2.05it/s]Confusion Matrix:
+[[ 381  327]
+ [ 686 7553]]
+              precision    recall  f1-score   support
+
+           0       0.36      0.54      0.43       708
+           1       0.96      0.92      0.94      8239
+
+    accuracy                           0.89      8947
+   macro avg       0.66      0.73      0.68      8947
+weighted avg       0.91      0.89      0.90      8947
+
+Best result is updated to (0.35767790262172283, 0.538787023977433, 0.4299380979178391)
+Epoch 26: 100%|██████████| 2224/2224 [18:48<00:00,  1.97it/s, v_num=0, loss=0.102, task_loss=0.0183, hp_metric/val_loss=0.422, hp_metric/f1_val=0.430, diff_loss=0.0835]
+  warnings.warn(_create_warning_msg(
+Epoch 27: 100%|██████████| 2224/2224 [14:10<00:00,  2.62it/s, v_num=0, loss=0.084, task_loss=4.81e-5, hp_metric/val_loss=0.422, hp_metric/f1_val=0.430, diff_loss=0.0839]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:35<00:00,  2.03it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:35<00:00,  2.03it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:36<00:00,  2.03it/s]Confusion Matrix:
+[[ 424  284]
+ [ 873 7366]]
+              precision    recall  f1-score   support
+
+           0       0.33      0.60      0.42       708
+           1       0.96      0.89      0.93      8239
+
+    accuracy                           0.87      8947
+   macro avg       0.64      0.75      0.68      8947
+weighted avg       0.91      0.87      0.89      8947
+
+Epoch 27: 100%|██████████| 2224/2224 [18:47<00:00,  1.97it/s, v_num=0, loss=0.084, task_loss=4.81e-5, hp_metric/val_loss=0.439, hp_metric/f1_val=0.424, diff_loss=0.0839]
+  warnings.warn(_create_warning_msg(
+Epoch 28: 100%|██████████| 2224/2224 [14:05<00:00,  2.63it/s, v_num=0, loss=0.0839, task_loss=0.000804, hp_metric/val_loss=0.439, hp_metric/f1_val=0.424, diff_loss=0.0831]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:49<00:01,  1.93it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:50<00:00,  1.93it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:50<00:00,  1.93it/s]Confusion Matrix:
+[[ 399  309]
+ [ 764 7475]]
+              precision    recall  f1-score   support
+
+           0       0.34      0.56      0.43       708
+           1       0.96      0.91      0.93      8239
+
+    accuracy                           0.88      8947
+   macro avg       0.65      0.74      0.68      8947
+weighted avg       0.91      0.88      0.89      8947
+
+Epoch 28: 100%|██████████| 2224/2224 [18:57<00:00,  1.96it/s, v_num=0, loss=0.0839, task_loss=0.000804, hp_metric/val_loss=0.428, hp_metric/f1_val=0.427, diff_loss=0.0831]
+  warnings.warn(_create_warning_msg(
+Epoch 29: 100%|██████████| 2224/2224 [14:11<00:00,  2.61it/s, v_num=0, loss=0.160, task_loss=0.0761, hp_metric/val_loss=0.428, hp_metric/f1_val=0.427, diff_loss=0.0835]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:42<00:01,  1.98it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:42<00:00,  1.98it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:43<00:00,  1.98it/s]Confusion Matrix:
+[[ 385  323]
+ [ 719 7520]]
+              precision    recall  f1-score   support
+
+           0       0.35      0.54      0.42       708
+           1       0.96      0.91      0.94      8239
+
+    accuracy                           0.88      8947
+   macro avg       0.65      0.73      0.68      8947
+weighted avg       0.91      0.88      0.89      8947
+
+Epoch 29: 100%|██████████| 2224/2224 [18:54<00:00,  1.96it/s, v_num=0, loss=0.160, task_loss=0.0761, hp_metric/val_loss=0.426, hp_metric/f1_val=0.426, diff_loss=0.0835]
+  warnings.warn(_create_warning_msg(
+Epoch 30: 100%|██████████| 2224/2224 [14:09<00:00,  2.62it/s, v_num=0, loss=0.0931, task_loss=0.00973, hp_metric/val_loss=0.426, hp_metric/f1_val=0.426, diff_loss=0.0833]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:41<00:01,  1.98it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:41<00:00,  1.98it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:42<00:00,  1.98it/s]Confusion Matrix:
+[[ 417  291]
+ [ 851 7388]]
+              precision    recall  f1-score   support
+
+           0       0.33      0.59      0.42       708
+           1       0.96      0.90      0.93      8239
+
+    accuracy                           0.87      8947
+   macro avg       0.65      0.74      0.68      8947
+weighted avg       0.91      0.87      0.89      8947
+
+Epoch 30: 100%|██████████| 2224/2224 [18:52<00:00,  1.96it/s, v_num=0, loss=0.0931, task_loss=0.00973, hp_metric/val_loss=0.437, hp_metric/f1_val=0.423, diff_loss=0.0833]
+  warnings.warn(_create_warning_msg(
+Epoch 31: 100%|██████████| 2224/2224 [14:09<00:00,  2.62it/s, v_num=0, loss=0.105, task_loss=0.0215, hp_metric/val_loss=0.437, hp_metric/f1_val=0.423, diff_loss=0.0833]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:40<00:01,  1.99it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:41<00:00,  1.99it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:41<00:00,  1.99it/s]Confusion Matrix:
+[[ 427  281]
+ [ 875 7364]]
+              precision    recall  f1-score   support
+
+           0       0.33      0.60      0.42       708
+           1       0.96      0.89      0.93      8239
+
+    accuracy                           0.87      8947
+   macro avg       0.65      0.75      0.68      8947
+weighted avg       0.91      0.87      0.89      8947
+
+Epoch 31: 100%|██████████| 2224/2224 [18:51<00:00,  1.97it/s, v_num=0, loss=0.105, task_loss=0.0215, hp_metric/val_loss=0.437, hp_metric/f1_val=0.425, diff_loss=0.0833]
+                                                                          [resume] time budget: used 583 min, last epoch 19 min -> stop after epoch 31
+Epoch 31: 100%|██████████| 2224/2224 [18:55<00:00,  1.96it/s, v_num=0, loss=0.105, task_loss=0.0215, hp_metric/val_loss=0.437, hp_metric/f1_val=0.425, diff_loss=0.0833]
+[resume] PAUSED at epoch 32/35: rerun the same command (same run dir) to continue
+Global seed set to 1741
+Namespace(data_name='ESL', inter=True, intra=True, batch_size=16, label_max_len=16, model_name='roberta-base', block_type='in-context', diff_depth=2, use_diffusion=False, diff_lr=5e-05, encoder_lr=3e-06, head_lr=5e-05, diffusion_train_step=1000, diffusion_inference_step=100, num_epochs=30, encoder_warm_up=5, gradient_accumulation_steps=1, config_file='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/config.ini', output_dir='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments', hf_cache='/tmp/hf_cache', cache='/tmp/cache/diffusECI/manifest1.0_fold5_roberta-base_splitP3', devices=[0], tuning=False, training=True, testing=True, load_checkpoint=None, datasets='ESL', seed=1741, n_fold=1, num_labels=2)
+TRAINING AND TESTING IN FOLD 0:
+Downloading tokenizer_config.json: 100%|██████████| 25.0/25.0 [00:00<00:00, 120kB/s]
+Downloading config.json: 100%|██████████| 481/481 [00:00<00:00, 2.54MB/s]
+Downloading vocab.json: 899kB [00:00, 10.7MB/s]
+Downloading merges.txt: 456kB [00:00, 21.5MB/s]
+Downloading tokenizer.json: 1.36MB [00:00, 18.6MB/s]
+Downloading model.safetensors: 100%|██████████| 499M/499M [00:03<00:00, 161MB/s]
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.dense.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.bias', 'lm_head.layer_norm.weight', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.dense.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.bias', 'lm_head.layer_norm.weight', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+HPU available: False, using: 0 HPUs
+Training....
+[resume] continuing from /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt
+[from_manifest] /tmp/ECI_NLP/data/manifest v1.0 (ESC v1.5), fold 5, pairs ['inter', 'intra']: {"train": {"docs": 187, "inter_pairs": 29335, "inter_pos": 3030, "intra_pairs": 6240, "intra_pos": 1434}, "dev": {"docs": 25, "inter_pairs": 7693, "inter_pos": 463, "intra_pairs": 1254, "intra_pos": 245}, "test": {"docs": 46, "inter_pairs": 19885, "inter_pos": 702, "intra_pairs": 2242, "intra_pos": 410}}
+100%|██████████| 187/187 [00:17<00:00, 10.91it/s]
+100%|██████████| 25/25 [00:04<00:00,  5.37it/s]
+100%|██████████| 46/46 [00:11<00:00,  3.95it/s]
+/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:615: UserWarning: Checkpoint directory /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0 exists and is not empty.
+  rank_zero_warn(f"Checkpoint directory {dirpath} exists and is not empty.")
+Restoring states from the checkpoint path at /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0,1]
+Loading `train_dataloader` to estimate number of stepping batches.
+/tmp/ie_env/lib/python3.10/site-packages/torch/utils/data/dataloader.py:560: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(_create_warning_msg(
+
+  | Name        | Type             | Params
+-------------------------------------------------
+0 | encoder     | RobertaModel     | 124 M
+1 | model       | DiffusIE         | 39.2 M
+2 | proj        | Sequential       | 3.5 M
+3 | predictor   | Sequential       | 1.2 M
+4 | task_loss   | CrossEntropyLoss | 0
+5 | diffus_loss | MSELoss          | 0
+-------------------------------------------------
+168 M     Trainable params
+0         Non-trainable params
+168 M     Total params
+674.110   Total estimated model params size (MB)
+Restored all states from the checkpoint at /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt
+  warning_cache.warn(
+Epoch 32: 100%|██████████| 2224/2224 [14:44<00:00,  2.51it/s, v_num=1, loss=0.0832, diff_loss=0.0832, task_loss=1.01e-6]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:17<00:00,  2.17it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:17<00:00,  2.17it/s]/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 3. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+
+Validation DataLoader 0: 100%|██████████| 560/560 [04:17<00:00,  2.17it/s]Confusion Matrix:
+[[ 410  298]
+ [ 824 7415]]
+              precision    recall  f1-score   support
+
+           0       0.33      0.58      0.42       708
+           1       0.96      0.90      0.93      8239
+
+    accuracy                           0.87      8947
+   macro avg       0.65      0.74      0.68      8947
+weighted avg       0.91      0.87      0.89      8947
+
+Epoch 32: 100%|██████████| 2224/2224 [19:02<00:00,  1.95it/s, v_num=1, loss=0.0832, diff_loss=0.0832, task_loss=1.01e-6, hp_metric/val_loss=0.434, hp_metric/f1_val=0.423]
+  warnings.warn(_create_warning_msg(
+Epoch 33: 100%|██████████| 2224/2224 [14:46<00:00,  2.51it/s, v_num=1, loss=0.132, diff_loss=0.0834, task_loss=0.0487, hp_metric/val_loss=0.434, hp_metric/f1_val=0.423]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:15<00:00,  2.18it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:16<00:00,  2.18it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:16<00:00,  2.18it/s]Confusion Matrix:
+[[ 411  297]
+ [ 844 7395]]
+              precision    recall  f1-score   support
+
+           0       0.33      0.58      0.42       708
+           1       0.96      0.90      0.93      8239
+
+    accuracy                           0.87      8947
+   macro avg       0.64      0.74      0.67      8947
+weighted avg       0.91      0.87      0.89      8947
+
+Epoch 33: 100%|██████████| 2224/2224 [19:04<00:00,  1.94it/s, v_num=1, loss=0.132, diff_loss=0.0834, task_loss=0.0487, hp_metric/val_loss=0.435, hp_metric/f1_val=0.419]
+  warnings.warn(_create_warning_msg(
+Epoch 34: 100%|██████████| 2224/2224 [14:48<00:00,  2.50it/s, v_num=1, loss=0.0831, diff_loss=0.0831, task_loss=6.13e-8, hp_metric/val_loss=0.435, hp_metric/f1_val=0.419]
+Validation: 0it [00:00, ?it/s]
+Validation:   0%|          | 0/560 [00:00<?, ?it/s]
+Validation DataLoader 0: 100%|█████████▉| 558/560 [04:10<00:00,  2.23it/s]
+Validation DataLoader 0: 100%|█████████▉| 559/560 [04:10<00:00,  2.23it/s]
+Validation DataLoader 0: 100%|██████████| 560/560 [04:11<00:00,  2.23it/s]Confusion Matrix:
+[[ 414  294]
+ [ 823 7416]]
+              precision    recall  f1-score   support
+
+           0       0.33      0.58      0.43       708
+           1       0.96      0.90      0.93      8239
+
+    accuracy                           0.88      8947
+   macro avg       0.65      0.74      0.68      8947
+weighted avg       0.91      0.88      0.89      8947
+
+Epoch 34: 100%|██████████| 2224/2224 [18:59<00:00,  1.95it/s, v_num=1, loss=0.0831, diff_loss=0.0831, task_loss=6.13e-8, hp_metric/val_loss=0.434, hp_metric/f1_val=0.426]
+Epoch 34: 100%|██████████| 2224/2224 [18:59<00:00,  1.95it/s, v_num=1, loss=0.0831, diff_loss=0.0831, task_loss=6.13e-8, hp_metric/val_loss=0.434, hp_metric/f1_val=0.426]`Trainer.fit` stopped: `max_epochs=35` reached.
+Epoch 34: 100%|██████████| 2224/2224 [19:04<00:00,  1.94it/s, v_num=1, loss=0.0831, diff_loss=0.0831, task_loss=6.13e-8, hp_metric/val_loss=0.434, hp_metric/f1_val=0.426]Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.dense.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.bias', 'lm_head.layer_norm.weight', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.dense.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.bias', 'lm_head.layer_norm.weight', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.bias', 'roberta.pooler.dense.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+HPU available: False, using: 0 HPUs
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0,1]
+/tmp/ie_env/lib/python3.10/site-packages/torch/utils/data/dataloader.py:560: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(_create_warning_msg(
+
+/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:480: PossibleUserWarning: Your `test_dataloader`'s sampler has shuffling enabled, it is strongly recommended that you turn shuffling off for val/test dataloaders.
+  rank_zero_warn(
+Testing DataLoader 0: 100%|█████████▉| 1382/1383 [09:32<00:00,  2.41it/s]/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 15. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+Testing DataLoader 0: 100%|██████████| 1383/1383 [09:32<00:00,  2.41it/s]Confusion Matrix:
+[[  512   600]
+ [ 1463 19552]]
+              precision    recall  f1-score   support
+
+           0       0.26      0.46      0.33      1112
+           1       0.97      0.93      0.95     21015
+
+    accuracy                           0.91     22127
+   macro avg       0.61      0.70      0.64     22127
+weighted avg       0.93      0.91      0.92     22127
+
+Testing DataLoader 0: 100%|██████████| 1383/1383 [09:33<00:00,  2.41it/s]
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+       Test metric             DataLoader 0
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+         f1_test            0.3321463256717384
+        test_loss           0.40149062871932983
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+RESULT IN FOLD 0:
+F1: 0.3321463256717384
+P: 0.25961538461538464
+R: 0.4609164420485175
+F1: 0.3321463256717384 - P: 0.25961538461538464 - R: 0.4609164420485175
+

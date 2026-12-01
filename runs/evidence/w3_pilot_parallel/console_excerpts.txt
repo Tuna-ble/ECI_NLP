@@ -1,0 +1,49 @@
+W3-TV1-02 step 2 | Kaggle 2 x T4 parallel pilot | 2026-11-21
+Notebook pilot_parallel.ipynb (not committed), repo_commit bc56890610f6b042ab340ea893bf23d7fbb072a0, manifest v1.0, DiffusECI roberta-base, seed 1741.
+Sources: the five console files the notebook wrote (/kaggle/working/pilot_<sample>.out, downloaded as pilot_<sample>.json).
+SHA256 values cover the full source files. pilot_summary.json is the notebook summary, re-indented only.
+
+=== A_f1 ===
+pilot_A_f1.out SHA256 ea6a728487cf2c16e747fc2e05a905405fe475cabc342f8abf71f1733da224bd
+Global seed set to 1741
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+last progress record:
+Epoch 0:   7%|▋         | 399/5628 [01:11<15:40,  5.56it/s, v_num=0, loss=0.256, diff_loss=0.0913, task_loss=0.165]
+
+=== B_f1 ===
+pilot_B_f1.out SHA256 a73ad3000366438654d53f83c468f98c200ad21479b934947219aac3fb2e382a
+Global seed set to 1741
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+last progress record:
+Epoch 0:  13%|█▎        | 361/2814 [02:17<15:34,  2.62it/s, v_num=0, loss=0.633, diff_loss=0.0844, task_loss=0.549]
+
+=== P_f2 ===
+pilot_P_f2.out SHA256 520bd8c13a25a2f4e3294719f031102390b5b74fc9a61d572184c8ce34c63c81
+Global seed set to 1741
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [1]
+last progress record:
+Epoch 0:   1%|          | 35/2947 [00:12<17:10,  2.83it/s, v_num=0, loss=0.482, diff_loss=0.290, task_loss=0.192]
+
+=== C_f1 ===
+pilot_C_f1.out SHA256 370cbfc25bcf4082458b9d418a1e68011dddaaefda6e5c6349cc3004cdef8f14
+Global seed set to 1741
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+last progress record:
+Epoch 0:  13%|█▎        | 356/2814 [02:16<15:39,  2.62it/s, v_num=0, loss=0.146, diff_loss=0.0847, task_loss=0.0609]
+
+=== C_f2 ===
+pilot_C_f2.out SHA256 ea959f2a64d72e069ef2e2841888ffa98c163b796242fbf5f3c953850b246131
+Global seed set to 1741
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [1]
+last progress record:
+Epoch 0:  13%|█▎        | 391/2947 [02:16<14:50,  2.87it/s, v_num=0, loss=0.714, diff_loss=0.0865, task_loss=0.628]

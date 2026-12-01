@@ -1,20 +1,34 @@
-﻿run_id: dreci_20261114_223547_cache_miss
-date: "2026-11-14"
+﻿model: dreci
+setting: original
+data: esc_v0.9
+
+upstream_commit: "d7ac76a9719740228e712bfe07aba04981d87e5b"
+repo_commit: null
+
+fold: null
+seed: null
+
+hardware: null
+time:
+  train_min: null
+  infer_min: 2.851
+params: null
+peak_vram_gb: null
+checkpoint: null
+log: "runs/evidence/dreci_smoke/"
+
 provider: gemini
-model: gemini-3.5-flash-lite
-samples_per_agent: 5
-api_calls: 25
-cache_hits: 0
-input_tokens: 12280
-output_tokens: 4876
-total_tokens: 17156
-agent_runtime_seconds:
-  explorer: 19.42
-  mediator: 8.06
-  reasoner: 9.49
-pipeline_elapsed_seconds: 171.06
-upstream_commit: d7ac76a9719740228e712bfe07aba04981d87e5b
-cost:
-  actual: null
-  note: "Chưa xác định chi phí thực tế; không dùng giá Standard paid tier để suy ra chi phí của lần chạy Free Tier."
-metrics_note: "API calls và token là tổng ba agent từ CSV. pipeline_elapsed_seconds lấy từ metrics.json; các trường API/token trong metrics.json chỉ phản ánh Reasoner."
+llm:
+  api_model: "gemini-3.5-flash-lite"
+  calls: 25
+  cache_hits: 0
+  tokens_in: 12280
+  tokens_out: 4876
+  cost_usd: null
+
+notes: |
+  Historical W1 smoke test (run_id: dreci_20261114_223547_cache_miss, date: 2026-11-14, 5 pairs).
+  API calls and tokens are totals across three agents from CSV; pipeline_elapsed_seconds is 171.06s
+  (2.851 min; Explorer 19.42s, Mediator 8.06s, Reasoner 9.49s).
+  Executed on Gemini Free Tier; actual cost is null (do not infer paid-tier spend from Standard rates).
+  Reformatted to TEMPLATE.yaml schema without altering any recorded measurement.

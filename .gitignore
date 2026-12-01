@@ -48,3 +48,13 @@ models/dreci/upstream/data/MAVEN-ERE/all.with_neg.ECI.with_docname_sentid.valid.
 
 # Local experiment runner
 /run_experiment.py
+
+# Experiment runs
+!runs/dreci_smoke.yaml
+!runs/dreci_repro_zhang_sample.yaml
+!runs/evidence/*
+!runs/evidence/**/run.log
+
+
+
+data/llm_subset

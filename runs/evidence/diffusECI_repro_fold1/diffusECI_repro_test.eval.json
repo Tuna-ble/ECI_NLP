@@ -1,0 +1,82 @@
+{
+  "model": "diffusECI",
+  "manifest_version": "0.2",
+  "dataset": "ESC v0.9",
+  "split": "folds",
+  "folds": [
+    1
+  ],
+  "micro": {
+    "intra": {
+      "tp": 61,
+      "fp": 66,
+      "fn": 111,
+      "n_pairs": 1348,
+      "n_gold": 172,
+      "p": 48.03,
+      "r": 35.47,
+      "f1": 40.8
+    },
+    "inter": {
+      "tp": 175,
+      "fp": 322,
+      "fn": 197,
+      "n_pairs": 8166,
+      "n_gold": 372,
+      "p": 35.21,
+      "r": 47.04,
+      "f1": 40.28
+    },
+    "all": {
+      "tp": 236,
+      "fp": 388,
+      "fn": 308,
+      "n_pairs": 9514,
+      "n_gold": 544,
+      "p": 37.82,
+      "r": 43.38,
+      "f1": 40.41
+    }
+  },
+  "per_fold": {
+    "1": {
+      "intra": {
+        "tp": 61,
+        "fp": 66,
+        "fn": 111,
+        "n_pairs": 1348,
+        "n_gold": 172,
+        "p": 48.03,
+        "r": 35.47,
+        "f1": 40.8
+      },
+      "inter": {
+        "tp": 175,
+        "fp": 322,
+        "fn": 197,
+        "n_pairs": 8166,
+        "n_gold": 372,
+        "p": 35.21,
+        "r": 47.04,
+        "f1": 40.28
+      },
+      "all": {
+        "tp": 236,
+        "fp": 388,
+        "fn": 308,
+        "n_pairs": 9514,
+        "n_gold": 544,
+        "p": 37.82,
+        "r": 43.38,
+        "f1": 40.41
+      },
+      "n_missing": 0
+    }
+  },
+  "n_missing_total": 0,
+  "file": "runs/evidence/diffusECI_repro_fold1/diffusECI_repro_test.jsonl",
+  "manifest_dir": "data/checks/manifest_v0.9",
+  "covered_docs": 25,
+  "expect": "dev_topics",
+  "note": "scored by eval/eval.py on a copy of the manifest whose fold 1 test_docs = the expected docs"
+}

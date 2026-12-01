@@ -5,7 +5,6 @@ import time
 import importlib.util
 import argparse
 from pathlib import Path
-
 from tqdm import tqdm
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -87,7 +86,7 @@ PARAMS = {
 
 
 
-SAMPLE_LIMIT = int(os.getenv("MEDIATOR_LIMIT", "10"))
+SAMPLE_LIMIT = int(os.getenv("MEDIATOR_LIMIT", "0"))
 
 
 

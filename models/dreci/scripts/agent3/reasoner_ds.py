@@ -1,11 +1,9 @@
-
 import json
 import os
 import sys
 import time
 import importlib.util
 from pathlib import Path
-
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -29,7 +27,7 @@ OUTPUT_FILE = PROJECT_ROOT / "output" / "reasoner_ds.jsonl"
 
 
 # 0 means process all samples
-SAMPLE_LIMIT = int(os.getenv("REASONER_LIMIT", "10"))
+SAMPLE_LIMIT = int(os.getenv("REASONER_LIMIT", "0"))
 
 # Original author's generation parameters
 MAX_TOKENS = 8192

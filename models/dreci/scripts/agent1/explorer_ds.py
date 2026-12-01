@@ -7,8 +7,24 @@ import requests
 from pathlib import Path
 import importlib.util
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(PROJECT_ROOT))
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
+PAIR_IDENTITY_PATH = (
+    Path(__file__).resolve().parents[1]
+    / "utils"
+    / "pair_identity.py"
+)
+
+spec = importlib.util.spec_from_file_location(
+    "pair_identity_local",
+    PAIR_IDENTITY_PATH
+)
+
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+
+get_pair_id = module.get_pair_id
 from tqdm import tqdm
 PROMPT_PATH = (
     PROJECT_ROOT
@@ -302,6 +318,7 @@ results = []
 
 start_time = time.time()
 
+failed_records = []
 
 for index, item in tqdm(
         enumerate(test_data),
@@ -393,6 +410,7 @@ for index, item in tqdm(
         )
 
         result_item = {
+            "pair_id": item.get("pair_id") or get_pair_id(item),
             "events_id": item.get("events_id"),
             "words": item.get("words"),
             "tri_causal_label": item.get("tri_causal_label"),
@@ -421,6 +439,17 @@ for index, item in tqdm(
         print("Exception type:", type(e).__name__)
 
         print("Error:", repr(e))
+
+        try:
+            failed_pair_id = item.get("pair_id") or get_pair_id(item)
+        except Exception:
+            failed_pair_id = None
+
+        failed_records.append({
+            "pair_id": failed_pair_id,
+            "stage": "Explorer",
+            "error": repr(e),
+        })
 
         if hasattr(e, "status_code"):
             print("Status code:", e.status_code)
@@ -467,5 +496,10 @@ with open(output_file_path, "w", encoding="utf-8") as f:
             ensure_ascii=False
         )
         f.write(json_line + "\n")
+failure_file_path = PROJECT_ROOT / "output" / "explorer_failures.jsonl"
+with failure_file_path.open("w", encoding="utf-8") as failure_file:
+    for failure in failed_records:
+        failure_file.write(json.dumps(failure, ensure_ascii=False) + "\n")
+
 
 print(f"\nResults saved to {output_file_path}")
