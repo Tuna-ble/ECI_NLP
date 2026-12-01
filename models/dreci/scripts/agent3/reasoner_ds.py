@@ -1,11 +1,9 @@
-
 import json
 import os
 import sys
 import time
 import importlib.util
 from pathlib import Path
-
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -29,7 +27,7 @@ OUTPUT_FILE = PROJECT_ROOT / "output" / "reasoner_ds.jsonl"
 
 
 # 0 means process all samples
-SAMPLE_LIMIT = int(os.getenv("REASONER_LIMIT", "10"))
+SAMPLE_LIMIT = int(os.getenv("REASONER_LIMIT", "0"))
 
 # Original author's generation parameters
 MAX_TOKENS = 8192
@@ -285,15 +283,31 @@ def main():
 
             print(f"Reasoner answer:\n{response_text}")
 
-            # Preserve original output fields
-            results.append({
+            # Preserve original output fields and Rich Pair Adapter V2 metadata.
+            result_item = {
                 "events_id": item["events_id"],
                 "words": item["words"],
                 "tri_causal_label": item["tri_causal_label"],
                 "bi_causal_label": item["bi_causal_label"],
                 "events": item["events"],
                 "reasoner_ans": response_text
-            })
+            }
+
+            metadata_fields = (
+                "doc_id",
+                "topic",
+                "pair_type",
+                "sent_dist",
+                "event1",
+                "event2",
+                "source",
+            )
+
+            for field in metadata_fields:
+                if field in item:
+                    result_item[field] = item[field]
+
+            results.append(result_item)
 
             print(f"Sample {index + 1} processed successfully.")
 

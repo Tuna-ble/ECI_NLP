@@ -563,3 +563,69 @@ Phiên bản manifest: `manifest-v1.0`.
 - [ ] Đã bổ sung commit hash của manifest dùng trong thực nghiệm.
 
 **Kết quả cần nộp:** cập nhật nội dung ngân sách trong `docs/api_budget.md`, đồng bộ các giả định về số API requests, chi phí và workload với quyết định sử dụng toàn bộ test fold 1.
+
+## 12. DeepSeek — Zhang 200 cặp (lần chạy đã cung cấp, 24/11/2026)
+
+Đây là run đã thực hiện trước; trong bước tích hợp không gọi API lại. Token/request totals được tổng hợp từ 60 stage-summary blocks trong `runs/evidence/dreci_repro_zhang_sample_deepseek/result/run.log` (20 batch × Explorer/Mediator/Reasoner).
+
+### 12.1. Tổng pipeline và breakdown stage
+
+| Stage | Samples | API calls | Input tokens | Output tokens | Total tokens | Log elapsed (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Explorer | 200 | 600 | 99.199 | 38.811 | 138.010 | 727,59 |
+| Mediator | 135 | 135 | 95.452 | 23.071 | 118.523 | 226,94 |
+| Reasoner | 135 | 135 | 187.826 | 103.577 | 291.403 | 930,99 |
+| **Tổng** | — | **870** | **382.477** | **165.459** | **547.936** | **1.885,52** |
+
+- Explorer chọn 135/200 cặp; 65 cặp bị loại.
+- 135/135 outputs Mediator và Reasoner.
+- Cache hits báo cáo: 0.
+- Thời gian run-level trong metrics được cung cấp: **2.102,8 giây**. Tổng elapsed của stage-summary blocks trong `run.log`: **1.885,52 giây**; chênh **217,28 giây** do code có delay trong mã nguồn để tránh API bị gọi quá tải. Giữ riêng hai nguồn, không tự chọn một giá trị thay thế.
+- Model string trong log: `deepseek-ai/DeepSeek-V4.1-Flash-1017`. Provider/base URL/thinking mode lịch sử không được ghi trong evidence.
+
+### 12.2. Metrics trên toàn bộ 200 cặp
+
+Explorer-omitted pairs được gán prediction = 0, theo giao thức evaluation của run.
+
+| Split | N | TN | FP | FN | TP | Accuracy | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Intra | 100 | 22 | 8 | 20 | 50 | 0,7200 | 0,8621 | 0,7143 | 0,7813 |
+| Inter | 100 | 37 | 9 | 12 | 42 | 0,7900 | 0,8235 | 0,7778 | 0,8000 |
+| **Tổng** | **200** | **59** | **17** | **32** | **92** | **0,7550** | **0,8440** | **0,7419** | **0,7897** |
+
+Metrics đã được tính lại từ `eventstoryline_200.json` và `reasoner_ds.jsonl`, match bằng `source_row_id`, với 65 prediction bị thiếu do Explorer omission được fill 0.
+
+### 12.3. Model pinning cho các lần chạy mới
+
+Historical run không ghi provider/base URL, vì vậy model string từ log không đủ để xác minh routing hoặc actual billing. Cấu hình reproducible mới được pin riêng:
+
+- Provider: `deepinfra
+- Base URL: `https://api.deepinfra.com/v1/openai`.
+- API model name: `deepseek-ai/DeepSeek-V4.1-Flash-1017` (serves DeepSeek-V4.1-Flash-1017).
+- Thinking: không xác định, nhưng code giữ nguyên theo tác giả.
+- Temperature: `0`; Top-p: `0.7`; Max tokens: `8192` theo các script hiện tại.
+
+Lưu ý: thinking, top-p là 2 tham số dù có điều chỉnh trên code cũng có thể không áp dụng được nên chúng giữ nguyên chỉ để đảm bảo giống code của tác giả.
+
+### 12.4. Cost estimate 
+
+Official direct DeepSeek API price card được kiểm tra ngày **2026-11-25**: cache-miss input **$0,15/1M tokens** và output **$0,60/1M tokens** off-peak; peak tương ứng **$0,30/$1,20**. Cache-hit input rates thấp hơn; run báo 0 cache hits.
+
+Giá trên DeepInfra: input **$0.098/1M tokens** and output
+**$0.294/1M tokens**, Tham khảo ngày **01/12/2026** ở
+[DeepInfra pricing source](https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1017).
+
+| Giả định | Chi phí ước tính (Direct DeepSeek, off-peak) | Chi phí ước tính (DeepInfra) |
+|---|---:|---:|
+| Tất cả input cache miss | **$0,156647** | **$0,086128** |
+
+Phép tính DeepInfra:
+`382477 × 0.098 / 1,000,000 + 165459 × 0.294 / 1,000,000 = $0.086127692`.
+
+Đây là ước tính theo token và đơn giá nêu trên, không phải hóa đơn thực tế
+của run; provider/billing lịch sử chưa được xác minh.
+### 12.5. Evidence
+
+Evidence bundle gồm stage outputs, `metrics.json`, `report.md`, `run.log` và validation metadata tại `runs/evidence/dreci_repro_zhang_sample_deepseek/result/`.
+
+**Giới hạn:** input là Zhang 200 pairs (100 Intra/100 Inter), không phải Manifest test fold. Run lịch sử không được rerun trong review này; các metrics chỉ mô tả output được cung cấp.
