@@ -629,3 +629,36 @@ của run; provider/billing lịch sử chưa được xác minh.
 Evidence bundle gồm stage outputs, `metrics.json`, `report.md`, `run.log` và validation metadata tại `runs/evidence/dreci_repro_zhang_sample_deepseek/result/`.
 
 **Giới hạn:** input là Zhang 200 pairs (100 Intra/100 Inter), không phải Manifest test fold. Run lịch sử không được rerun trong review này; các metrics chỉ mô tả output được cung cấp.
+
+## 13. Thực chi — Benchmark `llm_subset` (W3-TV3-06, cập nhật 01/12/2026)
+
+### 13.1. Tổng hợp thực chi từ DeepInfra dashboard
+
+- **Nhà cung cấp / nguồn:** DeepInfra (`https://deepinfra.com/dash`, ảnh chụp dashboard ngày **30/11/2026**, khung `Last month`).
+- **Model duy nhất ghi nhận trên tài khoản:** `deepseek-ai/DeepSeek-V4.1-Flash-1017`.
+- **Đơn giá niêm yết (tra ngày 01/12/2026 tại `https://deepinfra.com/deepseek-ai/DeepSeek-V4.1-Flash-1017`):** Input `$0,098 / 1M tokens`, Output `$0,294 / 1M tokens` (chưa tính giảm giá prompt caching phía server).
+
+| Chỉ số trên DeepInfra dashboard (30/11/2026) | Giá trị |
+|---|---:|
+| Tổng số requests (`Total Requests`) | **86.320** (`86.32K`) |
+| Input tokens | **69,12M** |
+| Output tokens | **10,93M** |
+| Cached tokens (server-side prompt caching) | **30,96M** |
+| **Tổng thực chi (`Total Spending`)** | **$7,05** |
+| Trần ngân sách nhóm (chốt tại G1) | **$45,00** |
+| Mức sử dụng so với trần | **15,67%** (còn dư **$37,95**) |
+
+### 13.2. Phân bổ theo hệ thống (khớp 3 run card `runs/*_llm_subset.yaml`)
+
+| Hệ thống | Run card | Calls (run card) | Tokens vào | Tokens ra | Cận trên niêm yết (chưa cache) | Chi phí trong run card (USD) | Nguồn / Ghi chú |
+|---|---|---:|---:|---:|---:|---:|---|
+| Dr.ECI | `runs/dreci_llm_subset.yaml` | 48.220 | 36.680.000 | 7.700.000 | $5,86 | **$4,76** | Đo trực tiếp từ dashboard sau khi xong Dr.ECI (28/11) |
+| Vanilla LLM | `runs/vanilla_llm_subset.yaml` | 12.631 | 5.166.031 | 1.327.416 | $0,90 | **$0,50** | Phân bổ tỷ lệ từ phần còn lại `$2,29` của Vanilla + CoT |
+| CoT LLM | `runs/cot_llm_subset.yaml` | 19.702 | 27.197.722 | 1.892.681 | $3,22 | **$1,79** | Phân bổ tỷ lệ từ phần còn lại `$2,29` của Vanilla + CoT |
+| **Tổng 3 hệ thống (`llm_subset`)** | — | **80.553** | **69.043.753** (`~69,04M`) | **10.920.097** (`~10,92M`) | **$9,98** | **$7,05** | **Khớp tổng `$7,05` trên DeepInfra dashboard** |
+
+### 13.3. Ghi chú đối chiếu
+
+1. **Khớp tổng token và tổng chi:** Tổng token trong 3 run card (`69,04M` input / `10,92M` output) khớp sát số trên dashboard (`69,12M` / `10,93M`). Tổng chi thực tế **`$7,05`** thấp hơn cận trên niêm yết `$9,98` nhờ **30,96M cached tokens** được DeepInfra áp dụng giảm giá tự động phía server.
+2. **Phần đo được vs phần phân bổ:** DeepInfra chỉ hiển thị tổng chi theo tài khoản/ngày, không xuất hóa đơn tách riêng từng script. Mốc **`$4,76`** của Dr.ECI được ghi trực tiếp từ dashboard ngày 28/11 (trước khi chạy Vanilla và CoT ngày 29–30/11); phần còn lại **`$2,29`** (`$7,05 − $4,76`) của Vanilla + CoT được phân bổ theo tỷ trọng cận trên niêm yết (`$0,90` vs `$3,22` → `$0,50` và `$1,79`) để tổng 3 run card khớp đúng `$7,05`.
+3. **Chênh lệch số requests (`80.553` trong run card vs `86.320` trên dashboard):** Chênh ~5,77 nghìn requests gồm các lần retry lỗi/chạy thử và chạy Zhang 200 cặp (`870` calls, ước tính `$0,0861` ở mục 12.4). TV3 sẽ đối chiếu nốt phần chênh số calls của Vanilla (`12.631` vs `12.685`) và CoT (`19.702` vs `25.370`) cùng chi phí phát sinh thêm (nếu có) sau khi retry cục bộ các cặp `pred: null`.

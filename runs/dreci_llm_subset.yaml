@@ -1,8 +1,8 @@
 model: dreci
-setting: original
-data: llm_subset_fold1
+setting: manifest
+data: esc_v1.5
 
-upstream_commit: null
+upstream_commit: "d7ac76a9719740228e712bfe07aba04981d87e5b"
 repo_commit: null
 fold: 1
 seed: 42
@@ -10,9 +10,7 @@ hardware: null
 time:
   train_min: null
   infer_min: null
-params:
-  total: null
-  trainable: null
+params: null
 peak_vram_gb: null
 checkpoint: null
 log: null
@@ -23,8 +21,11 @@ llm:
   calls: 48220
   tokens_in: 36680000
   tokens_out: 7700000
-  cost_usd: 4.76
+  cost_usd: 4.76  # measured from DeepInfra dashboard after Dr.ECI run (2026-11-28); includes server-side prompt caching
 
 notes: |
-    The total runtime was not recorded, so I will enter "null." However, an approximation can be obtained by calculating total_pair × 12 (seconds).
-    All figures in "llm:" are approximate, as they are derived from the Deepinfra dashboard.
+  Benchmark run on manifest v1.0 llm_subset (test fold 1, 52 docs, 12,685 pairs).
+  Total runtime was not recorded (infer_min: null); rough estimate ~12s/pair.
+  Token/call counts and $4.76 spend are taken from the DeepInfra dashboard snapshot after Dr.ECI completed (2026-11-28).
+  Actual spend ($4.76) is lower than the uncached list-price upper bound ($5.86 at $0.098/$0.294 per 1M tokens) due to DeepInfra server-side prompt caching (30.96M cached tokens across all runs).
+  TODO(TV3): record exact repo_commit, Explorer processed / Choose selected-rejected / Reasoner completed / post-retry failure counts, and log reference.

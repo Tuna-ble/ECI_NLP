@@ -1,8 +1,8 @@
-model: cot_2_call
-setting: original
-data: llm_subset_fold1
+model: cot_llm
+setting: manifest
+data: esc_v1.5
 
-upstream_commit: null
+upstream_commit: "d7ac76a9719740228e712bfe07aba04981d87e5b"
 repo_commit: null
 fold: 1
 seed: 42
@@ -10,9 +10,7 @@ hardware: null
 time:
   train_min: null
   infer_min: null
-params:
-  total: null
-  trainable: null
+params: null
 peak_vram_gb: null
 checkpoint: null
 log: null
@@ -23,7 +21,10 @@ llm:
   calls: 19702
   tokens_in: 27197722
   tokens_out: 1892681
-  cost_usd: null
+  cost_usd: 1.79  # allocated estimate from combined Vanilla+CoT DeepInfra spend ($2.29 = $7.05 total - $4.76 Dr.ECI)
 
 notes: |
-    The total runtime was not recorded, so I will enter "null."
+  Benchmark run on manifest v1.0 llm_subset (test fold 1, 52 docs, 12,685 pairs; two-call one-shot CoT).
+  Total runtime was not recorded (infer_min: null).
+  DeepInfra dashboard (2026-11-30) reports $7.05 total spend across all runs (69.12M input, 10.93M output, 30.96M cached tokens, 86.32K requests). After subtracting Dr.ECI ($4.76 recorded 2026-11-28), remaining combined spend for Vanilla + CoT is $2.29; $1.79 is proportionally allocated by uncached list-price weight ($3.22 vs $0.90 at $0.098/$0.294 per 1M tokens). Per-method invoice is not separated by DeepInfra.
+  TODO(TV3): resolve 4 pred: null rows (1_13ecbplus lines 1462, 1464, 1466, 1468) from cache/retry, clarify 19,702 vs 25,370 expected calls (cache hits / batch logs), record actual prompt version (with or without event markers) and repo_commit.
