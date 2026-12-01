@@ -127,7 +127,17 @@ missing_mask = df["predicted_label"].isna()
 missing_count = int(missing_mask.sum())
 missing_ids = df.loc[missing_mask, ["item_id", "type"]].copy()
 
-# Preserve previous policy: missing predictions are treated as negative (0), but report them explicitly.
+# Preserve previous policy: only Choose-rejected pairs are treated as negative (0);
+# missing predictions for selected or failed pairs raise an error listing retry IDs.
+import importlib.util as _importlib_util
+
+_merge_spec = _importlib_util.spec_from_file_location(
+    "dreci_merge_reasoner",
+    Path(__file__).resolve().parent / "merge_reasoner.py",
+)
+_merge_mod = _importlib_util.module_from_spec(_merge_spec)
+_merge_spec.loader.exec_module(_merge_mod)
+
 stage_status_path = Path(args.stage_status)
 stage_status_rows = load_jsonl(stage_status_path)
 status_by_id = {
@@ -135,25 +145,14 @@ status_by_id = {
     for row in stage_status_rows
     if row.get("pair_id")
 }
+pred_by_id = dict(zip(pred_df["item_id"], pred_df["predicted_label"]))
+resolved_preds, choose_rejected_ids = _merge_mod.reconcile_stage_predictions(
+    df["item_id"].tolist(),
+    pred_by_id,
+    status_by_id,
+)
 
-missing_ids_all = df.loc[missing_mask, "item_id"].tolist()
-retry_ids = []
-choose_rejected_ids = []
-
-for item_id in missing_ids_all:
-    status = status_by_id.get(item_id, {})
-    if status.get("status") == "CHOOSE_REJECTED":
-        choose_rejected_ids.append(item_id)
-    else:
-        retry_ids.append(item_id)
-
-if retry_ids:
-    raise ValueError(
-        "Missing/failed predictions for selected or unclassified IDs; "
-        "retry required: " + ", ".join(sorted(retry_ids))
-    )
-
-df["predicted_label"] = df["predicted_label"].fillna(0).astype(int)
+df["predicted_label"] = df["item_id"].map(resolved_preds).astype(int)
 eval_df = df.copy()
 y_true = eval_df["true_label"]
 y_pred = eval_df["predicted_label"]

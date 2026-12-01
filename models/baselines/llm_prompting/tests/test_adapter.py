@@ -10,10 +10,12 @@ class BaselineAdapterTests(unittest.TestCase):
                 "words": ["A", "caused", "B"], "events": [[0], [2]], "bi_causal_label": 1,
                 "pair_type": "intra"}
         out = build_prompt_records([pair], templates)
+        expected_vanilla_ctx = vanilla.mark_event_context(pair["words"], pair["events"])
+        expected_cot_ctx = cot.mark_event_context(pair["words"], pair["events"])
         self.assertEqual(out["vanilla"][0]["source"], "A")
         self.assertEqual(out["cot"][0]["target"], "B")
-        self.assertEqual(out["vanilla"][0]["prompt"], "Question: A causes B?")
-        self.assertEqual(out["cot"][0]["prompt"], "Think: A -> B")
+        self.assertEqual(out["vanilla"][0]["prompt"], vanilla.build_prompt(expected_vanilla_ctx, "A", "B"))
+        self.assertEqual(out["cot"][0]["prompt"], cot.build_reasoning_prompt(expected_cot_ctx, "A", "B"))
         self.assertEqual(out["vanilla"][0]["pair_id"], out["cot"][0]["pair_id"])
 
     def test_missing_event_span_rejected(self):

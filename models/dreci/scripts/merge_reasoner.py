@@ -97,11 +97,48 @@ def process_item(item):
     return result
 
 
+def find_reasoner_files(data_dir):
+    """Return reasoner_ds.jsonl files under data_dir, skipping archived previous_outputs_* dirs."""
+    return sorted(
+        path
+        for path in Path(data_dir).rglob("reasoner_ds.jsonl")
+        if not any(part.startswith("previous_outputs_") for part in path.parts)
+    )
+
+
+def reconcile_stage_predictions(gt_ids, pred_by_id, stage_status_by_id):
+    """Reconcile Reasoner predictions with per-pair stage status.
+
+    Pairs legitimately rejected by Choose (status == 'CHOOSE_REJECTED') receive
+    prediction 0. Any missing pair that was selected, unparsed, or has no status
+    raises ValueError listing the IDs that require retry.
+    """
+    resolved = {}
+    choose_rejected_ids = []
+    retry_ids = []
+    for item_id in gt_ids:
+        if item_id in pred_by_id:
+            resolved[item_id] = int(pred_by_id[item_id])
+            continue
+        status = (stage_status_by_id.get(item_id) or {}).get("status")
+        if status == "CHOOSE_REJECTED":
+            resolved[item_id] = 0
+            choose_rejected_ids.append(item_id)
+        else:
+            retry_ids.append(item_id)
+    if retry_ids:
+        raise ValueError(
+            "Missing/failed predictions for selected or unclassified IDs; "
+            "retry required: " + ", ".join(sorted(retry_ids))
+        )
+    return resolved, choose_rejected_ids
+
+
 def main():
     args = parse_args()
     data_dir = Path(args.input_dir)
     output_dir = Path(args.output_dir)
-    input_files = sorted(path for path in data_dir.rglob("reasoner_ds.jsonl") if "previous_outputs_" not in path.parts)
+    input_files = find_reasoner_files(data_dir)
     if not input_files:
         print(f"No reasoner_ds.jsonl files found in {data_dir}")
         return

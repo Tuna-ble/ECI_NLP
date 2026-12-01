@@ -82,7 +82,7 @@ def write_report(run_dir, logs, elapsed, status, sample_start, sample_end):
     (run_dir / "metrics.json").write_text(
         json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-    for _, _, filename in STEPS:
+    for filename in [name for _, _, name in STEPS] + ["stage_status.jsonl", "explorer_failures.jsonl"]:
         src = OUTPUT / filename
         if src.exists():
             shutil.copy2(src, run_dir / filename)
@@ -261,9 +261,6 @@ def main():
         initial_archive.mkdir(parents=True, exist_ok=False)
         for old_file in old_files:
             shutil.move(str(old_file), str(initial_archive / old_file.name))
-        initial_archive.mkdir(parents=True, exist_ok=False)
-        for old_file in old_files:
-            shutil.move(str(old_file), str(initial_archive / old_file.name))
 
     print("Dr.ECI pipeline · range {}-{} · batch size {}".format(sample_start, sample_end, batch_size))
     print("Cooldown giữa các API stages: {} giây".format(API_COOLDOWN_SECONDS))
@@ -345,7 +342,7 @@ def main():
         print("[BATCH REPORT]", run_dir / "report.html")
 
         # Clear fixed-name outputs so a failed next batch cannot reuse this batch's files.
-        for _, _, filename in STEPS:
+        for filename in [name for _, _, name in STEPS] + ["stage_status.jsonl", "explorer_failures.jsonl"]:
             output_path = OUTPUT / filename
             if output_path.exists():
                 output_path.unlink()

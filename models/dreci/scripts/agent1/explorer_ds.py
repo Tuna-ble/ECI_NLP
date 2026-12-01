@@ -7,6 +7,8 @@ import requests
 from pathlib import Path
 import importlib.util
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 PAIR_IDENTITY_PATH = (
     Path(__file__).resolve().parents[1]
