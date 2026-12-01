@@ -16,7 +16,10 @@ Usage (DiffusECI env, from the repo root):
   ESC_DIR=.../annotated_data/v0.9 python models/diffusECI/scripts/predict_pairs.py \
       --ckpt <run>/experiments/.../fold_0/epoch=4-hp_metric=0.61.ckpt --split test \
       --out <run>/predictions/test.jsonl
+  # setting manifest (checkpoint trained through adapters/from_manifest.py): no ESC_DIR needed
+  python models/diffusECI/scripts/predict_pairs.py --manifest data/manifest --fold 3 --ckpt ... --out ...
 Writes <out> (one JSON line per example) and <out>.summary.json (P/R/F1 overall / intra / inter).
+Convert <out> to the prediction contract (docs/contracts.md section 4) with adapters/to_predictions.py.
 """
 import argparse
 import hashlib
@@ -41,8 +44,14 @@ def parse_args():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--ckpt', required=True, help='checkpoint saved by main.py (weights-only is enough)')
     ap.add_argument('--split', choices=['test', 'dev'], default='test',
-                    help='test = topics 37/41; dev = KFold dev docs of --fold')
-    ap.add_argument('--fold', type=int, default=0, help='upstream fold index (0 = "fold 1" in the plan)')
+                    help='test = topics 37/41; dev = KFold dev docs of --fold '
+                         '(with --manifest: test = fold test_docs, dev = dev_topics)')
+    ap.add_argument('--fold', type=int, default=0,
+                    help='upstream fold index (0 = "fold 1" in the plan); with --manifest: manifest fold 1..5')
+    ap.add_argument('--no-diffusion', action='store_true',
+                    help='checkpoint of the RoBERTa baseline (BASELINE=roberta): predict without diffusion')
+    ap.add_argument('--manifest', default=None,
+                    help='manifest folder: rebuild documents and splits with adapters/from_manifest.py')
     ap.add_argument('--out', required=True, help='output .jsonl')
     ap.add_argument('--batch-size', type=int, default=8)
     ap.add_argument('--seed', type=int, default=1741,
@@ -89,7 +98,7 @@ def build_examples(dm, docs):
             s1, s2 = int(ev1['sent_id']), int(ev2['sent_id'])
             meta.append({
                 'doc_id': doc['doc_id'],
-                'e1': eid1, 'e2': eid2,                 # XML m_id, direction as upstream builds it
+                'e1': eid1, 'e2': eid2,                 # XML m_id (manifest: event_id), direction as built
                 'e1_mention': ev1['mention'], 'e2_mention': ev2['mention'],
                 'pair_type': 'intra' if s1 == s2 else 'inter',
                 'sent_dist': abs(s2 - s1),
@@ -102,8 +111,8 @@ def build_examples(dm, docs):
 def main():
     args = parse_args()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
-    if not os.environ.get('ESC_DIR'):
-        sys.exit('set ESC_DIR to .../EventStoryLine/annotated_data/<v0.9|v1.5>')
+    if not args.manifest and not os.environ.get('ESC_DIR'):
+        sys.exit('set ESC_DIR to .../EventStoryLine/annotated_data/<v0.9|v1.5>, or pass --manifest')
     os.environ.setdefault('DIFFUSECI_SKIP_TRANKIT', '1')  # same default as run_fold.sh (CHANGES.md P1)
 
     import torch
@@ -124,6 +133,10 @@ def main():
     params.batch_size = args.batch_size
     if params.data_name != 'ESL':
         sys.exit(f'only ESL is supported, checkpoint has {params.data_name}')
+    if args.no_diffusion:   # same patch as training: use_diff = False (models/baselines/roberta_pair)
+        sys.path.insert(0, str(HERE.parents[1] / 'baselines' / 'roberta_pair'))
+        from no_diffusion import install
+        install()   # patches DiffusIEModel in place
     model = DiffusIEModel(params)
     model.load_state_dict(ckpt['state_dict'])
     ckpt_epoch = ckpt.get('epoch')
@@ -133,15 +146,21 @@ def main():
     log.info('model on %s, use_diff=%s, intra=%s, inter=%s, ckpt epoch=%s',
              device, model.use_diff, params.intra, params.inter, ckpt_epoch)
 
-    # Same split as main.py: seed_everything(1741) then load() shuffles the non-test docs once.
-    seed_everything(1741, workers=True)
-    random.seed(1741)
-    folds = load(dataset='ESL', intra=params.intra, inter=params.inter)
-    if args.split == 'test':
-        docs = folds['test']
+    if args.manifest:
+        # Same documents / pairs / split as the training run through adapters/from_manifest.py.
+        sys.path.insert(0, str(HERE.parent / 'adapters'))
+        from from_manifest import load_manifest
+        folds, info = load_manifest(args.manifest, args.fold, intra=params.intra, inter=params.inter)
+        log.info('manifest %s v%s (%s), fold %d', args.manifest, info['version'], info['dataset'], args.fold)
+        split_key = '0'
     else:
-        docs = folds[str(args.fold)]['dev']
-    dev_md5 = hashlib.md5(','.join(sorted(d['doc_id'] for d in folds[str(args.fold)]['dev']))
+        # Same split as main.py: seed_everything(1741) then load() shuffles the non-test docs once.
+        seed_everything(1741, workers=True)
+        random.seed(1741)
+        folds = load(dataset='ESL', intra=params.intra, inter=params.inter)
+        split_key = str(args.fold)
+    docs = folds['test'] if args.split == 'test' else folds[split_key]['dev']
+    dev_md5 = hashlib.md5(','.join(sorted(d['doc_id'] for d in folds[split_key]['dev']))
                           .encode()).hexdigest()[:10]
     log.info('fold %d dev_md5 %s (must match the training log)', args.fold, dev_md5)
     if args.limit_docs:
@@ -182,7 +201,7 @@ def main():
             gold = 1 if dm.label_map[m['relation']][0] == CAUSAL else 0
             pred = 1 if label_idx == CAUSAL else 0
             row = dict(m, gold=gold, pred=pred, score=round(score, 6),
-                       model='diffusECI', fold=args.fold, split=args.split)
+                       model='roberta_base' if args.no_diffusion else 'diffusECI', fold=args.fold, split=args.split)
             f.write(json.dumps(row, ensure_ascii=False) + '\n')
             gold_all.append(gold)
             pred_all.append(pred)
@@ -191,7 +210,7 @@ def main():
 
     summary = {
         'ckpt': str(args.ckpt), 'ckpt_epoch': ckpt_epoch, 'split': args.split, 'fold': args.fold,
-        'esc_dir': os.environ['ESC_DIR'], 'dev_md5': dev_md5, 'seed': args.seed,
+        'esc_dir': os.environ.get('ESC_DIR'), 'manifest': args.manifest, 'dev_md5': dev_md5, 'seed': args.seed,
         'limit_docs': args.limit_docs, 'n_docs': len(docs), 'n_examples': len(examples),
         'device': torch.cuda.get_device_name(0) if device.type == 'cuda' else 'cpu',
         'infer_min': round(infer_min, 2), 'total_min': round((time.time() - t0) / 60, 2),

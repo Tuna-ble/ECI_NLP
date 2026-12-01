@@ -1,0 +1,8 @@
+Dataset: ESL (Intra: True, Inter: True) 
+Random_state: 1741
+Hyperparams: 
+ Namespace(data_name='ESL', inter=True, intra=True, batch_size=16, label_max_len=16, model_name='roberta-base', block_type='in-context', diff_depth=2, use_diffusion=False, diff_lr=5e-05, encoder_lr=3e-06, head_lr=5e-05, diffusion_train_step=1000, diffusion_inference_step=100, num_epochs=30, encoder_warm_up=5, gradient_accumulation_steps=1, config_file='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/config.ini', output_dir='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold5_intra_inter_fold5/experiments', hf_cache='/tmp/hf_cache', cache='/tmp/cache/diffusECI/manifest1.0_fold5_roberta-base_splitP3', devices=[0], tuning=False, training=True, testing=True, load_checkpoint=None, datasets='ESL', seed=1741, n_fold=1, num_labels=2)
+F1: 0.3321463256717384  
+P: 0.25961538461538464 
+R: 0.4609164420485175 
+-------------------- 

@@ -24,7 +24,7 @@ analysis/  demo/  report/
 - Code trong `common/`, `data/scripts/`, `eval/` chỉ cần Python ≥ 3.7, không cần cài thêm gì.
 - `analysis/`, `demo/`: Python 3.10, `pip install -r requirements-common.txt`.
 - Mỗi mô hình có môi trường riêng, xem `models/<m>/SETUP.md`.
-- Bí mật: copy `.env.example` thành `.env` rồi điền `DEEPSEEK_API_KEY`, `ECI_DRIVE_DIR`. Không commit `.env`.
+- Cấu hình LLM: copy `.env.example` thành `.env`, rồi điền `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL_NAME` và `ECI_DRIVE_DIR` phù hợp provider/model. Không commit `.env`.
 
 ## Chạy nhanh
 

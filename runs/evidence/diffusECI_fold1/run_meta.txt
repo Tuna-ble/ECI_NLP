@@ -1,0 +1,42 @@
+=== session 1 ===
+mode: intra_inter
+data: manifest1.0_fold1 (/tmp/ECI_NLP/data/manifest)
+model: roberta-base
+n_fold: 1
+repo_commit: c1a88815e45bea08d55fa705202fbf5bace45ec4
+start: 2026-11-23T13:36:43+00:00
+hp: --num_epochs 30 --encoder_warm_up 5 --block_type in-context --diff_depth 2 --diff_lr 5e-5 --encoder_lr 3e-6 --head_lr 5e-5 --diffusion_train_step 1000 --diffusion_inference_step 100
+extra_args: --batch_size 16 --gradient_accumulation_steps 1
+cuda_visible_devices: 0
+Tesla T4, 15360 MiB, 580.178.04
+time_budget_min: 600
+end: 2026-11-23T23:16:08+00:00
+exit_status: 3
+wall_time_min: 579
+peak_vram_mib: 7991
+peak_ram_mib: 8579
+checkpoints:
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=17-hp_metric=0.38.ckpt 674219273 bytes
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt 1847982215 bytes
+disk_free: 15G of 20G
+=== session 2 ===
+mode: intra_inter
+data: manifest1.0_fold1 (/tmp/ECI_NLP/data/manifest)
+model: roberta-base
+n_fold: 1
+repo_commit: fdd67784a824f970195508095ee8f8b0a36c36ca
+start: 2026-11-24T02:57:29+00:00
+hp: --num_epochs 30 --encoder_warm_up 5 --block_type in-context --diff_depth 2 --diff_lr 5e-5 --encoder_lr 3e-6 --head_lr 5e-5 --diffusion_train_step 1000 --diffusion_inference_step 100
+extra_args: --batch_size 16 --gradient_accumulation_steps 1
+cuda_visible_devices: 0
+Tesla T4, 15360 MiB, 580.178.04
+time_budget_min: 600
+end: 2026-11-24T05:35:42+00:00
+exit_status: 0
+wall_time_min: 158
+peak_vram_mib: 8539
+peak_ram_mib: 12967
+checkpoints:
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt 1847984903 bytes
+  /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=17-hp_metric=0.38.ckpt 674219273 bytes
+disk_free: 15G of 20G

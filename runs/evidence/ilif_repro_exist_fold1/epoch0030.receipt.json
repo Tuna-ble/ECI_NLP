@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "folder_id": "1hFPu8BjfYZRMbPmTC2ssRL2MjsNdqn0A",
+  "epoch": 30,
+  "snapshot": {
+    "id": "14pUdYkIZRbXEC-DfPFLg0F9mpAm7X66L",
+    "sha256": "0467f4e00783bd78fb27a1043495d9c3035a5f56e62dbd40307234f5f601ce3c",
+    "md5Checksum": "f222414ea8ea0a98976ad92780f1a14e",
+    "size": "1884723200"
+  },
+  "run_card": {
+    "model": "ilif",
+    "setting": "original",
+    "data": "esc_v0.9",
+    "upstream_commit": "d89b0267051183da52d59ac5bb8d2b3fa775c8eb",
+    "fold": 1,
+    "seed": 209,
+    "epochs": 30,
+    "completed_epoch": 30,
+    "time": {
+      "train_min": 74.79332623228336,
+      "infer_min": 12.61213846778333,
+      "dev_min": 10.636335820350007
+    },
+    "sessions": [
+      {
+        "started_at": "2026-11-26T14:31:06.924802+00:00",
+        "resume": false,
+        "repo_commit": "5b26b1fa4fd414132040a6f1644261d202c25fce"
+      },
+      {
+        "started_at": "2026-11-26T14:41:54.762355+00:00",
+        "resume": true,
+        "repo_commit": "5b26b1fa4fd414132040a6f1644261d202c25fce"
+      }
+    ],
+    "llm": null,
+    "notes": "Author exist/ binary training, KFold over documents, best by upstream direction-sensitive dev F1 (ties latest). Test inference time is cumulative across all evaluated epochs. Raw IDs/node indices belong to pickle, not the W3 manifest prediction contract. Resume starts at the next durable epoch; interrupted partial epochs are replayed. Folds >1 run in isolation have different RNG state from sequential upstream CV.",
+    "data_variant": "exist",
+    "status": "completed",
+    "log": "/kaggle/working/ilif_exist_runs/session-rrij5m57/run.log",
+    "hardware": {
+      "gpu": "Tesla T4",
+      "platform": "Linux-6.18.55+-x86_64-with-debian-trixie-sid",
+      "ram_gb": 31.346599578857422
+    },
+    "environment": {
+      "python": "3.7.16",
+      "torch": "1.13.1+cu117",
+      "pyg": "2.1.0",
+      "cuda": "11.7"
+    },
+    "repo_commit": "5b26b1fa4fd414132040a6f1644261d202c25fce",
+    "hyperparameters": {
+      "dataset_type": "EventStoryLine",
+      "model_type": "bert",
+      "inter_or_intra": "intra_and_inter",
+      "k_fold": 5,
+      "disable_cuda": false,
+      "use_cache": true,
+      "in_channels": {
+        "event": 768
+      },
+      "metadata": [
+        [
+          "event"
+        ],
+        [
+          [
+            "event",
+            "intra",
+            "event"
+          ],
+          [
+            "event",
+            "inter",
+            "event"
+          ]
+        ]
+      ],
+      "beta_inter": 0.7,
+      "beta_intra": 0.3,
+      "model_name": "bert-base-uncased",
+      "mlp_size": 2304,
+      "mlp_drop": 0.4,
+      "n_last": 768,
+      "threshold": 2,
+      "w": 0.6,
+      "gamma": 2.0,
+      "no_of_classes": 2,
+      "loss_type": "focal",
+      "max_iteration": 9,
+      "min_iteration": 2,
+      "num_heads": 4,
+      "seed": 209,
+      "batch_size": 1,
+      "epoch": 30,
+      "t_lr": 2e-05,
+      "lr": 0.0001,
+      "gradient_accumulation_steps": 1,
+      "weight_decay": 0.01,
+      "rate": 0.0,
+      "adam_epsilon": 1e-08,
+      "max_grad_norm": 1.0,
+      "warm_up_ratio": 0.1,
+      "class_weight": 0.75,
+      "logging_steps": 50,
+      "valid_epoch": 1,
+      "test_epoch": 1,
+      "log": ""
+    },
+    "data_sha256": {
+      "train": "728c00c43f74c34a95883984c02e7a78d553be5186f9e83df8c954ed71a18999",
+      "dev": "c128c11485793ba8095d1cf2b56abb665cb57c7cc60c0a0305b1672940eb057f"
+    },
+    "source_sha256": {
+      "models/ilif/upstream/data/__init__.py": "bf3bee192acc8c845ed64ae956aab88f4c91b04197c43382b87f477ad1ad7883",
+      "models/ilif/upstream/data/process_esc_csr.py": "4cc1a3a64a6a90deba431ddce3918cb2e42dcbc6c8af6176da8d036f065da2a2",
+      "models/ilif/upstream/features_pkl_process/process.py": "b7a9e1aefa01b3bf86b1422aa2683035a1f07fa957b9f37defa1ad7d53997561",
+      "models/ilif/upstream/features_pkl_process/process_event.py": "78d16a291a53372e7d24e293541638dc2ca7bff9814651e917745b28f7d4a86a",
+      "models/ilif/upstream/main.py": "f71198d1642eebcdb67ced9831dd33dafee26a8f0b5d7a0f0055e127aee1d7e2",
+      "models/ilif/upstream/model/CGE.py": "fdede4ed80343cbde1bc84e409037ab7c5458f992bfd42e9e86c056b36b94072",
+      "models/ilif/upstream/model/__init__.py": "4e8174bf7ec353ef201a4e6a14f2cf3672030fefdd9ad0943de40888d4c4e31e",
+      "models/ilif/upstream/model/model.py": "ea1a8f6d280cdc8311fdf09971de79cc094658b40b8a6dd000cbea9324d41198",
+      "models/ilif/upstream/parameter.py": "7ba9df9b4d5122e8664e4596b517423bb608d5f684a2a4151b1a79de81fe6f5a",
+      "models/ilif/upstream/utils.py": "e46bb6f4dc0f4006ee09d04d1cda8d4a4972567808548002976293395d651165",
+      "models/ilif/scripts/run_reproduce.py": "1859520681df1b49dc15da93c3a40cddc9a29ab0aee12bd34cd341750149b7f7",
+      "models/ilif/adapters/merge_labels.py": "9a7a7bf417a83875747bcc7a2a83f49fc149b39933bbdabf9188fe07e8abd08c"
+    },
+    "params": {
+      "total": 115391234,
+      "trainable": 115391234
+    },
+    "best_dev_f1": 0.47472150814053127,
+    "best_epoch": 23,
+    "best_checkpoint": "/kaggle/working/ilif_exist_runs/session-rrij5m57/best_epoch23.pt",
+    "checkpoint": "/kaggle/working/ilif_exist_runs/session-rrij5m57/last.pt",
+    "peak_vram_gb": 7.891380786895752,
+    "checkpoint_storage": "local staging; resume authority is verified Drive API receipt",
+    "durable_epoch": 29,
+    "durable_receipt": "1FE6OyFyPWg6QAmSuH68_dxEQGC0tpUWl"
+  },
+  "metrics_best": {
+    "epoch": 23,
+    "test": {
+      "intra": {
+        "pairs": 1553,
+        "existence": {
+          "tp": 176,
+          "fp": 32,
+          "fn": 99,
+          "precision": 0.8461538461538461,
+          "recall": 0.64,
+          "f1": 0.7287784679089027
+        },
+        "upstream_direction_sensitive": {
+          "tp": 176,
+          "fp": 32,
+          "fn": 99,
+          "precision": 0.8461538461538461,
+          "recall": 0.64,
+          "f1": 0.7287784679089027
+        }
+      },
+      "inter": {
+        "pairs": 8766,
+        "existence": {
+          "tp": 328,
+          "fp": 315,
+          "fn": 247,
+          "precision": 0.5101088646967341,
+          "recall": 0.5704347826086956,
+          "f1": 0.5385878489326765
+        },
+        "upstream_direction_sensitive": {
+          "tp": 328,
+          "fp": 315,
+          "fn": 247,
+          "precision": 0.5101088646967341,
+          "recall": 0.5704347826086956,
+          "f1": 0.5385878489326765
+        }
+      },
+      "all": {
+        "pairs": 10319,
+        "existence": {
+          "tp": 504,
+          "fp": 347,
+          "fn": 346,
+          "precision": 0.5922444183313749,
+          "recall": 0.5929411764705882,
+          "f1": 0.5925925925925926
+        },
+        "upstream_direction_sensitive": {
+          "tp": 504,
+          "fp": 347,
+          "fn": 346,
+          "precision": 0.5922444183313749,
+          "recall": 0.5929411764705882,
+          "f1": 0.5925925925925926
+        }
+      }
+    },
+    "upstream_dev": {
+      "p": 0.4453376205787781,
+      "r": 0.5082568807339449,
+      "f1": 0.47472150814053127
+    },
+    "upstream_test": {
+      "p": 0.5922444183313749,
+      "r": 0.5929411764705882,
+      "f1": 0.5925925925925927
+    }
+  },
+  "created_at": "2026-11-26T16:41:55.595633+00:00"
+}

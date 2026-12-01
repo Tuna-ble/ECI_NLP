@@ -1,0 +1,22 @@
+=== session 1 ===
+mode: intra_inter
+data: manifest1.0_fold5 (/tmp/ECI_NLP/data/manifest)
+model: roberta-base
+n_fold: 1
+repo_commit: 8ae637917fe5839094b312726d7bc729ec1ad3af
+start: 2026-11-25T16:39:26+00:00
+hp: --num_epochs 30 --encoder_warm_up 5 --block_type in-context --diff_depth 2 --diff_lr 5e-5 --encoder_lr 3e-6 --head_lr 5e-5 --diffusion_train_step 1000 --diffusion_inference_step 100
+extra_args: --batch_size 16 --gradient_accumulation_steps 1
+cuda_visible_devices: all
+Tesla T4, 15360 MiB, 580.178.04
+Tesla T4, 15360 MiB, 580.178.04
+time_budget_min: 600
+end: 2026-11-26T00:43:16+00:00
+exit_status: 0
+wall_time_min: 483
+peak_vram_mib: 7871
+peak_ram_mib: 6365
+checkpoints:
+  /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt 1676288079 bytes
+  /kaggle/working/ECI_NLP/diffusECI/runs/roberta_manifest1.0_fold5_intra_inter_fold5/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/epoch=13-hp_metric=0.42.ckpt 674219337 bytes
+disk_free: 13G of 20G

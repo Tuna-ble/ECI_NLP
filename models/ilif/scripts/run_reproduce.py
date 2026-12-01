@@ -16,7 +16,7 @@ from urllib.request import Request, urlopen
 from urllib.parse import urlparse
 
 from models.ilif.adapters.merge_labels import evaluate
-from models.ilif.scripts.prepare_data import HASHES, COMMIT
+from models.ilif.scripts.prepare_data import COMMIT, variant_hashes
 
 
 def atomic_json(path, value):
@@ -91,8 +91,20 @@ def raw_rows(features, captured, fold, epoch):
     return rows
 
 
+def upstream_arguments(epochs, seed, cache_path, variant='default'):
+    arguments = ['main.py', '--epoch', str(epochs), '--seed', str(seed),
+                 '--cache_path', str(Path(cache_path).resolve()), '--beta_intra', '0.3', '--beta_inter', '0.7']
+    if variant == 'exist':
+        arguments.extend(['--no_of_classes', '2'])
+    elif variant != 'default':
+        raise ValueError('Unknown data variant')
+    return arguments
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--data-variant', choices=('default', 'exist'), default='default')
+    parser.add_argument('--default-cache-path', type=Path, help='Required for exist preflight')
     parser.add_argument('--fold', type=int, choices=range(1, 6), default=1)
     parser.add_argument('--seed', type=int, default=209)
     parser.add_argument('--epochs', type=int, default=30)
@@ -104,6 +116,8 @@ def main():
     cli = parser.parse_args()
     if cli.epochs < 1 or (cli.stop_after_epoch is not None and not 1 <= cli.stop_after_epoch <= cli.epochs):
         parser.error('Invalid epoch limit')
+    if cli.data_variant == 'exist' and (cli.seed != 209 or cli.default_cache_path is None):
+        parser.error('exist requires seed 209 and --default-cache-path')
     output = cli.output_dir.resolve()
     if not os.environ.get('ECI_DRIVE_DIR'):
         parser.error('Set ECI_DRIVE_DIR')
@@ -132,6 +146,8 @@ def main():
               'Raw IDs/node indices belong to pickle, not the W3 manifest prediction contract. '
               'Resume starts at the next durable epoch; interrupted partial epochs are replayed. '
               'Folds >1 run in isolation have different RNG state from sequential upstream CV.')
+    if cli.data_variant == 'exist':
+        card.update(data_variant='exist', notes=card['notes'].replace('Original three-class training', 'Author exist/ binary training'))
     card.update(status='running', log=str(output / 'run.log'))
     card.pop('error', None)
     session = dict(started_at=datetime.now(timezone.utc).isoformat(), resume=cli.resume)
@@ -165,16 +181,20 @@ def main():
                  for split in ('train', 'dev')}
         hashes = {split: hashlib.sha256(path.read_bytes()).hexdigest() for split, path in paths.items()}
         for split, path in paths.items():
-            if hashes[split] != HASHES[path.name]:
-                raise ValueError('Expected pinned default three-class author pickle: ' + str(path))
+            if hashes[split] != variant_hashes(cli.data_variant)[path.name]:
+                raise ValueError('Expected pinned author variant pickle: ' + str(path))
         upstream = Path(__file__).resolve().parents[1] / 'upstream'
         sys.path.insert(0, str(upstream))
         spec = importlib.util.spec_from_file_location('ilif_upstream', str(upstream / 'main.py'))
         original = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(original)
         setattr(sys.modules['__main__'], 'ESC_features', original.ESC_features)
-        sys.argv = ['main.py', '--epoch', str(cli.epochs), '--seed', str(cli.seed),
-                    '--cache_path', str(cli.cache_path.resolve()), '--beta_intra', '0.3', '--beta_inter', '0.7']
+        sys.argv = upstream_arguments(cli.epochs, cli.seed, cli.cache_path, cli.data_variant)
+        if cli.data_variant == 'exist':
+            from models.ilif.scripts.audit_reproduce_exist import audit
+            preflight = audit(cli.default_cache_path, cli.cache_path,
+                              root / 'runs/evidence/ilif_repro_fold1/split_documents.json', fold=cli.fold)
+            atomic_json(output / 'preflight.json', preflight)
         args = original.parse_args()
         args.device = torch.device('cuda')
         original.printlog = lambda message, printout=True: logging.info(message)

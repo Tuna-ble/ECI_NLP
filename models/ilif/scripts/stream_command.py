@@ -10,10 +10,12 @@ import sys
 import time
 
 
-def run_logged(command, log_path, label, cwd=None, heartbeat_seconds=30, env_overrides=None):
+def run_logged(command, log_path, label, cwd=None, heartbeat_seconds=30, env_overrides=None, timeout_seconds=None):
     """Run a command, preserving partial lines and tqdm carriage returns."""
     if heartbeat_seconds <= 0:
         raise ValueError("heartbeat_seconds must be positive")
+    if timeout_seconds is not None and timeout_seconds <= 0:
+        raise ValueError('timeout_seconds must be positive')
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     started = time.monotonic()
@@ -38,7 +40,11 @@ def run_logged(command, log_path, label, cwd=None, heartbeat_seconds=30, env_ove
                 selector.register(process.stdout, selectors.EVENT_READ)
                 next_heartbeat = started + heartbeat_seconds
                 while selector.get_map():
-                    events = selector.select(timeout=max(0, next_heartbeat - time.monotonic()))
+                    remaining = None if timeout_seconds is None else started + timeout_seconds - time.monotonic()
+                    if remaining is not None and remaining <= 0:
+                        raise TimeoutError(label + ': fold exceeded the time limit; stop and report to TV4')
+                    wait = max(0, next_heartbeat - time.monotonic())
+                    events = selector.select(timeout=wait if remaining is None else min(wait, remaining))
                     for key, _ in events:
                         chunk = os.read(key.fileobj.fileno(), 8192)
                         if chunk:
@@ -53,7 +59,10 @@ def run_logged(command, log_path, label, cwd=None, heartbeat_seconds=30, env_ove
             # A process can close stdout before exiting; retain heartbeat and interrupt handling.
             while process.poll() is None:
                 try:
-                    process.wait(timeout=heartbeat_seconds)
+                    remaining = None if timeout_seconds is None else started + timeout_seconds - time.monotonic()
+                    if remaining is not None and remaining <= 0:
+                        raise TimeoutError(label + ': fold exceeded the time limit; stop and report to TV4')
+                    process.wait(timeout=heartbeat_seconds if remaining is None else min(heartbeat_seconds, remaining))
                 except subprocess.TimeoutExpired:
                     status("process running; elapsed {:.0f}s (not a progress estimate)".format(time.monotonic() - started))
         except BaseException:

@@ -48,14 +48,15 @@ def upload_verified(store, path, kind, epoch):
 
 def publish(store, run_dir, epoch):
     """Commit an epoch only after archive AND receipt are confirmed by the server."""
-    cards = list(run_dir.glob('ilif_repro_fold*.yaml'))
+    cards = list(run_dir.glob('ilif_repro_fold*.yaml')) + list(run_dir.glob('ilif_fold*.yaml'))
     if len(cards) != 1:
         raise InvalidSnapshot('Expected one run card')
     card = json.loads(cards[0].read_text())
     if card['completed_epoch'] != epoch:
         raise InvalidSnapshot('Requested epoch differs from local completed epoch')
     best_name = Path(card['best_checkpoint']).name
-    required = ('last.pt', best_name, 'test_best.jsonl', 'metrics_best.json', 'split_documents.json')
+    predictions = 'dev_best.jsonl' if card.get('setting') == 'manifest' else 'test_best.jsonl'
+    required = ('last.pt', best_name, predictions, 'metrics_best.json', 'split_documents.json')
     if any(not (run_dir / name).is_file() for name in required):
         raise InvalidSnapshot('Missing checkpoint or scoring artifacts')
     nonce = uuid.uuid4().hex

@@ -1,0 +1,262 @@
+Global seed set to 1741
+Namespace(data_name='ESL', inter=True, intra=True, batch_size=16, label_max_len=16, model_name='roberta-base', block_type='in-context', diff_depth=2, use_diffusion=False, diff_lr=5e-05, encoder_lr=5e-05, head_lr=5e-05, diffusion_train_step=1000, diffusion_inference_step=100, num_epochs=30, encoder_warm_up=5, gradient_accumulation_steps=1, config_file='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/config.ini', output_dir='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments', hf_cache='/tmp/hf_cache', cache='/tmp/cache/diffusECI/manifest1.0_fold1_roberta-base_splitP3', devices=[0], tuning=False, training=True, testing=True, load_checkpoint=None, datasets='ESL', seed=1741, n_fold=1, num_labels=2)
+TRAINING AND TESTING IN FOLD 0: 
+Downloading tokenizer_config.json: 100%|██████████| 25.0/25.0 [00:00<00:00, 147kB/s]
+Downloading config.json: 100%|██████████| 481/481 [00:00<00:00, 2.96MB/s]
+Downloading vocab.json: 899kB [00:00, 1.53MB/s]
+Downloading merges.txt: 456kB [00:00, 884kB/s]
+Downloading tokenizer.json: 1.36MB [00:00, 1.67MB/s]
+Downloading model.safetensors: 100%|██████████| 499M/499M [00:02<00:00, 173MB/s]
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.layer_norm.weight', 'lm_head.dense.weight', 'lm_head.dense.bias', 'lm_head.layer_norm.bias', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.layer_norm.weight', 'lm_head.dense.weight', 'lm_head.dense.bias', 'lm_head.layer_norm.bias', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+HPU available: False, using: 0 HPUs
+Training....
+[from_manifest] /tmp/ECI_NLP/data/manifest v1.0 (ESC v1.5), fold 1, pairs ['inter', 'intra']: {"train": {"docs": 181, "inter_pairs": 38531, "inter_pos": 2967, "intra_pairs": 6486, "intra_pos": 1464}, "dev": {"docs": 25, "inter_pairs": 7693, "inter_pos": 463, "intra_pairs": 1254, "intra_pos": 245}, "test": {"docs": 52, "inter_pairs": 10689, "inter_pos": 765, "intra_pairs": 1996, "intra_pos": 380}}
+100%|██████████| 181/181 [00:21<00:00,  8.54it/s]
+100%|██████████| 25/25 [00:04<00:00,  5.51it/s]
+100%|██████████| 52/52 [00:07<00:00,  7.14it/s]
+Missing logger folder: /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/lightning_logs
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Loading `train_dataloader` to estimate number of stepping batches.
+/tmp/ie_env/lib/python3.10/site-packages/torch/utils/data/dataloader.py:560: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(_create_warning_msg(
+
+  | Name        | Type             | Params
+-------------------------------------------------
+0 | encoder     | RobertaModel     | 124 M 
+1 | model       | DiffusIE         | 39.2 M
+2 | proj        | Sequential       | 3.5 M 
+3 | predictor   | Sequential       | 1.2 M 
+4 | task_loss   | CrossEntropyLoss | 0     
+5 | diffus_loss | MSELoss          | 0     
+-------------------------------------------------
+168 M     Trainable params
+0         Non-trainable params
+168 M     Total params
+674.110   Total estimated model params size (MB)
+Sanity Checking DataLoader 0:   0%|          | 0/3 [00:00<?, ?it/s]/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 16. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+Epoch 0: 100%|██████████| 2814/2814 [15:39<00:00,  3.00it/s, v_num=0, loss=0.371, task_loss=0.371]
+Validation: 0it [00:00, ?it/s][A
+Validation:   0%|          | 0/560 [00:00<?, ?it/s][A
+Validation DataLoader 0: 100%|█████████▉| 558/560 [00:43<00:00, 12.69it/s][A
+Validation DataLoader 0: 100%|█████████▉| 559/560 [00:44<00:00, 12.70it/s][A/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 3. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+
+Validation DataLoader 0: 100%|██████████| 560/560 [00:44<00:00, 12.72it/s][A/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+Confusion Matrix: 
+[[   0  708]
+ [   0 8239]]
+              precision    recall  f1-score   support
+
+           0       0.00      0.00      0.00       708
+           1       0.92      1.00      0.96      8239
+
+    accuracy                           0.92      8947
+   macro avg       0.46      0.50      0.48      8947
+weighted avg       0.85      0.92      0.88      8947
+
+Epoch 0: 100%|██████████| 2814/2814 [16:23<00:00,  2.86it/s, v_num=0, loss=0.371, task_loss=0.371, hp_metric/val_loss=0.454, hp_metric/f1_val=0.00282]
+Epoch 0: 100%|██████████| 2814/2814 [16:28<00:00,  2.85it/s, v_num=0, loss=0.371, task_loss=0.371, hp_metric/val_loss=0.454, hp_metric/f1_val=0.00282]Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.layer_norm.weight', 'lm_head.dense.weight', 'lm_head.dense.bias', 'lm_head.layer_norm.bias', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.layer_norm.weight', 'lm_head.dense.weight', 'lm_head.dense.bias', 'lm_head.layer_norm.bias', 'lm_head.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+HPU available: False, using: 0 HPUs
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+/tmp/ie_env/lib/python3.10/site-packages/torch/utils/data/dataloader.py:560: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(_create_warning_msg(
+
+/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:480: PossibleUserWarning: Your `test_dataloader`'s sampler has shuffling enabled, it is strongly recommended that you turn shuffling off for val/test dataloaders.
+  rank_zero_warn(
+Testing DataLoader 0: 100%|█████████▉| 792/793 [05:59<00:00,  2.20it/s]/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 13. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+Testing DataLoader 0: 100%|██████████| 793/793 [06:00<00:00,  2.20it/s]/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+Confusion Matrix: 
+[[    0  1145]
+ [    0 11540]]
+              precision    recall  f1-score   support
+
+           0       0.00      0.00      0.00      1145
+           1       0.91      1.00      0.95     11540
+
+    accuracy                           0.91     12685
+   macro avg       0.45      0.50      0.48     12685
+weighted avg       0.83      0.91      0.87     12685
+
+Testing DataLoader 0: 100%|██████████| 793/793 [06:00<00:00,  2.20it/s]
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+       Test metric             DataLoader 0
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+         f1_test           0.0017436791630340016
+        test_loss           0.6580296158790588
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+RESULT IN FOLD 0: 
+F1: 0.0017436791630340016
+P: 1.0
+R: 0.0008726003490401396
+F1: 0.0017436791630340016 - P: 1.0 - R: 0.0008726003490401396
+Global seed set to 1741
+Namespace(data_name='ESL', inter=True, intra=True, batch_size=16, label_max_len=16, model_name='roberta-base', block_type='in-context', diff_depth=2, use_diffusion=False, diff_lr=5e-05, encoder_lr=5e-05, head_lr=5e-05, diffusion_train_step=1000, diffusion_inference_step=100, num_epochs=30, encoder_warm_up=5, gradient_accumulation_steps=1, config_file='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/config.ini', output_dir='/kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments', hf_cache='/tmp/hf_cache', cache='/tmp/cache/diffusECI/manifest1.0_fold1_roberta-base_splitP3', devices=[0], tuning=False, training=True, testing=True, load_checkpoint=None, datasets='ESL', seed=1741, n_fold=1, num_labels=2)
+TRAINING AND TESTING IN FOLD 0: 
+Downloading tokenizer_config.json: 100%|██████████| 25.0/25.0 [00:00<00:00, 163kB/s]
+Downloading config.json: 100%|██████████| 481/481 [00:00<00:00, 3.47MB/s]
+Downloading vocab.json: 899kB [00:00, 20.8MB/s]
+Downloading merges.txt: 456kB [00:00, 88.4MB/s]
+Downloading tokenizer.json: 1.36MB [00:00, 30.3MB/s]
+Downloading model.safetensors: 100%|██████████| 499M/499M [00:03<00:00, 138MB/s]
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.weight', 'lm_head.layer_norm.bias', 'lm_head.dense.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.weight', 'lm_head.layer_norm.bias', 'lm_head.dense.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+HPU available: False, using: 0 HPUs
+Training....
+[resume] continuing from /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt
+[from_manifest] /tmp/ECI_NLP/data/manifest v1.0 (ESC v1.5), fold 1, pairs ['inter', 'intra']: {"train": {"docs": 181, "inter_pairs": 38531, "inter_pos": 2967, "intra_pairs": 6486, "intra_pos": 1464}, "dev": {"docs": 25, "inter_pairs": 7693, "inter_pos": 463, "intra_pairs": 1254, "intra_pos": 245}, "test": {"docs": 52, "inter_pairs": 10689, "inter_pos": 765, "intra_pairs": 1996, "intra_pos": 380}}
+100%|██████████| 181/181 [00:21<00:00,  8.33it/s]
+100%|██████████| 25/25 [00:05<00:00,  4.97it/s]
+100%|██████████| 52/52 [00:07<00:00,  7.23it/s]
+/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/callbacks/model_checkpoint.py:615: UserWarning: Checkpoint directory /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0 exists and is not empty.
+  rank_zero_warn(f"Checkpoint directory {dirpath} exists and is not empty.")
+Restoring states from the checkpoint path at /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+Loading `train_dataloader` to estimate number of stepping batches.
+/tmp/ie_env/lib/python3.10/site-packages/torch/utils/data/dataloader.py:560: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(_create_warning_msg(
+
+  | Name        | Type             | Params
+-------------------------------------------------
+0 | encoder     | RobertaModel     | 124 M 
+1 | model       | DiffusIE         | 39.2 M
+2 | proj        | Sequential       | 3.5 M 
+3 | predictor   | Sequential       | 1.2 M 
+4 | task_loss   | CrossEntropyLoss | 0     
+5 | diffus_loss | MSELoss          | 0     
+-------------------------------------------------
+168 M     Trainable params
+0         Non-trainable params
+168 M     Total params
+674.110   Total estimated model params size (MB)
+Restored all states from the checkpoint at /kaggle/working/ECI_NLP/diffusECI/runs/manifest1.0_fold1_intra_inter_fold1/experiments/ESL-intra_True-inter_True-block_type_in-context/fold_0/last.ckpt
+Sanity Checking DataLoader 0:   0%|          | 0/3 [00:00<?, ?it/s]/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 16. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+Epoch 1: 100%|██████████| 2814/2814 [15:24<00:00,  3.04it/s, v_num=1, loss=0.371, task_loss=0.371]
+Validation: 0it [00:00, ?it/s][A
+Validation:   0%|          | 0/560 [00:00<?, ?it/s][A
+Validation DataLoader 0: 100%|█████████▉| 558/560 [00:41<00:00, 13.33it/s][A
+Validation DataLoader 0: 100%|█████████▉| 559/560 [00:41<00:00, 13.34it/s][A/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 3. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+
+Validation DataLoader 0: 100%|██████████| 560/560 [00:41<00:00, 13.35it/s][A/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+Confusion Matrix: 
+[[   0  708]
+ [   0 8239]]
+              precision    recall  f1-score   support
+
+           0       0.00      0.00      0.00       708
+           1       0.92      1.00      0.96      8239
+
+    accuracy                           0.92      8947
+   macro avg       0.46      0.50      0.48      8947
+weighted avg       0.85      0.92      0.88      8947
+
+Epoch 1: 100%|██████████| 2814/2814 [16:06<00:00,  2.91it/s, v_num=1, loss=0.371, task_loss=0.371, hp_metric/val_loss=0.454, hp_metric/f1_val=0.00282]
+Epoch 1: 100%|██████████| 2814/2814 [16:11<00:00,  2.90it/s, v_num=1, loss=0.371, task_loss=0.371, hp_metric/val_loss=0.454, hp_metric/f1_val=0.00282]Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.weight', 'lm_head.layer_norm.bias', 'lm_head.dense.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Some weights of the model checkpoint at roberta-base were not used when initializing RobertaModel: ['lm_head.bias', 'lm_head.dense.weight', 'lm_head.layer_norm.weight', 'lm_head.layer_norm.bias', 'lm_head.dense.bias']
+- This IS expected if you are initializing RobertaModel from the checkpoint of a model trained on another task or with another architecture (e.g. initializing a BertForSequenceClassification model from a BertForPreTraining model).
+- This IS NOT expected if you are initializing RobertaModel from the checkpoint of a model that you expect to be exactly identical (initializing a BertForSequenceClassification model from a BertForSequenceClassification model).
+Some weights of RobertaModel were not initialized from the model checkpoint at roberta-base and are newly initialized: ['roberta.pooler.dense.weight', 'roberta.pooler.dense.bias']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+Using 16bit Automatic Mixed Precision (AMP)
+GPU available: True (cuda), used: True
+TPU available: False, using: 0 TPU cores
+IPU available: False, using: 0 IPUs
+HPU available: False, using: 0 HPUs
+LOCAL_RANK: 0 - CUDA_VISIBLE_DEVICES: [0]
+/tmp/ie_env/lib/python3.10/site-packages/torch/utils/data/dataloader.py:560: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 4, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+  warnings.warn(_create_warning_msg(
+
+/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/trainer/connectors/data_connector.py:480: PossibleUserWarning: Your `test_dataloader`'s sampler has shuffling enabled, it is strongly recommended that you turn shuffling off for val/test dataloaders.
+  rank_zero_warn(
+Testing DataLoader 0: 100%|█████████▉| 792/793 [06:00<00:00,  2.20it/s]/tmp/ie_env/lib/python3.10/site-packages/pytorch_lightning/utilities/data.py:76: UserWarning: Trying to infer the `batch_size` from an ambiguous collection. The batch size we found is 13. To avoid any miscalculations, use `self.log(..., batch_size=batch_size)`.
+  warning_cache.warn(
+Testing DataLoader 0: 100%|██████████| 793/793 [06:00<00:00,  2.20it/s]/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+/tmp/ie_env/lib/python3.10/site-packages/sklearn/metrics/_classification.py:1469: UndefinedMetricWarning: Precision and F-score are ill-defined and being set to 0.0 in labels with no predicted samples. Use `zero_division` parameter to control this behavior.
+  _warn_prf(average, modifier, msg_start, len(result))
+Confusion Matrix: 
+[[    0  1145]
+ [    0 11540]]
+              precision    recall  f1-score   support
+
+           0       0.00      0.00      0.00      1145
+           1       0.91      1.00      0.95     11540
+
+    accuracy                           0.91     12685
+   macro avg       0.45      0.50      0.48     12685
+weighted avg       0.83      0.91      0.87     12685
+
+Testing DataLoader 0: 100%|██████████| 793/793 [06:00<00:00,  2.20it/s]
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+       Test metric             DataLoader 0
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+         f1_test           0.0017436791630340016
+        test_loss           0.6580296158790588
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+RESULT IN FOLD 0: 
+F1: 0.0017436791630340016
+P: 1.0
+R: 0.0008726003490401396
+F1: 0.0017436791630340016 - P: 1.0 - R: 0.0008726003490401396

@@ -1,0 +1,295 @@
+{
+  "folder_id": "1I8p10hwUrxLT98WD2k0g1RleNg1orakK",
+  "receipt_id": "1bV5HbhHNohSo16eK_t7k6B-SL48azNz0",
+  "receipt_metadata": {
+    "md5Checksum": "b3c8bea1c55c78c651deb97149f84920",
+    "parents": [
+      "1I8p10hwUrxLT98WD2k0g1RleNg1orakK"
+    ],
+    "size": "7057",
+    "id": "1bV5HbhHNohSo16eK_t7k6B-SL48azNz0",
+    "name": "epoch0030-36d6b0a952ab40daab5daca5c7fad1c0.receipt.json"
+  },
+  "snapshot": {
+    "md5Checksum": "890fa2e5f70910e6f4a003c4d84b7d66",
+    "parents": [
+      "1I8p10hwUrxLT98WD2k0g1RleNg1orakK"
+    ],
+    "size": "1899069440",
+    "id": "1L_erqGbZ8o07ZUW949u3WXGKd5KLD6Ly",
+    "name": "epoch0030-36d6b0a952ab40daab5daca5c7fad1c0.tar"
+  },
+  "verified_sha256": "62b4506a6ea54a906036527c745ae96c9765fa01429e59a90533fd7f60dc122c",
+  "members": {
+    "best_epoch6.pt": {
+      "size": 461673501
+    },
+    "epoch1.metrics.json": {
+      "size": 1650,
+      "sha256": "5c3f5e5a67b0cbacbf812a6636c8ecf51b49baa49155f0b4e8067be604520a49"
+    },
+    "epoch10.metrics.json": {
+      "size": 1648,
+      "sha256": "b0fd897ea0fc688a1f6c77df9aa26d671f2145575f8204444f55710924e6f73e"
+    },
+    "epoch11.metrics.json": {
+      "size": 1628,
+      "sha256": "82e71fcf7fdd9ae9ad35f3bfba09748c054b4bc3e37576c7612b38d70b5eedda"
+    },
+    "epoch12.metrics.json": {
+      "size": 1630,
+      "sha256": "2d592f7300f0ba507c193b3431827631c66e6355dfdbc5c5289bdc224af9e89f"
+    },
+    "epoch13.metrics.json": {
+      "size": 1633,
+      "sha256": "8b874c331afee001444b460782667df4198e63d7f5d40827d3844f6edb9b23ae"
+    },
+    "epoch14.metrics.json": {
+      "size": 1645,
+      "sha256": "28de0826323e9a0ae631f2d1f237be4acf1de1e44e159f66cd82280589f61ff5"
+    },
+    "epoch15.metrics.json": {
+      "size": 1646,
+      "sha256": "7079af2288bef0c6a48be8c2c8191ff437fdfbb4b982afc98237abc680fa97b0"
+    },
+    "epoch16.metrics.json": {
+      "size": 1635,
+      "sha256": "da707ab1ce9d848d544f1e5b24a1dfcc08afd81e8631c8ef411e93418dc0c4e3"
+    },
+    "epoch17.metrics.json": {
+      "size": 1644,
+      "sha256": "e9aaa81b392df075bed8e1560673b8e403b96b6d286793679aa7a890e6b00d9d"
+    },
+    "epoch18.metrics.json": {
+      "size": 1634,
+      "sha256": "c83b0a3fa9d33c5b89ee9b9307a58e2c2705d526f84762c07d64f94832370b93"
+    },
+    "epoch19.metrics.json": {
+      "size": 1647,
+      "sha256": "755d9fbf21b58e0bdcba9126c2004d5ecc23724b0c6726cff0288504b4007ccd"
+    },
+    "epoch2.metrics.json": {
+      "size": 1654,
+      "sha256": "7eba28c42105ca9c0571f71708ead6a4164fa6dcdd9728aa870a69eb78d57bb8"
+    },
+    "epoch20.metrics.json": {
+      "size": 1645,
+      "sha256": "6f23f38ce168ee0fc3be5986f103439b13f4917e5d76d20d937d68cdbbf0c0df"
+    },
+    "epoch21.metrics.json": {
+      "size": 1648,
+      "sha256": "5463f8d8be607f7ba28f840d3f727d4b0c5773361893dcd9a47550d9ef237ef2"
+    },
+    "epoch22.metrics.json": {
+      "size": 1616,
+      "sha256": "28276241801bedcba5080c841659ed484493ffe89df031995bc7529a7e3cbba2"
+    },
+    "epoch23.metrics.json": {
+      "size": 1641,
+      "sha256": "5cc0d1752c94f3ff11e40ee11fdd0dbdd81fa80198a21b8f7d0603b635da439f"
+    },
+    "epoch24.metrics.json": {
+      "size": 1646,
+      "sha256": "b282c66ed95d6fcd48bd96c0f1fb9ed0ae364d1bf04e2df4dbb19c3702c8b640"
+    },
+    "epoch25.metrics.json": {
+      "size": 1646,
+      "sha256": "842600f590644e6a579189a30a6a3be28b76fbaac67865d7a09fe11e2d674def"
+    },
+    "epoch26.metrics.json": {
+      "size": 1647,
+      "sha256": "60e8b19c4fc7c78986ce95bb2a98edefa1023766b8a3719bbaa02b41bc3a9cdc"
+    },
+    "epoch27.metrics.json": {
+      "size": 1627,
+      "sha256": "e353cc8a84d31c965c957cdbd031e39e75136f1ff0c2d99135b8f4d61fde23b0"
+    },
+    "epoch28.metrics.json": {
+      "size": 1645,
+      "sha256": "226d3b0b5970d16d1f365f259392c1289685354080ee29ca0a3ebcce9ec247ba"
+    },
+    "epoch29.metrics.json": {
+      "size": 1635,
+      "sha256": "eb653d07be27bc434468f5679a5b1c1b8efb30efb4de427ca55d7ae8732eb2a0"
+    },
+    "epoch3.metrics.json": {
+      "size": 1651,
+      "sha256": "8bd847f8418b2d736570d8439f305cd7fb659d3d9d683e99d83b30c13ad448f3"
+    },
+    "epoch30.metrics.json": {
+      "size": 1642,
+      "sha256": "2fb3b72ab14df0422d70f946ec2f8668b5671e986d4f7477f64d4cd566a7d66b"
+    },
+    "epoch4.metrics.json": {
+      "size": 1651,
+      "sha256": "b30eb30054f02fb3163e8bb27804ccfb462936815c53c425a7e475ca4680c084"
+    },
+    "epoch5.metrics.json": {
+      "size": 1650,
+      "sha256": "374dab8a4d4a0a47bcded27f0432e2758577d4833da33b5f008902afaccd531e"
+    },
+    "epoch6.metrics.json": {
+      "size": 1643,
+      "sha256": "b8ac00dae17b6b6064ac3038baa1f869b1a91cb968d108ab70671d7d13a5d36c"
+    },
+    "epoch7.metrics.json": {
+      "size": 1648,
+      "sha256": "7b75eb504576b8321013782422953f505f8c29967cd6937ba3e1c30fd62658b0"
+    },
+    "epoch8.metrics.json": {
+      "size": 1649,
+      "sha256": "7e7c360dafee2f19b6c40d9e403f69c2e422793af8071e54838765cc0a9193e4"
+    },
+    "epoch9.metrics.json": {
+      "size": 1643,
+      "sha256": "7b311ec60679f47f56303614403832e2460a1e950d124384d330e2f4791fff89"
+    },
+    "ilif_repro_fold2.yaml": {
+      "size": 4622,
+      "sha256": "9c14b4e6353f99464915684da74722b3fa7ffb85752c0b67396ea8f735800474"
+    },
+    "last.pt": {
+      "size": 1380235165
+    },
+    "metrics_best.json": {
+      "size": 1642,
+      "sha256": "1f1602d51c9487c10269f6ea5a6faa05a5e54c88c55115d5f23bde9283dee446"
+    },
+    "run.log": {
+      "size": 434456,
+      "sha256": "7019c3fae2aea403b1f4198d7ecf5ebc5172b815135036e22fc81bd79d4f4967"
+    },
+    "split_documents.json": {
+      "size": 5173,
+      "sha256": "76e0c1be864f7e191d69318e1f6aa646141606b7cb9d194f9f4a2898fd336226"
+    },
+    "supervisor.log": {
+      "size": 1049595,
+      "sha256": "df8b768d48d270fc94fb0b4a1142bbc265c3ade51c0a563e16e0320805400b28"
+    },
+    "test_best.jsonl": {
+      "size": 1780419,
+      "sha256": "6020eae225f4cc7a62f0058fc1caf85b2802aadafcbce12013161b52fe17e843"
+    },
+    "test_epoch1.jsonl": {
+      "size": 1780419,
+      "sha256": "b102fb48612a6cfe8db173ee95ca0bcaffbf4649bf959dc33eff14af5c532778"
+    },
+    "test_epoch10.jsonl": {
+      "size": 1794294,
+      "sha256": "b9811487257a4e19e93bafb4f2d462c55ffcbe4dd5d0af0e49475d07b8aec335"
+    },
+    "test_epoch11.jsonl": {
+      "size": 1794294,
+      "sha256": "d4fdd14e25d0402645a52e0c8f88844dee7e2ea0ddd115a732d47b2a6d7faca9"
+    },
+    "test_epoch12.jsonl": {
+      "size": 1794294,
+      "sha256": "b17d74d5d8ebad59a0c83fdcff19ad0afffc6724480f2fb5116e6b2f38bf515e"
+    },
+    "test_epoch13.jsonl": {
+      "size": 1794294,
+      "sha256": "9fa194fb4594b23ba81bd36dfaa2d3e9bcf3d7954a4ce7c3cbcf7479325ab2d1"
+    },
+    "test_epoch14.jsonl": {
+      "size": 1794294,
+      "sha256": "95f825c800fa55646349e81448eef33ca8b755b0ee4d750906f9a4ee905bc7c4"
+    },
+    "test_epoch15.jsonl": {
+      "size": 1794294,
+      "sha256": "a2f626ca92cf29485824a0738813e30a82a99ee90e7845e65ebab966cc6ea2db"
+    },
+    "test_epoch16.jsonl": {
+      "size": 1794294,
+      "sha256": "f2823110533dbb435cc66b3c890a6521f4f70d3b0c248a7008e137168207ffa4"
+    },
+    "test_epoch17.jsonl": {
+      "size": 1794294,
+      "sha256": "92cad46d083b608c50716bb43b58ee52284d9bf149edd5f381f14094be2c55bd"
+    },
+    "test_epoch18.jsonl": {
+      "size": 1794294,
+      "sha256": "95c39cf5c4c66afe5ad0c306ed59ef9944fe5a1b3e4af72dc74b432777c65110"
+    },
+    "test_epoch19.jsonl": {
+      "size": 1794294,
+      "sha256": "63364bc5e77ec596dfffd5d7547d20c05a11a408c93ef2401bc0519e708273b2"
+    },
+    "test_epoch2.jsonl": {
+      "size": 1780419,
+      "sha256": "0c113f74730bee1bfa0eb5d2c7702f6c5aeda9dbeb2629c760610c2766d42b09"
+    },
+    "test_epoch20.jsonl": {
+      "size": 1794294,
+      "sha256": "c0aaaeed601638c515426fb66e6bd35154c6f9b6d89b0f627ae8b26f1b7be2eb"
+    },
+    "test_epoch21.jsonl": {
+      "size": 1794294,
+      "sha256": "0324a68c5e4e8a663cc2818660e50ca4a0beb1af571c97a7764c9dcb6d422a8d"
+    },
+    "test_epoch22.jsonl": {
+      "size": 1794294,
+      "sha256": "4fb02635a2335a1f73e72fed77ed45564d1a8274206957a61b5024e6132aa601"
+    },
+    "test_epoch23.jsonl": {
+      "size": 1794294,
+      "sha256": "c56bed0d64bb8db09b10ed84920063c33b824c5deb4826f212b3a0c3169aa53d"
+    },
+    "test_epoch24.jsonl": {
+      "size": 1794294,
+      "sha256": "52ce6ef013de00beb153b3d510aedb9b6bbbd1727207f93a2ec8f5a360f96dd4"
+    },
+    "test_epoch25.jsonl": {
+      "size": 1794294,
+      "sha256": "df0b03881ee8756dee26630e8451f49d5f43a22cd31ec4086df26346715212e5"
+    },
+    "test_epoch26.jsonl": {
+      "size": 1794294,
+      "sha256": "f5f67e89e9b3465b5f0f9b4300e0b24bc6899aea7b768d2f80d80d770f55f4e2"
+    },
+    "test_epoch27.jsonl": {
+      "size": 1794294,
+      "sha256": "d5d4cec9756b130757811a89391bf0aac91095711c5d5c681cb50037b7c8b3fa"
+    },
+    "test_epoch28.jsonl": {
+      "size": 1794294,
+      "sha256": "57e4fa7e91c97021fc808668fe7073812edfee93b10321d7bd4777806907a5de"
+    },
+    "test_epoch29.jsonl": {
+      "size": 1794294,
+      "sha256": "2de91451c2e7569221cd802176eb54a6e5e56d5759a52b2394c2e898adc2701e"
+    },
+    "test_epoch3.jsonl": {
+      "size": 1780419,
+      "sha256": "c2e94432cc11d09f26f953ee070fa2a1a81b33c2bd1d62ca9363aeee0abfc25e"
+    },
+    "test_epoch30.jsonl": {
+      "size": 1794294,
+      "sha256": "67c0693536d16431e69f51c8b03539378024d8c8444ed39e8618b80e10d9fa81"
+    },
+    "test_epoch4.jsonl": {
+      "size": 1780419,
+      "sha256": "3fa0321bfd4f5857c2adb69eed533c616f4efbe5adaf5c39b95caa8818eec5e5"
+    },
+    "test_epoch5.jsonl": {
+      "size": 1780419,
+      "sha256": "0c037279cddb92dd4c85936e022a1106c452fba4a87a027e11449a363cd058e1"
+    },
+    "test_epoch6.jsonl": {
+      "size": 1780419,
+      "sha256": "6020eae225f4cc7a62f0058fc1caf85b2802aadafcbce12013161b52fe17e843"
+    },
+    "test_epoch7.jsonl": {
+      "size": 1780419,
+      "sha256": "0a2baee41ee2b2eca68f62d68d76b0fdffa955257ea89cfc84559f4bc90692c7"
+    },
+    "test_epoch8.jsonl": {
+      "size": 1780419,
+      "sha256": "540afddbb3c0fd04e4d056cfafbb52470ca4b4ec6ebb1510ebad414074203111"
+    },
+    "test_epoch9.jsonl": {
+      "size": 1780419,
+      "sha256": "eaa742be9993085af1c268480a7b05991c14a1e0ab2945258e9b29aef02e1ba9"
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "setting": "original",
+  "expected_documents": 47,
+  "gold_disagreements": 110,
+  "validation": "0 errors, 0 warnings against independent original split and label export",
+  "original_pickle_gold": {
+    "model": "ilif",
+    "manifest_version": "0.2",
+    "dataset": "ESC v0.9",
+    "split": "folds",
+    "folds": [
+      1
+    ],
+    "micro": {
+      "intra": {
+        "tp": 152,
+        "fp": 48,
+        "fn": 123,
+        "n_pairs": 1553,
+        "n_gold": 275,
+        "p": 76.0,
+        "r": 55.27,
+        "f1": 64.0
+      },
+      "inter": {
+        "tp": 231,
+        "fp": 356,
+        "fn": 344,
+        "n_pairs": 8766,
+        "n_gold": 575,
+        "p": 39.35,
+        "r": 40.17,
+        "f1": 39.76
+      },
+      "all": {
+        "tp": 383,
+        "fp": 404,
+        "fn": 467,
+        "n_pairs": 10319,
+        "n_gold": 850,
+        "p": 48.67,
+        "r": 45.06,
+        "f1": 46.79
+      }
+    },
+    "per_fold": {
+      "1": {
+        "intra": {
+          "tp": 152,
+          "fp": 48,
+          "fn": 123,
+          "n_pairs": 1553,
+          "n_gold": 275,
+          "p": 76.0,
+          "r": 55.27,
+          "f1": 64.0
+        },
+        "inter": {
+          "tp": 231,
+          "fp": 356,
+          "fn": 344,
+          "n_pairs": 8766,
+          "n_gold": 575,
+          "p": 39.35,
+          "r": 40.17,
+          "f1": 39.76
+        },
+        "all": {
+          "tp": 383,
+          "fp": 404,
+          "fn": 467,
+          "n_pairs": 10319,
+          "n_gold": 850,
+          "p": 48.67,
+          "r": 45.06,
+          "f1": 46.79
+        },
+        "n_missing": 0
+      }
+    },
+    "n_missing_total": 0
+  },
+  "frozen_manifest_gold": {
+    "model": "ilif",
+    "manifest_version": "0.2",
+    "dataset": "ESC v0.9",
+    "split": "folds",
+    "folds": [
+      1
+    ],
+    "micro": {
+      "intra": {
+        "tp": 154,
+        "fp": 46,
+        "fn": 122,
+        "n_pairs": 1553,
+        "n_gold": 276,
+        "p": 77.0,
+        "r": 55.8,
+        "f1": 64.71
+      },
+      "inter": {
+        "tp": 242,
+        "fp": 345,
+        "fn": 338,
+        "n_pairs": 8766,
+        "n_gold": 580,
+        "p": 41.23,
+        "r": 41.72,
+        "f1": 41.47
+      },
+      "all": {
+        "tp": 396,
+        "fp": 391,
+        "fn": 460,
+        "n_pairs": 10319,
+        "n_gold": 856,
+        "p": 50.32,
+        "r": 46.26,
+        "f1": 48.2
+      }
+    },
+    "per_fold": {
+      "1": {
+        "intra": {
+          "tp": 154,
+          "fp": 46,
+          "fn": 122,
+          "n_pairs": 1553,
+          "n_gold": 276,
+          "p": 77.0,
+          "r": 55.8,
+          "f1": 64.71
+        },
+        "inter": {
+          "tp": 242,
+          "fp": 345,
+          "fn": 338,
+          "n_pairs": 8766,
+          "n_gold": 580,
+          "p": 41.23,
+          "r": 41.72,
+          "f1": 41.47
+        },
+        "all": {
+          "tp": 396,
+          "fp": 391,
+          "fn": 460,
+          "n_pairs": 10319,
+          "n_gold": 856,
+          "p": 50.32,
+          "r": 46.26,
+          "f1": 48.2
+        },
+        "n_missing": 0
+      }
+    },
+    "n_missing_total": 0
+  }
+}
