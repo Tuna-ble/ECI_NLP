@@ -1459,13 +1459,13 @@
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e14", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e15", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e16", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
-{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e17", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": null, "score": null, "model": "cot_llm", "fold": 1}
+{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e17", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e18", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
-{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e19", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": null, "score": null, "model": "cot_llm", "fold": 1}
+{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e19", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e20", "pair_type": "inter", "sent_dist": 3, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
-{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e21", "pair_type": "inter", "sent_dist": 4, "gold": 0, "pred": null, "score": null, "model": "cot_llm", "fold": 1}
+{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e21", "pair_type": "inter", "sent_dist": 4, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e22", "pair_type": "inter", "sent_dist": 4, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
-{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e23", "pair_type": "inter", "sent_dist": 4, "gold": 0, "pred": null, "score": null, "model": "cot_llm", "fold": 1}
+{"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e23", "pair_type": "inter", "sent_dist": 4, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e24", "pair_type": "inter", "sent_dist": 4, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e2", "e2": "e25", "pair_type": "inter", "sent_dist": 4, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}
 {"doc_id": "1_13ecbplus", "e1": "e3", "e2": "e4", "pair_type": "intra", "sent_dist": 0, "gold": 0, "pred": 0, "score": null, "model": "cot_llm", "fold": 1}

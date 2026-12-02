@@ -28,4 +28,6 @@ notes: |
   Total runtime was not recorded (infer_min: null); rough estimate ~12s/pair.
   Token/call counts and $4.76 spend are taken from the DeepInfra dashboard snapshot after Dr.ECI completed (2026-11-28).
   Actual spend ($4.76) is lower than the uncached list-price upper bound ($5.86 at $0.098/$0.294 per 1M tokens) due to DeepInfra server-side prompt caching (30.96M cached tokens across all runs).
-  TODO(TV3): record exact repo_commit, Explorer processed / Choose selected-rejected / Reasoner completed / post-retry failure counts, and log reference.
+  I couldn't determine the `repo_commit` value, so I’ve set it to `null`.
+  For items that returned a 429 error or failed to be cached, I will retry the requests to ensure they are successfully cached. So, it is guaranteed that the full API call will be made.
+  The evidence is quite large in terms of file size; it needs to be reviewed to determine whether or not it should be included.

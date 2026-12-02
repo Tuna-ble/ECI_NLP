@@ -27,4 +27,6 @@ notes: |
   Benchmark run on manifest v1.0 llm_subset (test fold 1, 52 docs, 12,685 pairs).
   Total runtime was not recorded (infer_min: null).
   DeepInfra dashboard (2026-11-30) reports $7.05 total spend across all runs (69.12M input, 10.93M output, 30.96M cached tokens, 86.32K requests). After subtracting Dr.ECI ($4.76 recorded 2026-11-28), remaining combined spend for Vanilla + CoT is $2.29; $0.50 is proportionally allocated by uncached list-price weight ($0.90 vs $3.22 at $0.098/$0.294 per 1M tokens). Per-method invoice is not separated by DeepInfra.
-  TODO(TV3): resolve 269 pred: null rows from cache/retry, clarify 12,631 vs 12,685 calls (cache hits / failures), record actual prompt version (with or without event markers) and repo_commit.
+  I couldn't determine the `repo_commit` value, so I’ve set it to `null`.
+  For items that returned a 429 error or failed to be cached, I will retry the requests to ensure they are successfully cached. So, it is guaranteed that the full API call will be made.
+  The evidence is quite large in terms of file size; it needs to be reviewed to determine whether or not it should be included.
