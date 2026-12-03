@@ -1,18 +1,20 @@
-# Reproduce iLIF trên ESC v0.9 — W2-TV2-04
+# Reproduce iLIF trên ESC v0.9 — W2-TV2-04, W3-TV2-07/06
 
-Trạng thái ngày 19/11/2026: **fold 1 hoàn thành 30 epoch; đã kiểm artifact và tính lại metric từ dự đoán thật**. Checkpoint được chọn theo dev là epoch 22. Owner TV2, reviewer TV1. Báo cáo này bao gồm W2-TV2-01/03/04; không có kết quả fold 2–5.
+Cập nhật 27/11/2026 — W3-TV2-06: **Existence 2 lớp và Direction 3 lớp đều đủ 5 fold × 30 epoch**, checkpoint chọn theo dev. Owner TV2, reviewer TV1. Kết quả và phân tích chọn epoch sinh từ evidence đã kiểm chứng ở mục 3; bằng chứng fold 1 lịch sử được giữ nguyên.
 
 ## 1. Mốc công bố và phạm vi đối chiếu
 
-[Paper iLIF, ACL 2024](https://aclanthology.org/2024.acl-long.210.pdf) đã được đối chiếu trực tiếp: Table 1 báo existence F1 Intra/Inter/All **71.2/59.1/62.5%**; §4.1 mô tả dev là hai topic cuối, CV trên 20 topic còn lại, phân biệt direction ba lớp với existence hai lớp trên ESC. Table 4 ghi dữ liệu sau tiền xử lý có **1.751/3.727** cặp dương intra/inter, khác số trước tiền xử lý **1.770/3.855**. Appendix A mô tả xử lý xung đột/chu trình; Appendix B đặt β=0.7, MLP dùng LeakyReLU và mọi mẫu dương ESC existence cùng hướng CAUSE. Các điểm này là mốc đối chiếu, không chứng minh mức ảnh hưởng lên F1 của từng thay đổi.
+[Paper iLIF, ACL 2024](https://aclanthology.org/2024.acl-long.210.pdf) đã được đối chiếu trực tiếp: Table 1 báo hai thiết lập riêng: **Causality Direction 60,0 / 42,8 / 47,8%** và **Causality Existence 71,2 / 59,1 / 62,5%** (F1 Intra/Inter/Intra+Inter); §4.1 mô tả dev là hai topic cuối, CV trên 20 topic còn lại, phân biệt direction ba lớp với existence hai lớp trên ESC. Table 4 ghi dữ liệu sau tiền xử lý có **1.751/3.727** cặp dương intra/inter, khác số trước tiền xử lý **1.770/3.855**. Appendix A mô tả xử lý xung đột/chu trình; Appendix B đặt β=0.7, MLP dùng LeakyReLU và mọi mẫu dương ESC existence cùng hướng CAUSE. Các điểm này là mốc đối chiếu, không chứng minh mức ảnh hưởng lên F1 của từng thay đổi.
 
-Nhóm chạy **bộ pickle mặc định ba lớp** và mã tác giả tại `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`, sau đó gộp dự đoán độc lập theo quyết định sprint. Vì vậy đây là reproduce theo mã/dữ liệu gốc đã chọn, có khác biệt với cấu hình existence trong mô tả paper. Không mô tả kết quả này là tái lập nguyên vẹn mọi chi tiết Table 1.
+Run Direction dùng **bộ pickle mặc định ba lớp** và mã tác giả tại `d89b0267051183da52d59ac5bb8d2b3fa775c8eb`, sau đó gộp dự đoán độc lập theo quyết định sprint. Vì vậy đây là reproduce theo mã/dữ liệu gốc đã chọn, có khác biệt với cấu hình existence trong mô tả paper. Không mô tả kết quả này là tái lập nguyên vẹn mọi chi tiết Table 1.
+
+W3-TV2-07 bổ sung đối chứng train nhị phân bằng bộ `exist/` gốc; kết quả đã đo và bảng cùng fold 1 nằm ở mục 5, nguồn 2. Các mục mô tả run ba lớp trước đó vẫn chỉ áp dụng cho run ba lớp.
 
 ## 2. Thiết lập của nhóm và nguồn kiểm chứng
 
 | Hạng mục | Thiết lập / bằng chứng |
 | --- | --- |
-| Dữ liệu | ESC v0.9, pickle mặc định tác giả; không dùng `exist/` thay thế |
+| Dữ liệu | ESC v0.9: mặc định 3 lớp cho Direction; bộ `exist/` gốc 2 lớp cho Existence |
 | Hash input | [prepare_data.py](../../models/ilif/scripts/prepare_data.py), [PICKLE_INSPECTION.json](../../models/ilif/PICKLE_INSPECTION.json) |
 | Kích thước | Pool 233 tài liệu, dev 25 tài liệu; tổng 258 tài liệu, 5.334 event |
 | Nhãn | 0=NONE, 1=PRECONDITION, 2=nhãn khác trong code tạo pickle; giữ nguyên khi train |
@@ -26,26 +28,67 @@ Nhóm chạy **bộ pickle mặc định ba lớp** và mã tác giả tại `d8
 | Chọn checkpoint | Dev F1 upstream cao nhất; hòa chọn epoch sau như `main.py:224`; không chọn bằng test |
 | Resume | Last state model/optimizer/scheduler và RNG; giữ last và best weights; xem [REPRODUCE.md](../../models/ilif/REPRODUCE.md) |
 | Môi trường đã ghi | Python 3.7.16, torch 1.13.1+cu117, PyG 2.1.0, CUDA 11.7; transformers 4.15.0 là pin của setup, không có pip freeze đầy đủ trong snapshot |
-| Phạm vi | G1 chốt chỉ reproduce fold 1 trên v0.9; GPU dành cho 5 fold v1.5 |
+| Phạm vi | Sprint 3 bản 1.2 thay quyết định G1: Existence đủ 5 fold bắt buộc; Direction fold 2–5 tùy chọn, đã chạy |
 
 Đếm nhãn đã có bằng chứng từ pickle: pool intra/inter dương 1.575/3.358, dev 176/369; tổng 1.751/3.727. Không đổi nhãn để ép khớp manifest XML; so candidate set/nhãn với manifest thuộc kiểm tra G1 của TV4. Việc số tổng khớp Table 4 không chứng minh từng cặp đều khớp XML hoặc bộ `exist/` tương đương với đổi nhãn của bộ mặc định.
 
 ## 3. Kết quả reproduce (F1, %)
 
+### Causality Direction — train 3 lớp
+
 | Nguồn / thiết lập | Intra | Inter | Intra+Inter |
 | --- | ---: | ---: | ---: |
-| Công bố, existence, 5-fold CV | 71.2 | 59.1 | 62.5 |
-| Nhóm, existence hậu kiểm, fold 1 | **64.00** | **39.76** | **46.79** |
-| Nhóm trừ công bố, điểm F1 | **−7.20** | **−19.34** | **−15.71** |
+| Công bố, trung bình 5 fold | 60.00 | 42.80 | 47.80 |
+| Fold 1 | 61.67 | 38.09 | 44.90 |
+| Fold 2 | 46.62 | 35.74 | 39.04 |
+| Fold 3 | 58.84 | 41.38 | 46.22 |
+| Fold 4 | 56.10 | 37.99 | 43.32 |
+| Fold 5 | 56.20 | 44.68 | 48.01 |
+| Trung bình ± độ lệch chuẩn | 55.89 ± 5.06 | 39.58 ± 3.12 | 44.30 ± 3.05 |
+| Trung bình − công bố (điểm F1) | -4.11 | -3.22 | -3.50 |
 
-Số nhóm lấy từ **test của checkpoint epoch 22 chọn trên dev**, sau khi run đủ 30 epoch; best dev F1 upstream là **33.24%**. Chênh lệch tính bằng `100 * F1_test_nhóm - F1_paper`, không dùng F1 dev hoặc số upstream nhạy chiều thay vào dòng existence. Công bố là 5 fold; kết quả một fold không đủ đo độ biến thiên giữa fold hay kết luận mô hình tốt/kém hơn từ một chênh lệch nhỏ. Cách tổng hợp upstream là trung bình metric từng fold (`main.py:233–257`); không gọi một fold là micro-average qua 5 fold.
+Lệnh sinh bảng: `python3 -m models.ilif.scripts.summarize_reproduce_folds`. Trung bình số học F1 từng fold như upstream `main.py:233–247`; độ lệch chuẩn tổng thể (`ddof=0`), không phải micro qua fold.
 
-| Cùng checkpoint fold 1 | Intra P/R/F1 (%) | Inter P/R/F1 (%) | All P/R/F1 (%) |
-| --- | --- | --- | --- |
-| Existence độc lập — số chính | 76.00 / 55.27 / **64.00** | 39.35 / 40.17 / **39.76** | 48.67 / 45.06 / **46.79** |
-| Upstream nhạy chiều — số đối chiếu | 75.00 / 52.36 / **61.67** | 38.09 / 38.09 / **38.09** | 47.33 / 42.71 / **44.90** |
+Nguồn: `runs/ilif_repro_fold<k>.yaml` và `runs/evidence/ilif_repro_fold<k>/`. Fold 2–5 là phần tùy chọn của W3-TV2-06, đã chạy đủ và kiểm chứng.
 
-Test có **10.319 cặp** trên **47 tài liệu**: 1.553 intra (275 dương), 8.766 inter (575 dương). Existence có TP/FP/FN intra = **152/48/123**, inter = **231/356/344**, tổng = **383/404/467**. Khác biệt chiều làm 20 dự đoán đúng existence bị tính FN trong metric upstream; existence all cao hơn **1.89 điểm F1** trên cùng dự đoán, không phải một lần train khác.
+### Causality Existence — train 2 lớp trên bộ exist/
+
+| Nguồn / thiết lập | Intra | Inter | Intra+Inter |
+| --- | ---: | ---: | ---: |
+| Công bố, trung bình 5 fold | 71.20 | 59.10 | 62.50 |
+| Fold 1 | 72.88 | 53.86 | 59.26 |
+| Fold 2 | 70.82 | 65.49 | 66.97 |
+| Fold 3 | 71.45 | 63.27 | 65.71 |
+| Fold 4 | 74.37 | 58.57 | 63.33 |
+| Fold 5 | 69.59 | 55.74 | 59.40 |
+| Trung bình ± độ lệch chuẩn | 71.82 ± 1.66 | 59.39 ± 4.40 | 62.94 ± 3.17 |
+| Trung bình − công bố (điểm F1) | +0.62 | +0.29 | +0.44 |
+
+Lệnh sinh bảng: `python3 -m models.ilif.scripts.summarize_reproduce_folds`. Trung bình số học F1 từng fold như upstream `main.py:233–247`; độ lệch chuẩn tổng thể (`ddof=0`), không phải micro qua fold.
+
+Nguồn: `runs/ilif_repro_exist_fold<k>.yaml` và `runs/evidence/ilif_repro_exist_fold<k>/`. Cả 5 fold đủ 30 epoch, chọn theo dev; existence trùng metric upstream ở cả ba phạm vi. Run 3 lớp rồi gộp fold 1 (46.79% all) khác thiết lập, chỉ tham khảo.
+
+### Chọn epoch — phân tích chẩn đoán
+
+| Thiết lập | Fold | Epoch theo dev | Test all F1 tại epoch dev (%) | Epoch test tốt nhất | Test all F1 cao nhất (%) | Chênh (điểm F1) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Existence 2 lớp | 1 | 23 | 59.26 | 27 | 60.17 | +0.91 |
+| Existence 2 lớp | 2 | 18 | 66.97 | 25 | 68.10 | +1.13 |
+| Existence 2 lớp | 3 | 28 | 65.71 | 26 | 65.92 | +0.21 |
+| Existence 2 lớp | 4 | 19 | 63.33 | 28 | 64.56 | +1.23 |
+| Existence 2 lớp | 5 | 8 | 59.40 | 11 | 62.28 | +2.88 |
+| Direction 3 lớp | 1 | 22 | 44.90 | 15 | 45.71 | +0.82 |
+| Direction 3 lớp | 2 | 6 | 39.04 | 21 | 48.53 | +9.49 |
+| Direction 3 lớp | 3 | 8 | 46.22 | 28 | 50.77 | +4.56 |
+| Direction 3 lớp | 4 | 5 | 43.32 | 28 | 47.81 | +4.49 |
+| Direction 3 lớp | 5 | 18 | 48.01 | 18 | 48.01 | +0.00 |
+| 3 lớp gộp — chỉ tham khảo | 1 | 22 | 46.79 | 16 | 47.57 | +0.78 |
+| 3 lớp gộp — chỉ tham khảo | 2 | 6 | 39.77 | 16 | 50.51 | +10.74 |
+| 3 lớp gộp — chỉ tham khảo | 3 | 8 | 48.71 | 28 | 53.11 | +4.40 |
+| 3 lớp gộp — chỉ tham khảo | 4 | 5 | 47.18 | 28 | 51.89 | +4.72 |
+| 3 lớp gộp — chỉ tham khảo | 5 | 18 | 48.85 | 9 | 48.88 | +0.04 |
+
+Lệnh sinh bảng: `python3 -m models.ilif.scripts.summarize_reproduce_folds`. Nguồn: `epoch_metrics.json` nếu có, đối chiếu với từng `epochN.metrics.json` còn lưu; Direction fold 1 giữ file gộp lịch sử. Epoch test cao nhất chỉ để chẩn đoán; không chọn lại checkpoint hoặc dùng số này làm kết quả reproduce. Nếu hòa test, liệt kê epoch đầu tiên.
 
 ### Dev existence bổ sung cho G1 (epoch 22)
 
@@ -70,15 +113,29 @@ Gộp độc lập `gold_bin=int(gold!=0)`, `pred_bin=int(pred!=0)`. Với lớp
 
 [Smoke Tuần 1](../../runs/ilif_smoke_summary.md) xác nhận pipeline 1 epoch trên T4, test F1 upstream 28.270677%, train khoảng 3,07 phút, test khoảng 0,42 phút. Đây là run riêng, không điền vào bảng 30 epoch và không dùng để ngoại suy thời gian/VRAM/F1 của run mới. Run smoke dùng ZIP nên repo_commit=null; không gán commit hiện tại vào quá khứ.
 
-Run thực dùng **Tesla T4**, RAM khả dụng **12.67 GiB** (không phải peak RAM), **115.393.539 tham số** đều trainable, peak VRAM **7.88 GiB**. Bộ đếm thời gian được giữ qua resume: train **98.47 phút**, dev **14.72 phút**, test **15.63 phút**. `infer_min` là tổng mọi lượt test qua epoch, không phải latency một lượt best checkpoint; không so trực tiếp với thời gian suy luận một lượt của mô hình khác. Các số này không bao gồm toàn bộ upload/restore/gián đoạn và không phải tổng giờ Colab tiêu thụ.
+Run Direction fold 1 lịch sử dùng **Tesla T4**, RAM khả dụng **12.67 GiB** (không phải peak RAM), **115.393.539 tham số** đều trainable, peak VRAM **7.88 GiB**. Bộ đếm thời gian được giữ qua resume: train **98.47 phút**, dev **14.72 phút**, test **15.63 phút**. `infer_min` là tổng mọi lượt test qua epoch, không phải latency một lượt best checkpoint; không so trực tiếp với thời gian suy luận một lượt của mô hình khác. Các số này không bao gồm toàn bộ upload/restore/gián đoạn và không phải tổng giờ Colab tiêu thụ.
 
 Snapshot giữ hai session trong run card: epoch 1 tại `20643d3`, sau đó resume bằng `5dc08db` tới epoch 30. Card trong archive được chụp trước ACK/finally của worker nên session cuối chưa có ended_at/wall_seconds; không suy diễn tổng wall time hoặc exit code cuối từ trường còn thiếu này. Receipt epoch 30 xác nhận snapshot cuối đã được commit trên Drive.
 
 ## 5. Nguồn chênh lệch: bằng chứng và giả thuyết
 
-1. **Số fold và seed. [Đã kiểm giao thức; ảnh hưởng chưa đo]** Mã gốc chia KFold theo tài liệu và nhóm chọn seed 209 như README. Nhóm chỉ bắt buộc một fold; chưa có nhiều seed/fold để định lượng bất định. Không tự đổi split sang theo topic cho bước reproduce.
+1. **Số fold và seed. [Đã đo — W3-TV2-06]** Đủ 5 fold native KFold seed 209. Fold 1 Existence trừ trung bình 5 fold (Intra/Inter/All): +1.05 / -5.53 / -3.68 điểm F1. Đã đo biến thiên qua fold bằng bảng mục 3; chưa đo nhiều seed. Mỗi fold chạy riêng nên RNG khác CV tuần tự upstream; giữ nguyên giao thức, không sửa split.
 
-2. **Ba lớp khi train rồi gộp existence. [Đã kiểm khác thiết lập; ảnh hưởng chưa đo]** Nhóm giữ bộ mặc định ba lớp theo sprint. Kết quả hậu kiểm không tự động tương đương một lần train nhị phân. Không dùng việc phát hiện khác biệt để thay cấu hình của run đang chạy; ghi rõ khi đặt cạnh mốc công bố.
+2. **Thiết lập 3 lớp so với 2 lớp. [Đã đo — W3-TV2-07]** Đối chứng dùng nguyên pickle tác giả `data/database/exist/` (nhãn 0/1), `--no_of_classes 2`, giữ seed, fold, cấu hình README và chọn checkpoint theo dev.
+
+| Thiết lập | Epoch chọn theo dev | Intra F1 (%) | Inter F1 (%) | Intra+Inter F1 (%) |
+| --- | ---: | ---: | ---: | ---: |
+| Công bố Existence, trung bình 5 fold | — | 71.20 | 59.10 | 62.50 |
+| 3 lớp rồi gộp, fold 1 | 22 | 64.00 | 39.76 | 46.79 |
+| 2 lớp, bộ exist/, fold 1 | 23 | 72.88 | 53.86 | 59.26 |
+| Chênh 2 lớp − 3 lớp (điểm F1) | — | +8.88 | +14.10 | +12.47 |
+| Chênh 2 lớp − công bố (điểm F1) | — | +1.68 | -5.24 | -3.24 |
+
+Split native KFold seed 209 trùng tài liệu và thứ tự fold 1 mặc định: 186 train / 47 test / 25 dev. So 70579 cặp không thứ tự: thêm 0, thiếu 0, khác nhãn nhị phân 0, khác loại cặp 0; 2867 cặp đảo thứ tự. Bộ exist/ giữ nguyên thứ tự cặp của tác giả, không sắp xếp lại đầu vào.
+
+Đã kiểm đủ 30 epoch, 10319 cặp test mỗi epoch; gold/pred chỉ thuộc 0/1. Existence và metric upstream trùng trên cả ba phạm vi. Best dev F1 = 47.47%, test all P/R/F1 = 59.22/59.29/59.26%. Kết quả cho thấy khác thiết lập train 3 lớp rồi gộp và train trực tiếp bộ exist/ giải thích một phần chênh lệch trên fold 1. Đây là một fold, không phải trung bình 5 fold; khác số lớp và thứ tự đầu cặp thay đổi đồng thời, hai run chạy trên hai phiên/môi trường GPU, nên không quy toàn bộ mức tăng riêng cho số lớp.
+
+Nguồn: [run card](../../runs/ilif_repro_exist_fold1.yaml), [scorer độc lập](../../runs/evidence/ilif_repro_exist_fold1/existence_verified.json), [audit](../../runs/evidence/ilif_repro_exist_fold1/audit.json), [split/cặp/nhãn](../../runs/evidence/ilif_repro_exist_fold1/preflight.json). Bảng và số trong mục này sinh bởi `models.ilif.scripts.summarize_reproduce_exist`; lệnh tái sinh nằm trong README evidence.
 
 3. **Metric upstream phụ thuộc gold/chiều. [Đã kiểm code, unit test và raw test]** `utils.py:56–73` không gộp gold/pred độc lập. Unit test đối chiếu đủ 9 tổ hợp lớp. Trên checkpoint epoch 22, 20 cặp đúng existence nhưng sai chiều làm F1 all thay đổi từ 44.90% thành 46.79% khi gộp độc lập. Đây là khác cách tính, không phải bằng chứng mô hình học tốt hơn.
 
@@ -92,11 +149,13 @@ Snapshot giữ hai session trong run card: epoch 1 tại `20643d3`, sau đó res
 
 8. **Checkpoint và resume. [Đã kiểm cơ chế CPU; có artifact GPU sau resume]** CPU test có dropout khớp từng tensor khi khôi phục model/optimizer/scheduler/RNG. Run T4 tiếp tục từ epoch 1 và có dự đoán/metrics đủ epoch 1–30; snapshot cuối chứa last và best. Không khẳng định run GPU resume trùng bit với một run liên tục khi chưa có đối chứng. Best weights đã được nạp strict để suy luận dev bổ sung trên CPU; chưa có lần inference GPU độc lập trong audit này.
 
-Đã quan sát chênh lệch all **−15.71 điểm F1** với mốc paper và chênh lệch do hai cách tính metric **+1.89 điểm F1** trên cùng dự đoán. Chưa có ablation để phân bổ phần chênh với paper cho từng nguyên nhân còn lại; giữ các giả thuyết tách khỏi kết luận thực nghiệm.
+Run ba lớp có hai cách chấm Direction và existence gộp; existence gộp chỉ là số tham khảo khác thiết lập, không dùng chênh lệch của nó với Existence công bố làm kết luận reproduce. W3-TV2-07 đã đo đối chứng bộ exist/ hai lớp trên cùng fold ở nguồn 2. Các nguyên nhân khác vẫn chưa có ablation để phân bổ phần chênh với paper; giữ các giả thuyết tách khỏi kết luận thực nghiệm.
 
 ## 6. Artifact đã nghiệm thu và tái kiểm
 
-Thư mục chung hiện tại: [Drive tài khoản mới của TV2](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing). [Run đã hoàn thành](https://drive.google.com/drive/folders/1tI9yBvOBjVsKNgOLnpxwuBupKDLAA0YW) dùng checkpoint v2 tại `checkpoints/ilif/fold1/repro_w2_seed209_durable_v2/`. Run cũ `repro_w2_seed209` chỉ là evidence gián đoạn.
+W3-TV2-06: run card `runs/ilif_repro_exist_fold<k>.yaml` và `runs/ilif_repro_fold<k>.yaml` (k=2..5); evidence tại `runs/evidence/` cùng stem. Mỗi thư mục có README với link snapshot/receipt, raw card, scorer, audit toàn bộ epoch, `epoch_metrics.json` và `SHA256SUMS`. Sinh lại bảng 5 fold và phân tích chọn epoch bằng `python3 -m models.ilif.scripts.summarize_reproduce_folds`. Phần dưới giữ bằng chứng Direction fold 1 lịch sử.
+
+Thư mục chung hiện tại: [Drive tài khoản mới của TV2](https://drive.google.com/drive/folders/1lK63fgYuxOn-9CXSiIRtGauPBSJe-x7M?usp=sharing). [Run Direction fold 1 đã hoàn thành](https://drive.google.com/drive/folders/1tI9yBvOBjVsKNgOLnpxwuBupKDLAA0YW) dùng checkpoint v2 tại `checkpoints/ilif/fold1/repro_w2_seed209_durable_v2/`. Run cũ `repro_w2_seed209` chỉ là evidence gián đoạn.
 
 - [Snapshot epoch 30](https://drive.google.com/file/d/1YYTHdxi1_hFd-3xL2uMecNWpwl1A47fH/view): **1.884.774.400 byte**, SHA256 `f57d0e84f23215f6cd64678af705b83d8ae612ce1fece2ebe54d8011b0639e79`; đã tải đủ, kiểm SHA256/MD5/size trước giải nén.
 - [Receipt gốc](https://drive.google.com/file/d/12ntO3mGLn86FeyEcjZU4oe5YL6cZ0G2-/view), commit snapshot lúc `2026-11-18T06:41:13Z` (13:41 ngày 18/11, giờ Việt Nam).
@@ -116,14 +175,14 @@ Nhánh bàn giao `tv2/w2-ilif-report` đã tích hợp công cụ từ nhánh re
 
 ## 7. Sprint 3 — bảng giả thuyết và đối chiếu giao ước (24/11/2026)
 
-Bảng này tổng hợp trạng thái kiểm chứng, không phân bổ khoảng cách tới paper cho một nguyên nhân khi chưa có đối chứng. G1 chốt không chạy thêm fold v0.9; benchmark 5 fold dùng v1.5 và split topic, báo riêng.
+Bảng này giữ đối chiếu giao ước Sprint 3. Quyết định G1 về số fold đã được Sprint 3 bản 1.2 thay thế: reproduce v0.9 hiện đủ 5 fold cho cả hai thiết lập (mục 3); benchmark v1.5 và split topic báo riêng.
 
 | Nguồn chênh lệch | Trạng thái kiểm chứng | Điều có thể kết luận |
 | --- | --- | --- |
 | Nhãn pickle so với XML ∪ .tab | Đã kiểm toàn bộ tập cặp | 70579 cặp khớp; 261 nhãn khác (repo1/man0=67, repo0/man1=194). Chưa đo tác động của sửa nhãn khi train. |
 | KFold theo tài liệu so với split theo topic | Đã kiểm code và split; topic leakage là giả thuyết | Test KFold và dev topic là hai tập khác nhau; chưa có ablation kiểm soát độ khó topic. Không quy toàn bộ khoảng cách cho rò rỉ topic. |
 | Existence độc lập so với transfor3to2 | Đã kiểm raw predictions và scorer | Cùng epoch 22: existence 46,79%, metric nhạy chiều 44,90%. Đây là đổi cách chấm, không phải train mới. |
-| Chỉ một fold reproduce | Đã kiểm artifact và quyết định G1 | Chưa đo biến thiên qua fold/seed; không lấy số một fold làm trung bình 5 fold. |
+| Số fold reproduce | Đã đo 5 fold — W3-TV2-06 | Trung bình ± độ lệch chuẩn và fold 1 so với trung bình ở mục 3/5; chưa đo biến thiên nhiều seed. |
 | Seed 209 và resume | Đã kiểm cấu hình và checkpoint/RNG; độ nhạy chưa đo | Không có run đối chứng nhiều seed hoặc GPU chạy liền để định lượng ảnh hưởng. |
 | Phần cứng và thư viện | Đã ghi T4, Python/torch/PyG trong run card; thiếu pip freeze đầy đủ | Chưa chứng minh môi trường giống toàn bộ máy tác giả và chưa đo ảnh hưởng của thiết bị/phiên bản. |
 

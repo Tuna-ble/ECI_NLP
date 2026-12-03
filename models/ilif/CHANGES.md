@@ -99,3 +99,68 @@ Tự viết `scripts/stream_command.py`: stream stdout/stderr theo chunk, flush 
 ## Sửa tài liệu theo review TV1 — 14/11/2026
 
 Sửa hash vendor sau rebase thành `5cce8e6`; bỏ trạng thái Git trước khi push. Xóa HANDOFF.md và PR_DESCRIPTION.md; nội dung quyết định G1 được tập trung trong NOTES.md, mô tả PR quản lý trực tiếp trên GitHub. Cập nhật VALIDATION.md phân biệt thông tin TV2 xác nhận với bằng chứng đã có trong repo. Bổ sung run card và log thực từ ZIP Drive, chuẩn hóa theo mẫu TV4 tại commit `e3c3f296`. `repo_commit=null` được giữ nguyên vì chạy từ ZIP không có Git HEAD; không suy đoán hash nguồn. Checkpoint được runner ghi đã lưu nhưng binary không nằm trong ZIP cung cấp.
+
+## W3-TV2-07 — author exist/ binary fold 1
+
+- `prepare_data.py --data-variant default|exist`: separate pinned SHA256 tables;
+  exist downloads the original `data/database/exist/` blobs, without converting labels.
+- `run_reproduce.py`: exist adds upstream `--no_of_classes 2`, requires fold 1 /
+  seed 209 and checks the native KFold split before model initialization. Default
+  upstream arguments remain unchanged. No upstream files are modified.
+- `audit_reproduce_exist.py`: verifies both pinned pickle sets, document order,
+  native seed-209 fold 1 against recorded train/test/dev, and unordered candidate
+  labels/types. Metadata inspection does not compare tensor values.
+- `colab_durable.py`: optional injected Kaggle Drive service/local staging/store;
+  existing Colab defaults retained. Variant mismatch on restore is rejected.
+- `verify_reproduce_evidence.py`: selects pinned hashes and valid prediction classes
+  using the recorded data variant.
+- `kaggle_reproduce_exist.ipynb`: follows existing Kaggle install/Secrets workflow,
+  uses GPU 0 only on T4×2, confirmed Drive snapshots, independent scoring and evidence
+  export. Snapshot card keeps its legacy internal name for existing tooling;
+  submitted card is exported as `ilif_repro_exist_fold1.yaml`.
+
+Local preflight: train/test/dev = 186/47/25; 70,579 pairs, zero added/missing,
+zero binary-label/type differences; 2,867 reversed pairs. Evidence is in
+`runs/evidence/ilif_repro_exist_fold1/preflight.json`. Training has not been run.
+
+### W3-TV2-07 — nghiệm thu run Kaggle
+
+- Đã tải snapshot epoch 30, kiểm SHA256/MD5/size, 12 hash source và hai hash pickle
+  exist/; xác nhận native split khớp fold 1 mặc định.
+- `verify_reproduce_evidence.py` bổ sung tính lại metric từ raw predictions của
+  từng epoch, ngoài kiểm đầy đủ candidate/gold và chọn checkpoint theo dev.
+- `summarize_reproduce_exist.py` sinh bảng cùng fold 1 từ run card và scorer đã
+  kiểm chứng, đưa vào mục 5 nguồn 2; không nhập tay số bảng.
+- Run card `runs/ilif_repro_exist_fold1.yaml` và text evidence đã được bàn giao;
+  raw card, receipt, best predictions, 30 metric, audit và checksum được giữ.
+  Binary checkpoint và dự đoán các epoch khác nằm trong snapshot Drive.
+- Không sửa upstream hoặc chạy lại train/inference; nghiệm thu dự đoán run TV2.
+
+## W3-TV2-06 — chuẩn bị Kaggle fold 2–5
+
+- Nhánh `tv2/w3-ilif-repro-folds`, kế thừa task 07; chưa có kết quả GPU mới.
+- Hai notebook exist/ hai lớp và Direction ba lớp chạy liền fold 2–5, không dừng
+  kiểm tra sau epoch 1; giữ pinned environment, seed 209, 30 epoch và GPU 0.
+- `audit_reproduce_exist.py`: kiểm gate fold 1 như trước, mở rộng native KFold cho
+  fold 2–5 và so split exist/default; xử lý đúng fold không đều 47/47/47/46/46.
+- `run_reproduce.py`: cho phép exist fold 2–5, truyền đúng fold vào preflight;
+  mọi hyperparameter model/train khác giữ nguyên, không sửa upstream.
+- `colab_durable.py`: chọn folder/worker theo fold, kiểm fold/variant khi restore;
+  thêm giới hạn thời gian tùy chọn. Mặc định Colab fold 1 vẫn giữ như cũ.
+- `kaggle_reproduce.py` (tự viết): queue 30 epoch/fold, restore và bỏ qua train fold
+  hoàn tất, scorer độc lập, kiểm equality metric hai lớp và xuất card/text evidence.
+- `stream_command.py`: timeout tùy chọn dừng cả process group; task 06 đặt hạn
+  3 giờ/fold theo sprint, dừng queue và báo TV4 khi vượt.
+- `verify_reproduce_evidence.py`: chấm/kiểm được raw card và prediction identity
+  fold 1–5, dựng đúng KFold theo fold; không nới hash hoặc coverage.
+- `test_reproduce_fold_queue.py`: kiểm split đủ phủ pool một lần, routing và queue
+  hai variant, skip fold hoàn tất, dừng khi lỗi/timeout, notebook không output.
+
+## W3-TV2-06 — nghiệm thu reproduce 5 fold (27/11/2026)
+
+- `summarize_reproduce_folds.py` (tự viết): kiểm card/scorer/audit, sinh bảng Direction và Existence 5 fold, trung bình F1 ± độ lệch chuẩn tổng thể, chênh với paper, fold 1 so với trung bình và chẩn đoán chọn epoch từ metric thật.
+- `test_reproduce_summary.py` (tự viết): kiểm trung bình F1 từng fold và quy ước `ddof=0`.
+- `runs/ilif_repro_exist_fold2..5.yaml`, `runs/ilif_repro_fold2..5.yaml` và evidence tương ứng: raw card/receipt, split, 30 metric, best predictions, log, audit/source/pickle/archive hashes. Checkpoint và toàn bộ dự đoán epoch giữ trên Drive.
+- `report/sections/reproduce_ilif.md` (sửa): cập nhật phạm vi Sprint 3 bản 1.2, bảng và phân tích chọn epoch sinh bằng script; giữ đối chứng fold 1 lịch sử.
+- Kiểm archive size/MD5/SHA256, native KFold seed 209, candidate/gold/pred và tính lại metric đủ 30 epoch cho từng run mới; không sửa `upstream/`, cấu hình train, split hay độ đo. Mỗi fold chạy riêng nên trạng thái RNG khác CV tuần tự upstream.
+- README evidence task 07: sửa câu nhầm thứ tự merge thành 07 → 06, ghi ngoại lệ người dùng cho phép mở PR 06 phụ thuộc #37 trước merge.

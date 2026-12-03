@@ -1,4 +1,5 @@
 
+import importlib.util
 import json
 import re
 from pathlib import Path
@@ -8,6 +9,19 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 INPUT_FILE = PROJECT_ROOT / "output" / "explorer_ds.jsonl"
 OUTPUT_FILE = PROJECT_ROOT / "output" / "explorer_choose.jsonl"
+STATUS_FILE = PROJECT_ROOT / "output" / "stage_status.jsonl"
+
+PAIR_IDENTITY_PATH = Path(__file__).resolve().parents[1] / "utils" / "pair_identity.py"
+_spec = importlib.util.spec_from_file_location("dreci_choose_pair_identity", PAIR_IDENTITY_PATH)
+_pair_id_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_pair_id_mod)
+get_pair_id = _pair_id_mod.get_pair_id
+
+PROMPT_FIELDS = (
+    "causation_ans",
+    "causal_ans",
+    "causality_ans",
+)
 
 
 # Match JSON answers, including answers inside Markdown code fences
@@ -36,17 +50,29 @@ def extract_answer(text):
     return matches[-1].capitalize()
 
 
+def classify_choose_item(data):
+    """Classify one Explorer record into CHOOSE_SELECTED, CHOOSE_REJECTED, or EXPLORER_UNPARSED."""
+    answers = [extract_answer(data.get(field)) for field in PROMPT_FIELDS]
+    item_unparsed = sum(answer is None for answer in answers)
+    q = sum(answer == "Yes" for answer in answers)
+    if q >= 1:
+        status = "CHOOSE_SELECTED"
+    elif item_unparsed > 0:
+        status = "EXPLORER_UNPARSED"
+    else:
+        status = "CHOOSE_REJECTED"
+    try:
+        pair_id = data.get("pair_id") or get_pair_id(data)
+    except ValueError:
+        pair_id = None
+    return status, q, item_unparsed, pair_id
+
+
 def main():
     if not INPUT_FILE.exists():
         raise FileNotFoundError(f"Input file not found: {INPUT_FILE}")
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-
-    prompt_fields = [
-        "causation_ans",
-        "causal_ans",
-        "causality_ans"
-    ]
 
     total = 0
     selected = 0
@@ -55,7 +81,8 @@ def main():
     unparsed = 0
 
     with INPUT_FILE.open("r", encoding="utf-8") as infile, \
-         OUTPUT_FILE.open("w", encoding="utf-8") as outfile:
+         OUTPUT_FILE.open("w", encoding="utf-8") as outfile, \
+         STATUS_FILE.open("w", encoding="utf-8") as statusfile:
 
         for line_number, line in enumerate(infile, start=1):
             if not line.strip():
@@ -69,24 +96,29 @@ def main():
                 ) from exc
 
             total += 1
-
-            answers = [
-                extract_answer(data.get(field))
-                for field in prompt_fields
-            ]
-
-            unparsed += sum(answer is None for answer in answers)
-
-            # q = number of Yes answers among the three prompts
-            q = sum(answer == "Yes" for answer in answers)
+            status, q, item_unparsed, pair_id = classify_choose_item(data)
+            unparsed += item_unparsed
 
             label = data.get("bi_causal_label")
 
             if label == 1:
                 actual_positive += 1
 
+            statusfile.write(
+                json.dumps(
+                    {
+                        "pair_id": pair_id,
+                        "status": status,
+                        "q": q,
+                        "unparsed": item_unparsed,
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
+
             # Choose condition: q >= 1
-            if q >= 1:
+            if status == "CHOOSE_SELECTED":
                 selected += 1
 
                 if label == 1:

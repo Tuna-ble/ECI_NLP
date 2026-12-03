@@ -1,0 +1,57 @@
+model: dreci
+setting: original
+data: zhang_200_sample_seed42
+
+upstream_commit: null
+repo_commit: null
+fold: null
+seed: 42
+hardware: null
+time:
+  train_min: null
+  infer_min: 35.0467
+params:
+  total: null
+  trainable: null
+peak_vram_gb: null
+checkpoint: null
+log: "runs/evidence/dreci_repro_zhang_sample_deepseek/result/run.log"
+
+provider: deepinfra
+llm:
+  api_model: deepseek-ai/DeepSeek-V4.1-Flash-1017
+  calls: 870
+  tokens_in: 382477
+  tokens_out: 165459
+  cost_usd: 0.0861  # estimated, DeepInfra rates $0.098/$0.294 per 1M input/output tokens; checked 2026-12-01
+
+sample_size: 200
+stratification: 100 intra, 100 inter
+selected_by_explorer: 135
+explorer_omitted: 65
+reasoner_predictions: 135
+full_pipeline_omitted_prediction: 0
+metrics_scope: full_200_with_explorer_omitted_as_zero
+
+notes: |
+  Existing DeepSeek run output was integrated from externally supplied batch logs/output.
+  No API rerun was performed during integration.
+  Explorer selected 135/200 pairs (67.5%); 65 pairs were omitted (32.5%).
+  For full-pipeline metrics, Explorer-omitted pairs are assigned prediction 0 as
+  agreed for this experiment.
+  Full-pipeline metrics: accuracy 0.7550, precision 0.8440, recall 0.7419, F1 0.7897.
+  Selected-only Reasoner metrics (n=135): accuracy 0.7556, precision 0.8440,
+  recall 0.8519, F1 0.8479.
+  Runtime reported by batch metrics: 2102.8 seconds total (about 35m 3s).
+  API calls follow the stage breakdown in docs/api_budget.md §12.1:
+  Explorer 600 + Mediator 135 + Reasoner 135 = 870 calls.
+  The 135-call figure in supplied metrics refers to a stage or a narrower
+  metrics scope, not the total pipeline.
+  Estimated cost is calculated from 382477 input and 165459 output tokens
+  using DeepInfra rates of $0.098 and $0.294 per 1M tokens respectively;
+  it is not verified historical billing.
+  The run log identifies the model as deepseek-ai/DeepSeek-V4.1-Flash-1017
+  Raw batch outputs are summarized in
+  runs/evidence/dreci_repro_zhang_sample_deepseek/result.
+  This external EventStoryLine-shaped dataset is not converted into manifest
+  predictions; therefore no validated predictions file is created under predictions/.

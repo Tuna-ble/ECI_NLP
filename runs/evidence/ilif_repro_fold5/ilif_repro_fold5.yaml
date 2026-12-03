@@ -1,0 +1,126 @@
+{
+  "model": "ilif",
+  "setting": "original",
+  "data": "esc_v0.9",
+  "upstream_commit": "d89b0267051183da52d59ac5bb8d2b3fa775c8eb",
+  "fold": 5,
+  "seed": 209,
+  "epochs": 30,
+  "completed_epoch": 30,
+  "time": {
+    "train_min": 82.59974173431691,
+    "infer_min": 18.989335501366618,
+    "dev_min": 13.267492133533295
+  },
+  "sessions": [
+    {
+      "started_at": "2026-11-27T00:53:57.730966+00:00",
+      "resume": false,
+      "repo_commit": "f4a25a29ee221d8e1926ff1c5a391ad1f49a6ae3"
+    }
+  ],
+  "llm": null,
+  "notes": "Original three-class training, KFold over documents, best by upstream direction-sensitive dev F1 (ties latest). Test inference time is cumulative across all evaluated epochs. Raw IDs/node indices belong to pickle, not the W3 manifest prediction contract. Resume starts at the next durable epoch; interrupted partial epochs are replayed. Folds >1 run in isolation have different RNG state from sequential upstream CV.",
+  "status": "completed",
+  "log": "/kaggle/working/ilif_reproduce_runs/default/session-komxvsb6/run.log",
+  "hardware": {
+    "gpu": "Tesla T4",
+    "platform": "Linux-6.18.55+-x86_64-with-debian-trixie-sid",
+    "ram_gb": 31.346599578857422
+  },
+  "environment": {
+    "python": "3.7.16",
+    "torch": "1.13.1+cu117",
+    "pyg": "2.1.0",
+    "cuda": "11.7"
+  },
+  "repo_commit": "f4a25a29ee221d8e1926ff1c5a391ad1f49a6ae3",
+  "hyperparameters": {
+    "dataset_type": "EventStoryLine",
+    "model_type": "bert",
+    "inter_or_intra": "intra_and_inter",
+    "k_fold": 5,
+    "disable_cuda": false,
+    "use_cache": true,
+    "in_channels": {
+      "event": 768
+    },
+    "metadata": [
+      [
+        "event"
+      ],
+      [
+        [
+          "event",
+          "intra",
+          "event"
+        ],
+        [
+          "event",
+          "inter",
+          "event"
+        ]
+      ]
+    ],
+    "beta_inter": 0.7,
+    "beta_intra": 0.3,
+    "model_name": "bert-base-uncased",
+    "mlp_size": 2304,
+    "mlp_drop": 0.4,
+    "n_last": 768,
+    "threshold": 2,
+    "w": 0.6,
+    "gamma": 2.0,
+    "no_of_classes": 3,
+    "loss_type": "focal",
+    "max_iteration": 9,
+    "min_iteration": 2,
+    "num_heads": 4,
+    "seed": 209,
+    "batch_size": 1,
+    "epoch": 30,
+    "t_lr": 2e-05,
+    "lr": 0.0001,
+    "gradient_accumulation_steps": 1,
+    "weight_decay": 0.01,
+    "rate": 0.0,
+    "adam_epsilon": 1e-08,
+    "max_grad_norm": 1.0,
+    "warm_up_ratio": 0.1,
+    "class_weight": 0.75,
+    "logging_steps": 50,
+    "valid_epoch": 1,
+    "test_epoch": 1,
+    "log": ""
+  },
+  "data_sha256": {
+    "train": "792bd3f26b3565cfea427df3c1a3ad83c8a1a2ec0dba1feab101b5a9cee5e08f",
+    "dev": "0c1392087b00d9bdda0d8fc3c04ac8856eb5af8ef71d94431f7a98f2b7621d4c"
+  },
+  "source_sha256": {
+    "models/ilif/upstream/data/__init__.py": "bf3bee192acc8c845ed64ae956aab88f4c91b04197c43382b87f477ad1ad7883",
+    "models/ilif/upstream/data/process_esc_csr.py": "4cc1a3a64a6a90deba431ddce3918cb2e42dcbc6c8af6176da8d036f065da2a2",
+    "models/ilif/upstream/features_pkl_process/process.py": "b7a9e1aefa01b3bf86b1422aa2683035a1f07fa957b9f37defa1ad7d53997561",
+    "models/ilif/upstream/features_pkl_process/process_event.py": "78d16a291a53372e7d24e293541638dc2ca7bff9814651e917745b28f7d4a86a",
+    "models/ilif/upstream/main.py": "f71198d1642eebcdb67ced9831dd33dafee26a8f0b5d7a0f0055e127aee1d7e2",
+    "models/ilif/upstream/model/CGE.py": "fdede4ed80343cbde1bc84e409037ab7c5458f992bfd42e9e86c056b36b94072",
+    "models/ilif/upstream/model/__init__.py": "4e8174bf7ec353ef201a4e6a14f2cf3672030fefdd9ad0943de40888d4c4e31e",
+    "models/ilif/upstream/model/model.py": "ea1a8f6d280cdc8311fdf09971de79cc094658b40b8a6dd000cbea9324d41198",
+    "models/ilif/upstream/parameter.py": "7ba9df9b4d5122e8664e4596b517423bb608d5f684a2a4151b1a79de81fe6f5a",
+    "models/ilif/upstream/utils.py": "e46bb6f4dc0f4006ee09d04d1cda8d4a4972567808548002976293395d651165",
+    "models/ilif/scripts/run_reproduce.py": "10aefeec8caeb709ff6d350c4cdbfac0d0e2522addc41205d217815532bc5cc8",
+    "models/ilif/adapters/merge_labels.py": "9a7a7bf417a83875747bcc7a2a83f49fc149b39933bbdabf9188fe07e8abd08c"
+  },
+  "params": {
+    "total": 115393539,
+    "trainable": 115393539
+  },
+  "best_dev_f1": 0.30299089726918077,
+  "best_epoch": 18,
+  "best_checkpoint": "/kaggle/working/ilif_reproduce_runs/default/session-komxvsb6/best_epoch18.pt",
+  "checkpoint": "/kaggle/working/ilif_reproduce_runs/default/session-komxvsb6/last.pt",
+  "peak_vram_gb": 7.214925289154053,
+  "checkpoint_storage": "local staging; resume authority is verified Drive API receipt",
+  "durable_epoch": 29,
+  "durable_receipt": "1_MBsgKhueO1bN_8QXj7_h7hkbq7TM9VX"
+}

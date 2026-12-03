@@ -1,0 +1,101 @@
+{
+  "score": {
+    "model": "ilif",
+    "data": "esc_v0.9",
+    "setting": "original",
+    "fold": 3,
+    "status": "completed",
+    "complete": true,
+    "best_epoch": 28,
+    "completed_epoch": 30,
+    "epochs": 30,
+    "predictions_sha256": "c91ae717fe54e8c47769b8893999b93449a7cc44d2155d34e0cb48884991ed4e",
+    "run_card_sha256": "bcc1f4c5261f83b79b0e22338d1474998269dce235a2665a6981a7e528d60167",
+    "documents": 47,
+    "metrics": {
+      "intra": {
+        "pairs": 1842,
+        "existence": {
+          "tp": 209,
+          "fp": 49,
+          "fn": 118,
+          "precision": 0.810077519379845,
+          "recall": 0.6391437308868502,
+          "f1": 0.7145299145299145
+        },
+        "upstream_direction_sensitive": {
+          "tp": 209,
+          "fp": 49,
+          "fn": 118,
+          "precision": 0.810077519379845,
+          "recall": 0.6391437308868502,
+          "f1": 0.7145299145299145
+        }
+      },
+      "inter": {
+        "pairs": 10684,
+        "existence": {
+          "tp": 435,
+          "fp": 269,
+          "fn": 236,
+          "precision": 0.6178977272727273,
+          "recall": 0.6482861400894188,
+          "f1": 0.6327272727272727
+        },
+        "upstream_direction_sensitive": {
+          "tp": 435,
+          "fp": 269,
+          "fn": 236,
+          "precision": 0.6178977272727273,
+          "recall": 0.6482861400894188,
+          "f1": 0.6327272727272727
+        }
+      },
+      "all": {
+        "pairs": 12526,
+        "existence": {
+          "tp": 644,
+          "fp": 318,
+          "fn": 354,
+          "precision": 0.6694386694386695,
+          "recall": 0.6452905811623246,
+          "f1": 0.6571428571428571
+        },
+        "upstream_direction_sensitive": {
+          "tp": 644,
+          "fp": 318,
+          "fn": 354,
+          "precision": 0.6694386694386695,
+          "recall": 0.6452905811623246,
+          "f1": 0.6571428571428571
+        }
+      }
+    },
+    "selection": "Original upstream dev F1, not test F1"
+  },
+  "checks": {
+    "archive_sha256": "aef0864c8eb277989baf7640b08982eb25e0fca7d461da0d664d0134158c8cb0",
+    "archive_bytes": 1893519360,
+    "source_files": 12,
+    "pinned_pickles": 2,
+    "epochs_candidate_gold_verified": 30,
+    "epochs_metrics_recomputed": 30,
+    "test_pairs": 12526,
+    "split_documents": {
+      "train": 186,
+      "dev": 25,
+      "test": 47
+    },
+    "best_selected_by_dev": 28
+  },
+  "confusion_gold_rows_pred_columns": [
+    [
+      11210,
+      318
+    ],
+    [
+      354,
+      644
+    ]
+  ]
+}
