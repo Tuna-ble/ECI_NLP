@@ -15,9 +15,9 @@ Mỗi ô ghi số cặp và tỷ lệ trong cùng lớp gold và phạm vi câu.
 | DiffusECI-base | hợp lệ | hợp lệ | hợp lệ | hợp lệ | hợp lệ | hợp lệ |
 | iLIF | hợp lệ | hợp lệ | hợp lệ | hợp lệ | hợp lệ | hợp lệ |
 | RoBERTa-base | hợp lệ | hợp lệ | hợp lệ | hợp lệ | hợp lệ | hợp lệ |
-| Dr.ECI | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Vanilla LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| CoT LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
+| Dr.ECI | chưa có | chưa có | chưa có | chưa có | chưa có | hợp lệ |
+| Vanilla LLM | chưa có | chưa có | chưa có | chưa có | chưa có | hợp lệ |
+| CoT LLM | chưa có | chưa có | chưa có | chưa có | chưa có | hợp lệ |
 
 ### Bảng A · 8 mẫu hình trên các fold
 
@@ -51,22 +51,22 @@ Mỗi ô ghi số cặp và tỷ lệ trong cùng lớp gold và phạm vi câu.
 
 | Nhóm | Gold 1 · intra | Gold 1 · inter | Gold 1 · all | Gold 0 · intra | Gold 0 · inter | Gold 0 · all |
 | --- | --- | --- | --- | --- | --- | --- |
-| Tất cả đúng | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Cả 3 mô hình paper cùng sai | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Chỉ LLM đúng | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Chỉ mô hình huấn luyện đúng | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| ↳ Chỉ D | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| ↳ Chỉ I | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| ↳ Chỉ R | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| ↳ D+I | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| ↳ D+R | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| ↳ I+R | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| ↳ D+I+R | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Khác | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
+| Tất cả đúng | 26 (6.84%) | 15 (1.96%) | 41 (3.58%) | 945 (58.48%) | 7557 (76.15%) | 8502 (73.67%) |
+| Cả 3 mô hình paper cùng sai | 92 (24.21%) | 302 (39.48%) | 394 (34.41%) | 26 (1.61%) | 18 (0.18%) | 44 (0.38%) |
+| ↳ trong đó R đúng | 3 (0.79%) | 14 (1.83%) | 17 (1.48%) | 7 (0.43%) | 8 (0.08%) | 15 (0.13%) |
+| Chỉ LLM đúng | 115 (30.26%) | 301 (39.35%) | 416 (36.33%) | 25 (1.55%) | 13 (0.13%) | 38 (0.33%) |
+| Chỉ mô hình huấn luyện đúng | 72 (18.95%) | 65 (8.50%) | 137 (11.97%) | 495 (30.63%) | 1769 (17.83%) | 2264 (19.62%) |
+| ↳ Chỉ D | 11 (2.89%) | 5 (0.65%) | 16 (1.40%) | 3 (0.19%) | 6 (0.06%) | 9 (0.08%) |
+| ↳ Chỉ I | 13 (3.42%) | 41 (5.36%) | 54 (4.72%) | 30 (1.86%) | 15 (0.15%) | 45 (0.39%) |
+| ↳ D+I | 6 (1.58%) | 2 (0.26%) | 8 (0.70%) | 8 (0.50%) | 11 (0.11%) | 19 (0.16%) |
+| ↳ D+R | 21 (5.53%) | 9 (1.18%) | 30 (2.62%) | 32 (1.98%) | 127 (1.28%) | 159 (1.38%) |
+| ↳ I+R | 4 (1.05%) | 3 (0.39%) | 7 (0.61%) | 14 (0.87%) | 13 (0.13%) | 27 (0.23%) |
+| ↳ D+I+R | 17 (4.47%) | 5 (0.65%) | 22 (1.92%) | 408 (25.25%) | 1597 (16.09%) | 2005 (17.37%) |
+| Khác | 75 (19.74%) | 82 (10.72%) | 157 (13.71%) | 125 (7.74%) | 567 (5.71%) | 692 (6.00%) |
 | Tổng cặp llm_subset | 380 (100.00%) | 765 (100.00%) | 1145 (100.00%) | 1616 (100.00%) | 9924 (100.00%) | 11540 (100.00%) |
-| Dr.ECI đúng, cả Vanilla lẫn CoT đều sai | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
+| Dr.ECI đúng, cả Vanilla lẫn CoT đều sai | 17 (4.47%) | 27 (3.53%) | 44 (3.84%) | 70 (4.33%) | 159 (1.60%) | 229 (1.98%) |
 
-Thứ tự ưu tiên là Tất cả đúng → Cả 3 mô hình paper cùng sai (D, I và Dr.ECI) → Chỉ LLM đúng → Chỉ mô hình huấn luyện đúng → Khác. Mỗi cặp vào nhóm đầu tiên thỏa điều kiện.
+Thứ tự ưu tiên là Tất cả đúng → Cả 3 mô hình paper cùng sai (D, I và Dr.ECI) → Chỉ LLM đúng → Chỉ mô hình huấn luyện đúng → Khác. Mỗi cặp vào nhóm đầu tiên thỏa điều kiện. Vì vậy nhóm con "Chỉ R" không xuất hiện: các cặp chỉ RoBERTa-base đúng nằm ở dòng "↳ trong đó R đúng".
 
 ## 2. Cận trên oracle
 
@@ -85,15 +85,9 @@ Oracle dự đoán dương khi ít nhất một mô hình trong tập dự đoá
 | RoBERTa-base | intra | 865 | 791 | 979 | 52.23 | 46.91 | 49.43 |
 | RoBERTa-base | inter | 1155 | 1724 | 2577 | 40.12 | 30.95 | 34.94 |
 | RoBERTa-base | all | 2020 | 2515 | 3556 | 44.54 | 36.23 | 39.96 |
-| Dr.ECI | intra | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Dr.ECI | inter | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Dr.ECI | all | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
 | Oracle D + I + R | intra | 1193 | 1336 | 651 | 47.17 | 64.70 | 54.56 |
 | Oracle D + I + R | inter | 1876 | 5549 | 1856 | 25.27 | 50.27 | 33.63 |
 | Oracle D + I + R | all | 3069 | 6885 | 2507 | 30.83 | 55.04 | 39.52 |
-| Oracle D + I + R + Dr.ECI | intra | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Oracle D + I + R + Dr.ECI | inter | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Oracle D + I + R + Dr.ECI | all | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
 
 ### Bảng B
 
@@ -108,15 +102,15 @@ Oracle dự đoán dương khi ít nhất một mô hình trong tập dự đoá
 | RoBERTa-base | intra | 104 | 148 | 276 | 41.27 | 27.37 | 32.91 |
 | RoBERTa-base | inter | 66 | 112 | 699 | 37.08 | 8.63 | 14.00 |
 | RoBERTa-base | all | 170 | 260 | 975 | 39.53 | 14.85 | 21.59 |
-| Dr.ECI | intra | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Dr.ECI | inter | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Dr.ECI | all | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
+| Dr.ECI | intra | 216 | 521 | 164 | 29.31 | 56.84 | 38.68 |
+| Dr.ECI | inter | 398 | 1787 | 367 | 18.22 | 52.03 | 26.98 |
+| Dr.ECI | all | 614 | 2308 | 531 | 21.01 | 53.62 | 30.19 |
 | Oracle D + I + R | intra | 176 | 263 | 204 | 40.09 | 46.32 | 42.98 |
 | Oracle D + I + R | inter | 176 | 770 | 589 | 18.60 | 23.01 | 20.57 |
 | Oracle D + I + R | all | 352 | 1033 | 793 | 25.42 | 30.74 | 27.83 |
-| Oracle D + I + R + Dr.ECI | intra | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Oracle D + I + R + Dr.ECI | inter | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Oracle D + I + R + Dr.ECI | all | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
+| Oracle D + I + R + Dr.ECI | intra | 291 | 671 | 89 | 30.25 | 76.58 | 43.37 |
+| Oracle D + I + R + Dr.ECI | inter | 477 | 2367 | 288 | 16.77 | 62.35 | 26.43 |
+| Oracle D + I + R + Dr.ECI | all | 768 | 3038 | 377 | 20.18 | 67.07 | 31.02 |
 
 ## 3. Chồng lấn lỗi theo cặp mô hình
 
@@ -136,48 +130,83 @@ Jaccard tính theo %. Dấu — biểu thị hợp hai tập lỗi rỗng.
 | --- | --- | --- | --- | --- | --- | --- |
 | DiffusECI-base / iLIF | 64.94% | 83.88% | 78.02% | 24.05% | 5.41% | 9.94% |
 | DiffusECI-base / RoBERTa-base | 81.44% | 91.91% | 88.92% | 57.81% | 39.39% | 49.30% |
-| DiffusECI-base / Dr.ECI | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| DiffusECI-base / Vanilla LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| DiffusECI-base / CoT LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
+| DiffusECI-base / Dr.ECI | 35.50% | 47.99% | 44.26% | 11.55% | 2.47% | 4.71% |
+| DiffusECI-base / Vanilla LLM | 38.61% | 55.51% | 50.49% | 10.26% | 3.86% | 5.91% |
+| DiffusECI-base / CoT LLM | 33.33% | 41.62% | 39.21% | 10.98% | 2.30% | 4.29% |
 | iLIF / RoBERTa-base | 70.69% | 81.76% | 78.34% | 23.71% | 5.31% | 9.73% |
-| iLIF / Dr.ECI | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| iLIF / Vanilla LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| iLIF / CoT LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| RoBERTa-base / Dr.ECI | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| RoBERTa-base / Vanilla LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| RoBERTa-base / CoT LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Dr.ECI / Vanilla LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Dr.ECI / CoT LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
-| Vanilla LLM / CoT LLM | chưa có | chưa có | chưa có | chưa có | chưa có | chưa có |
+| iLIF / Dr.ECI | 37.69% | 45.34% | 42.88% | 10.18% | 6.57% | 7.32% |
+| iLIF / Vanilla LLM | 39.33% | 50.92% | 47.24% | 9.01% | 7.25% | 7.70% |
+| iLIF / CoT LLM | 30.00% | 39.13% | 36.18% | 10.42% | 6.90% | 7.60% |
+| RoBERTa-base / Dr.ECI | 37.07% | 46.03% | 43.29% | 9.85% | 2.26% | 4.14% |
+| RoBERTa-base / Vanilla LLM | 38.32% | 53.23% | 48.66% | 8.87% | 4.05% | 5.60% |
+| RoBERTa-base / CoT LLM | 34.19% | 39.72% | 38.07% | 9.96% | 2.49% | 4.20% |
+| Dr.ECI / Vanilla LLM | 48.88% | 57.66% | 54.94% | 43.61% | 30.51% | 33.61% |
+| Dr.ECI / CoT LLM | 60.00% | 62.92% | 62.01% | 56.33% | 50.47% | 51.71% |
+| Vanilla LLM / CoT LLM | 50.98% | 52.19% | 51.83% | 43.44% | 28.36% | 31.72% |
 
 ## 4. Ví dụ
 
-Mẫu dùng seed 42 và ưu tiên cặp có trong CSV gán nhãn.
+Mẫu dùng seed 42 và ưu tiên cặp có trong CSV gán nhãn. CSV gán nhãn lấy mẫu trên llm_subset, tức các tài liệu test của fold 1, nên ví dụ Bảng A đều thuộc fold 1.
 
 ### Cả 3 cùng sai (FN), Bảng A
 
 | split | doc_id | e1 | e2 | pair_type | sent_dist | gold | DiffusECI-base | iLIF | RoBERTa-base | error_types | Câu gốc |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| fold1 | 5_1ecbplus | e20 | e37 | inter | 37 | 1 | 0 | 0 | 0 | — | King said he decided on Saturday to fire O'Brien , and then checked with Cheeks to see if he'd be interested in the **job** .<br>But O'Brien is **gone** now . |
-| fold1 | 1_4ecbplus | e17 | e18 | intra | 0 | 1 | 0 | 0 | 0 | — | According to the NYDN , LiLo **showed up** to Morningside at around noon , **spent** a couple of minutes there , got spooked by the paparazzi ( uh huh ) and then jumped back into her SUV . |
-| fold1 | 1_14ecbplus | e2 | e3 | inter | 3 | 1 | 0 | 0 | 0 | — | Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'<br>Lindsay Lohan **checked into** the Betty Ford Clinic in Rancho Mirage , Calif . , on Thursday night , for what is to be a three - month stay , her rep confirms to PEOPLE . |
+| fold1 | 1_8ecbplus | e30 | e31 | intra | 0 | 1 | 0 | 0 | 0 | IMPLICIT | The **challenge** now is to **keep** her there for the 90 days , " the source told us . |
+| fold1 | 1_14ecbplus | e2 | e9 | inter | 5 | 1 | 0 | 0 | 0 | COREF | Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'<br>She is interested in **going back** to Betty Ford because she knows everyone there . " |
+| fold1 | 3_8ecbplus | e11 | e22 | inter | 3 | 1 | 0 | 0 | 0 | COREF | After facing serious questions about how 900 prohibited cell phones were smuggled into Texas prisons this year , along with drugs and weapons , the Texas Department of Criminal Justice found itself on the defensive again Tuesday while trying to **find** an inmate who escaped despite being shackled to a wheelchair .<br>Comeaux **escaped** Monday morning as transport officers tried to move him in a TDCJ van from the Estelle prison unit in Huntsville to the Stiles Unit in Beaumont . |
 
 ### Cả 3 cùng sai (FP), Bảng A
 
 | split | doc_id | e1 | e2 | pair_type | sent_dist | gold | DiffusECI-base | iLIF | RoBERTa-base | error_types | Câu gốc |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| fold1 | 4_4ecbplus | e7 | e8 | intra | 0 | 0 | 1 | 1 | 1 | — | It has been confirmed by publicist Harlan Boll that the 1940s Hollywood actress and record - setting swimmer , Esther Williams , **died** on 6th June in her **sleep** . |
-| fold1 | 1_8ecbplus | e7 | e11 | inter | 1 | 0 | 1 | 1 | 1 | — | The actress re - hired longtime **attorney** Shawn Holley to handle her case .<br>Heller told a judge during a **hearing** Thursday morning that Lohan had checked in to the Morningside Recovery rehab facility , but the starlet left it after a few minutes . |
-| fold1 | 3_11ecbplus | e12 | e33 | inter | 3 | 0 | 1 | 1 | 1 | — | The Nov . 30 escape by Arcade Joseph Comeaux Jr . , a convicted rapist recaptured last month after eight days on the run in Baytown and Houston , has led to unprecedented **fallout** at the prison unit where he was housed , with the largest number of TDCJ employees ever facing termination or disciplinary action because of a single incident , said TDCJ Inspector General John Moriarty .<br>So far , 11 Estelle unit employees have been recommended for termination or faced **consequences** related to Comeaux's escape . |
+| fold1 | 4_4ecbplus | e7 | e8 | intra | 0 | 0 | 1 | 1 | 1 | TEMPORAL | It has been confirmed by publicist Harlan Boll that the 1940s Hollywood actress and record - setting swimmer , Esther Williams , **died** on 6th June in her **sleep** . |
+| fold1 | 1_5ecbplus | e7 | e10 | intra | 0 | 0 | 1 | 1 | 1 | INDIRECT | Lindsay Lohan ’ s attorney said Thursday the actress checked into a California rehab facility , but a state official said it is unlicensed to perform the type of restrictive in - patient **treatment** a judge required the actress to receive in a misdemeanor **driving** case . |
+| fold1 | 3_2ecbplus | e9 | e11 | intra | 0 | 0 | 1 | 1 | 1 | INDIRECT | Arcade Joseph Comeaux Jr . , 49 , is serving a life **sentence** for several charges – including **indecency** with a child – and was en route from the Estelle Unit in Huntsville , Texas , to the Stiles Unit in Beaumont , Texas , when he escaped just after 9 a . m . |
 
 ### Chỉ LLM đúng, Bảng B
 
-chưa có
+| split | doc_id | e1 | e2 | pair_type | sent_dist | gold | DiffusECI-base | iLIF | RoBERTa-base | Dr.ECI | Vanilla LLM | CoT LLM | error_types | Câu gốc |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| llm_subset | 5_1ecbplus | e1 | e4 | inter | 2 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | COREF, IMPLICIT | Cheeks **returns** as Sixers' fixer Jim O'Brien was shown the door after a single tumultuous season .<br>Billy King spun the 76ers' head coach revolving door again yesterday , **pushing out** Jim O'Brien after just one season and bringing in Maurice Cheeks , the popular former Sixers player and assistant coach , as O'Brien's replacement . |
+| llm_subset | 1_14ecbplus | e2 | e9 | inter | 5 | 1 | 0 | 0 | 0 | 1 | 1 | 1 | COREF | Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'<br>She is interested in **going back** to Betty Ford because she knows everyone there . " |
+| llm_subset | 1_14ecbplus | e2 | e3 | inter | 3 | 1 | 0 | 0 | 0 | 1 | 0 | 1 | COREF, IMPLICIT | Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'<br>Lindsay Lohan **checked into** the Betty Ford Clinic in Rancho Mirage , Calif . , on Thursday night , for what is to be a three - month stay , her rep confirms to PEOPLE . |
 
 ### Chỉ mô hình huấn luyện đúng, Bảng B
 
-chưa có
+| split | doc_id | e1 | e2 | pair_type | sent_dist | gold | DiffusECI-base | iLIF | RoBERTa-base | Dr.ECI | Vanilla LLM | CoT LLM | error_types | Câu gốc |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| llm_subset | 3_6ecbplus | e5 | e6 | intra | 0 | 1 | 0 | 1 | 1 | 0 | 0 | 1 | IMPLICIT | The Texas Department of Criminal Justice is searching for an escaped inmate who is considered **armed** and **dangerous** , MyFoxHouston . com reports . |
+| llm_subset | 1_12ecbplus | e7 | e22 | inter | 3 | 0 | 0 | 0 | 0 | 1 | 0 | 1 | OTHER | “ The “ Mean Girls ” star fooled an L . A Superior Court judge , a Santa Monica prosecutor and apparently her own lawyer , by pretending to check into a rehabilitation facility , but **chickening out** when she got there .<br>Lohan reportedly pulled up to Morningside in an SUV but the vehicle left without the actress ever **getting out** . |
+| llm_subset | 1_10ecbplus | e13 | e16 | intra | 0 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | INDIRECT | Lohan was previously at Betty Ford from September 2010 to January 2011 after a probation **violation** in a prior drunk driving **case** . |
 
 ## 5. Nối với gán nhãn lỗi
 
-chờ W5-TV*-01
+Mỗi mã được đếm một lần cho mỗi cặp và mỗi mô hình gán nhãn.
+
+| Mẫu hình Bảng A | Mô hình gán nhãn | Mã lỗi và số cặp |
+| --- | --- | --- |
+| D✓ I✓ R✓ | DiffusECI-base | — |
+| D✓ I✓ R✓ | Dr.ECI | INDIRECT (2), LABEL_NOISE (5), OTHER (5), TEMPORAL (3) |
+| D✓ I✓ R✓ | iLIF | — |
+| D✓ I✓ R✗ | DiffusECI-base | — |
+| D✓ I✓ R✗ | Dr.ECI | — |
+| D✓ I✓ R✗ | iLIF | — |
+| D✓ I✗ R✓ | DiffusECI-base | — |
+| D✓ I✗ R✓ | Dr.ECI | COREF (1) |
+| D✓ I✗ R✓ | iLIF | DIST (1), INDIRECT (4), OTHER (3), TEMPORAL (2) |
+| D✓ I✗ R✗ | DiffusECI-base | — |
+| D✓ I✗ R✗ | Dr.ECI | — |
+| D✓ I✗ R✗ | iLIF | IMPLICIT (1), INDIRECT (1) |
+| D✗ I✓ R✓ | DiffusECI-base | COREF (1), INDIRECT (1), OTHER (1) |
+| D✗ I✓ R✓ | Dr.ECI | IMPLICIT (1) |
+| D✗ I✓ R✓ | iLIF | — |
+| D✗ I✓ R✗ | DiffusECI-base | COREF (3), DIST (1), IMPLICIT (1), INDIRECT (4), LABEL_NOISE (1), OTHER (2), TEMPORAL (1) |
+| D✗ I✓ R✗ | Dr.ECI | COREF (1), OTHER (1) |
+| D✗ I✓ R✗ | iLIF | — |
+| D✗ I✗ R✓ | DiffusECI-base | OTHER (1), TEMPORAL (1) |
+| D✗ I✗ R✓ | Dr.ECI | — |
+| D✗ I✗ R✓ | iLIF | OTHER (2) |
+| D✗ I✗ R✗ | DiffusECI-base | COREF (7), DIST (2), IMPLICIT (6), INDIRECT (1), LONG_DOC (2), OTHER (1), TEMPORAL (1) |
+| D✗ I✗ R✗ | Dr.ECI | COREF (5), DIST (1), IMPLICIT (4), INDIRECT (1), LABEL_NOISE (1), LONG_DOC (1) |
+| D✗ I✗ R✗ | iLIF | COREF (9), DIST (2), IMPLICIT (5), INDIRECT (3), LABEL_NOISE (1), LONG_DOC (2), OTHER (1) |

@@ -1,5 +1,106 @@
 {
-  "annotation_counts": "chờ W5-TV*-01",
+  "annotation_counts": {
+    "D✓ I✓ R✓": {
+      "diffusECI": {},
+      "dreci": {
+        "INDIRECT": 2,
+        "LABEL_NOISE": 5,
+        "OTHER": 5,
+        "TEMPORAL": 3
+      },
+      "ilif": {}
+    },
+    "D✓ I✓ R✗": {
+      "diffusECI": {},
+      "dreci": {},
+      "ilif": {}
+    },
+    "D✓ I✗ R✓": {
+      "diffusECI": {},
+      "dreci": {
+        "COREF": 1
+      },
+      "ilif": {
+        "DIST": 1,
+        "INDIRECT": 4,
+        "OTHER": 3,
+        "TEMPORAL": 2
+      }
+    },
+    "D✓ I✗ R✗": {
+      "diffusECI": {},
+      "dreci": {},
+      "ilif": {
+        "IMPLICIT": 1,
+        "INDIRECT": 1
+      }
+    },
+    "D✗ I✓ R✓": {
+      "diffusECI": {
+        "COREF": 1,
+        "INDIRECT": 1,
+        "OTHER": 1
+      },
+      "dreci": {
+        "IMPLICIT": 1
+      },
+      "ilif": {}
+    },
+    "D✗ I✓ R✗": {
+      "diffusECI": {
+        "COREF": 3,
+        "DIST": 1,
+        "IMPLICIT": 1,
+        "INDIRECT": 4,
+        "LABEL_NOISE": 1,
+        "OTHER": 2,
+        "TEMPORAL": 1
+      },
+      "dreci": {
+        "COREF": 1,
+        "OTHER": 1
+      },
+      "ilif": {}
+    },
+    "D✗ I✗ R✓": {
+      "diffusECI": {
+        "OTHER": 1,
+        "TEMPORAL": 1
+      },
+      "dreci": {},
+      "ilif": {
+        "OTHER": 2
+      }
+    },
+    "D✗ I✗ R✗": {
+      "diffusECI": {
+        "COREF": 7,
+        "DIST": 2,
+        "IMPLICIT": 6,
+        "INDIRECT": 1,
+        "LONG_DOC": 2,
+        "OTHER": 1,
+        "TEMPORAL": 1
+      },
+      "dreci": {
+        "COREF": 5,
+        "DIST": 1,
+        "IMPLICIT": 4,
+        "INDIRECT": 1,
+        "LABEL_NOISE": 1,
+        "LONG_DOC": 1
+      },
+      "ilif": {
+        "COREF": 9,
+        "DIST": 2,
+        "IMPLICIT": 5,
+        "INDIRECT": 3,
+        "LABEL_NOISE": 1,
+        "LONG_DOC": 2,
+        "OTHER": 1
+      }
+    }
+  },
   "availability": {
     "fold1": {
       "cot_llm": "chưa có",
@@ -42,41 +143,24 @@
       "vanilla_llm": "chưa có"
     },
     "llm_subset": {
-      "cot_llm": "chưa có",
+      "cot_llm": "ok",
       "diffusECI": "ok",
-      "dreci": "chưa có",
+      "dreci": "ok",
       "ilif": "ok",
       "roberta_base": "ok",
-      "vanilla_llm": "chưa có"
+      "vanilla_llm": "ok"
     }
   },
   "dataset": "ESC v1.5",
   "examples": {
     "all_wrong_fn": [
       {
-        "doc_id": "5_1ecbplus",
-        "e1": "e20",
-        "e2": "e37",
-        "error_types": [],
-        "gold": 1,
-        "pair_type": "inter",
-        "pred": {
-          "diffusECI": 0,
-          "ilif": 0,
-          "roberta_base": 0
-        },
-        "sent_dist": 37,
-        "sentences": [
-          "King said he decided on Saturday to fire O'Brien , and then checked with Cheeks to see if he'd be interested in the **job** .",
-          "But O'Brien is **gone** now ."
+        "doc_id": "1_8ecbplus",
+        "e1": "e30",
+        "e2": "e31",
+        "error_types": [
+          "IMPLICIT"
         ],
-        "split": "fold1"
-      },
-      {
-        "doc_id": "1_4ecbplus",
-        "e1": "e17",
-        "e2": "e18",
-        "error_types": [],
         "gold": 1,
         "pair_type": "intra",
         "pred": {
@@ -86,15 +170,38 @@
         },
         "sent_dist": 0,
         "sentences": [
-          "According to the NYDN , LiLo **showed up** to Morningside at around noon , **spent** a couple of minutes there , got spooked by the paparazzi ( uh huh ) and then jumped back into her SUV ."
+          "The **challenge** now is to **keep** her there for the 90 days , \" the source told us ."
         ],
         "split": "fold1"
       },
       {
         "doc_id": "1_14ecbplus",
         "e1": "e2",
-        "e2": "e3",
-        "error_types": [],
+        "e2": "e9",
+        "error_types": [
+          "COREF"
+        ],
+        "gold": 1,
+        "pair_type": "inter",
+        "pred": {
+          "diffusECI": 0,
+          "ilif": 0,
+          "roberta_base": 0
+        },
+        "sent_dist": 5,
+        "sentences": [
+          "Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'",
+          "She is interested in **going back** to Betty Ford because she knows everyone there . \""
+        ],
+        "split": "fold1"
+      },
+      {
+        "doc_id": "3_8ecbplus",
+        "e1": "e11",
+        "e2": "e22",
+        "error_types": [
+          "COREF"
+        ],
         "gold": 1,
         "pair_type": "inter",
         "pred": {
@@ -104,8 +211,8 @@
         },
         "sent_dist": 3,
         "sentences": [
-          "Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'",
-          "Lindsay Lohan **checked into** the Betty Ford Clinic in Rancho Mirage , Calif . , on Thursday night , for what is to be a three - month stay , her rep confirms to PEOPLE ."
+          "After facing serious questions about how 900 prohibited cell phones were smuggled into Texas prisons this year , along with drugs and weapons , the Texas Department of Criminal Justice found itself on the defensive again Tuesday while trying to **find** an inmate who escaped despite being shackled to a wheelchair .",
+          "Comeaux **escaped** Monday morning as transport officers tried to move him in a TDCJ van from the Estelle prison unit in Huntsville to the Stiles Unit in Beaumont ."
         ],
         "split": "fold1"
       }
@@ -115,7 +222,9 @@
         "doc_id": "4_4ecbplus",
         "e1": "e7",
         "e2": "e8",
-        "error_types": [],
+        "error_types": [
+          "TEMPORAL"
+        ],
         "gold": 0,
         "pair_type": "intra",
         "pred": {
@@ -130,53 +239,228 @@
         "split": "fold1"
       },
       {
-        "doc_id": "1_8ecbplus",
+        "doc_id": "1_5ecbplus",
         "e1": "e7",
-        "e2": "e11",
-        "error_types": [],
+        "e2": "e10",
+        "error_types": [
+          "INDIRECT"
+        ],
         "gold": 0,
-        "pair_type": "inter",
+        "pair_type": "intra",
         "pred": {
           "diffusECI": 1,
           "ilif": 1,
           "roberta_base": 1
         },
-        "sent_dist": 1,
+        "sent_dist": 0,
         "sentences": [
-          "The actress re - hired longtime **attorney** Shawn Holley to handle her case .",
-          "Heller told a judge during a **hearing** Thursday morning that Lohan had checked in to the Morningside Recovery rehab facility , but the starlet left it after a few minutes ."
+          "Lindsay Lohan ’ s attorney said Thursday the actress checked into a California rehab facility , but a state official said it is unlicensed to perform the type of restrictive in - patient **treatment** a judge required the actress to receive in a misdemeanor **driving** case ."
         ],
         "split": "fold1"
       },
       {
-        "doc_id": "3_11ecbplus",
-        "e1": "e12",
-        "e2": "e33",
-        "error_types": [],
+        "doc_id": "3_2ecbplus",
+        "e1": "e9",
+        "e2": "e11",
+        "error_types": [
+          "INDIRECT"
+        ],
         "gold": 0,
-        "pair_type": "inter",
+        "pair_type": "intra",
         "pred": {
           "diffusECI": 1,
           "ilif": 1,
           "roberta_base": 1
         },
-        "sent_dist": 3,
+        "sent_dist": 0,
         "sentences": [
-          "The Nov . 30 escape by Arcade Joseph Comeaux Jr . , a convicted rapist recaptured last month after eight days on the run in Baytown and Houston , has led to unprecedented **fallout** at the prison unit where he was housed , with the largest number of TDCJ employees ever facing termination or disciplinary action because of a single incident , said TDCJ Inspector General John Moriarty .",
-          "So far , 11 Estelle unit employees have been recommended for termination or faced **consequences** related to Comeaux's escape ."
+          "Arcade Joseph Comeaux Jr . , 49 , is serving a life **sentence** for several charges – including **indecency** with a child – and was en route from the Estelle Unit in Huntsville , Texas , to the Stiles Unit in Beaumont , Texas , when he escaped just after 9 a . m ."
         ],
         "split": "fold1"
       }
     ],
-    "llm_only": "chưa có",
-    "trained_only": "chưa có"
+    "llm_only": [
+      {
+        "doc_id": "5_1ecbplus",
+        "e1": "e1",
+        "e2": "e4",
+        "error_types": [
+          "COREF",
+          "IMPLICIT"
+        ],
+        "gold": 1,
+        "pair_type": "inter",
+        "pred": {
+          "cot_llm": 1,
+          "diffusECI": 0,
+          "dreci": 1,
+          "ilif": 0,
+          "roberta_base": 0,
+          "vanilla_llm": 0
+        },
+        "sent_dist": 2,
+        "sentences": [
+          "Cheeks **returns** as Sixers' fixer Jim O'Brien was shown the door after a single tumultuous season .",
+          "Billy King spun the 76ers' head coach revolving door again yesterday , **pushing out** Jim O'Brien after just one season and bringing in Maurice Cheeks , the popular former Sixers player and assistant coach , as O'Brien's replacement ."
+        ],
+        "split": "llm_subset"
+      },
+      {
+        "doc_id": "1_14ecbplus",
+        "e1": "e2",
+        "e2": "e9",
+        "error_types": [
+          "COREF"
+        ],
+        "gold": 1,
+        "pair_type": "inter",
+        "pred": {
+          "cot_llm": 1,
+          "diffusECI": 0,
+          "dreci": 1,
+          "ilif": 0,
+          "roberta_base": 0,
+          "vanilla_llm": 1
+        },
+        "sent_dist": 5,
+        "sentences": [
+          "Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'",
+          "She is interested in **going back** to Betty Ford because she knows everyone there . \""
+        ],
+        "split": "llm_subset"
+      },
+      {
+        "doc_id": "1_14ecbplus",
+        "e1": "e2",
+        "e2": "e3",
+        "error_types": [
+          "COREF",
+          "IMPLICIT"
+        ],
+        "gold": 1,
+        "pair_type": "inter",
+        "pred": {
+          "cot_llm": 1,
+          "diffusECI": 0,
+          "dreci": 1,
+          "ilif": 0,
+          "roberta_base": 0,
+          "vanilla_llm": 0
+        },
+        "sent_dist": 3,
+        "sentences": [
+          "Lindsay Lohan Checks Into Betty Ford Rehab – Where She **'Knows** Everyone'",
+          "Lindsay Lohan **checked into** the Betty Ford Clinic in Rancho Mirage , Calif . , on Thursday night , for what is to be a three - month stay , her rep confirms to PEOPLE ."
+        ],
+        "split": "llm_subset"
+      }
+    ],
+    "trained_only": [
+      {
+        "doc_id": "3_6ecbplus",
+        "e1": "e5",
+        "e2": "e6",
+        "error_types": [
+          "IMPLICIT"
+        ],
+        "gold": 1,
+        "pair_type": "intra",
+        "pred": {
+          "cot_llm": 1,
+          "diffusECI": 0,
+          "dreci": 0,
+          "ilif": 1,
+          "roberta_base": 1,
+          "vanilla_llm": 0
+        },
+        "sent_dist": 0,
+        "sentences": [
+          "The Texas Department of Criminal Justice is searching for an escaped inmate who is considered **armed** and **dangerous** , MyFoxHouston . com reports ."
+        ],
+        "split": "llm_subset"
+      },
+      {
+        "doc_id": "1_12ecbplus",
+        "e1": "e7",
+        "e2": "e22",
+        "error_types": [
+          "OTHER"
+        ],
+        "gold": 0,
+        "pair_type": "inter",
+        "pred": {
+          "cot_llm": 1,
+          "diffusECI": 0,
+          "dreci": 1,
+          "ilif": 0,
+          "roberta_base": 0,
+          "vanilla_llm": 0
+        },
+        "sent_dist": 3,
+        "sentences": [
+          "“ The “ Mean Girls ” star fooled an L . A Superior Court judge , a Santa Monica prosecutor and apparently her own lawyer , by pretending to check into a rehabilitation facility , but **chickening out** when she got there .",
+          "Lohan reportedly pulled up to Morningside in an SUV but the vehicle left without the actress ever **getting out** ."
+        ],
+        "split": "llm_subset"
+      },
+      {
+        "doc_id": "1_10ecbplus",
+        "e1": "e13",
+        "e2": "e16",
+        "error_types": [
+          "INDIRECT"
+        ],
+        "gold": 1,
+        "pair_type": "intra",
+        "pred": {
+          "cot_llm": 0,
+          "diffusECI": 1,
+          "dreci": 0,
+          "ilif": 1,
+          "roberta_base": 1,
+          "vanilla_llm": 0
+        },
+        "sent_dist": 0,
+        "sentences": [
+          "Lohan was previously at Betty Ford from September 2010 to January 2011 after a probation **violation** in a prior drunk driving **case** ."
+        ],
+        "split": "llm_subset"
+      }
+    ]
   },
   "manifest_version": "1.0",
   "model_metrics": {
     "cot_llm": {
       "fold_micro": "chưa có",
       "folds": [],
-      "per_split": {}
+      "per_split": {
+        "llm_subset": {
+          "all": {
+            "f1": 29.57,
+            "fn": 454,
+            "fp": 2838,
+            "p": 19.58,
+            "r": 60.35,
+            "tp": 691
+          },
+          "inter": {
+            "f1": 26.14,
+            "fn": 314,
+            "fp": 2235,
+            "p": 16.79,
+            "r": 58.95,
+            "tp": 451
+          },
+          "intra": {
+            "f1": 39.25,
+            "fn": 140,
+            "fp": 603,
+            "p": 28.47,
+            "r": 63.16,
+            "tp": 240
+          }
+        }
+      }
     },
     "diffusECI": {
       "fold_micro": {
@@ -374,7 +658,34 @@
     "dreci": {
       "fold_micro": "chưa có",
       "folds": [],
-      "per_split": {}
+      "per_split": {
+        "llm_subset": {
+          "all": {
+            "f1": 30.19,
+            "fn": 531,
+            "fp": 2308,
+            "p": 21.01,
+            "r": 53.62,
+            "tp": 614
+          },
+          "inter": {
+            "f1": 26.98,
+            "fn": 367,
+            "fp": 1787,
+            "p": 18.22,
+            "r": 52.03,
+            "tp": 398
+          },
+          "intra": {
+            "f1": 38.68,
+            "fn": 164,
+            "fp": 521,
+            "p": 29.31,
+            "r": 56.84,
+            "tp": 216
+          }
+        }
+      }
     },
     "ilif": {
       "fold_micro": {
@@ -765,7 +1076,34 @@
     "vanilla_llm": {
       "fold_micro": "chưa có",
       "folds": [],
-      "per_split": {}
+      "per_split": {
+        "llm_subset": {
+          "all": {
+            "f1": 33.35,
+            "fn": 583,
+            "fp": 1663,
+            "p": 25.26,
+            "r": 49.08,
+            "tp": 562
+          },
+          "inter": {
+            "f1": 30.59,
+            "fn": 415,
+            "fp": 1173,
+            "p": 22.98,
+            "r": 45.75,
+            "tp": 350
+          },
+          "intra": {
+            "f1": 39.19,
+            "fn": 168,
+            "fp": 490,
+            "p": 30.2,
+            "r": 55.79,
+            "tp": 212
+          }
+        }
+      }
     }
   },
   "table_a": {
@@ -803,7 +1141,6 @@
           "tp": 964
         }
       },
-      "dreci": "chưa có",
       "ilif": {
         "all": {
           "f1": 34.43,
@@ -830,7 +1167,6 @@
           "tp": 815
         }
       },
-      "main_union": "chưa có",
       "roberta_base": {
         "all": {
           "f1": 39.96,
@@ -1106,13 +1442,79 @@
     }
   },
   "table_b": {
-    "dreci_correct_vanilla_cot_wrong": "chưa có",
+    "dreci_correct_vanilla_cot_wrong": {
+      "0": {
+        "all": 229,
+        "inter": 159,
+        "intra": 70
+      },
+      "1": {
+        "all": 44,
+        "inter": 27,
+        "intra": 17
+      }
+    },
     "groups": {
-      "all_correct": "chưa có",
-      "llm_only": "chưa có",
-      "other": "chưa có",
-      "paper_wrong": "chưa có",
-      "trained_only": "chưa có"
+      "all_correct": {
+        "0": {
+          "all": 8502,
+          "inter": 7557,
+          "intra": 945
+        },
+        "1": {
+          "all": 41,
+          "inter": 15,
+          "intra": 26
+        }
+      },
+      "llm_only": {
+        "0": {
+          "all": 38,
+          "inter": 13,
+          "intra": 25
+        },
+        "1": {
+          "all": 416,
+          "inter": 301,
+          "intra": 115
+        }
+      },
+      "other": {
+        "0": {
+          "all": 692,
+          "inter": 567,
+          "intra": 125
+        },
+        "1": {
+          "all": 157,
+          "inter": 82,
+          "intra": 75
+        }
+      },
+      "paper_wrong": {
+        "0": {
+          "all": 44,
+          "inter": 18,
+          "intra": 26
+        },
+        "1": {
+          "all": 394,
+          "inter": 302,
+          "intra": 92
+        }
+      },
+      "trained_only": {
+        "0": {
+          "all": 2264,
+          "inter": 1769,
+          "intra": 495
+        },
+        "1": {
+          "all": 137,
+          "inter": 65,
+          "intra": 72
+        }
+      }
     },
     "oracle": {
       "diffusECI": {
@@ -1141,7 +1543,32 @@
           "tp": 128
         }
       },
-      "dreci": "chưa có",
+      "dreci": {
+        "all": {
+          "f1": 30.19,
+          "fn": 531,
+          "fp": 2308,
+          "p": 21.01,
+          "r": 53.62,
+          "tp": 614
+        },
+        "inter": {
+          "f1": 26.98,
+          "fn": 367,
+          "fp": 1787,
+          "p": 18.22,
+          "r": 52.03,
+          "tp": 398
+        },
+        "intra": {
+          "f1": 38.68,
+          "fn": 164,
+          "fp": 521,
+          "p": 29.31,
+          "r": 56.84,
+          "tp": 216
+        }
+      },
       "ilif": {
         "all": {
           "f1": 19.49,
@@ -1168,7 +1595,32 @@
           "tp": 91
         }
       },
-      "main_union": "chưa có",
+      "main_union": {
+        "all": {
+          "f1": 31.02,
+          "fn": 377,
+          "fp": 3038,
+          "p": 20.18,
+          "r": 67.07,
+          "tp": 768
+        },
+        "inter": {
+          "f1": 26.43,
+          "fn": 288,
+          "fp": 2367,
+          "p": 16.77,
+          "r": 62.35,
+          "tp": 477
+        },
+        "intra": {
+          "f1": 43.37,
+          "fn": 89,
+          "fp": 671,
+          "p": 30.25,
+          "r": 76.58,
+          "tp": 291
+        }
+      },
       "roberta_base": {
         "all": {
           "f1": 21.59,
@@ -1223,8 +1675,78 @@
       }
     },
     "overlap": {
-      "diffusECI/cot_llm": "chưa có",
-      "diffusECI/dreci": "chưa có",
+      "diffusECI/cot_llm": {
+        "fn": {
+          "all": {
+            "intersection": 396,
+            "jaccard": 0.3920792079207921,
+            "union": 1010
+          },
+          "inter": {
+            "intersection": 298,
+            "jaccard": 0.41620111731843573,
+            "union": 716
+          },
+          "intra": {
+            "intersection": 98,
+            "jaccard": 0.3333333333333333,
+            "union": 294
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 128,
+            "jaccard": 0.04290982232651693,
+            "union": 2983
+          },
+          "inter": {
+            "intersection": 53,
+            "jaccard": 0.023043478260869565,
+            "union": 2300
+          },
+          "intra": {
+            "intersection": 75,
+            "jaccard": 0.10980966325036604,
+            "union": 683
+          }
+        }
+      },
+      "diffusECI/dreci": {
+        "fn": {
+          "all": {
+            "intersection": 455,
+            "jaccard": 0.44260700389105057,
+            "union": 1028
+          },
+          "inter": {
+            "intersection": 346,
+            "jaccard": 0.4798890429958391,
+            "union": 721
+          },
+          "intra": {
+            "intersection": 109,
+            "jaccard": 0.3550488599348534,
+            "union": 307
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 116,
+            "jaccard": 0.047058823529411764,
+            "union": 2465
+          },
+          "inter": {
+            "intersection": 46,
+            "jaccard": 0.02474448628294782,
+            "union": 1859
+          },
+          "intra": {
+            "intersection": 70,
+            "jaccard": 0.11551155115511551,
+            "union": 606
+          }
+        }
+      },
       "diffusECI/ilif": {
         "fn": {
           "all": {
@@ -1297,11 +1819,186 @@
           }
         }
       },
-      "diffusECI/vanilla_llm": "chưa có",
-      "dreci/cot_llm": "chưa có",
-      "dreci/vanilla_llm": "chưa có",
-      "ilif/cot_llm": "chưa có",
-      "ilif/dreci": "chưa có",
+      "diffusECI/vanilla_llm": {
+        "fn": {
+          "all": {
+            "intersection": 515,
+            "jaccard": 0.5049019607843137,
+            "union": 1020
+          },
+          "inter": {
+            "intersection": 398,
+            "jaccard": 0.5550906555090656,
+            "union": 717
+          },
+          "intra": {
+            "intersection": 117,
+            "jaccard": 0.38613861386138615,
+            "union": 303
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 108,
+            "jaccard": 0.05908096280087528,
+            "union": 1828
+          },
+          "inter": {
+            "intersection": 48,
+            "jaccard": 0.038616251005631534,
+            "union": 1243
+          },
+          "intra": {
+            "intersection": 60,
+            "jaccard": 0.10256410256410256,
+            "union": 585
+          }
+        }
+      },
+      "dreci/cot_llm": {
+        "fn": {
+          "all": {
+            "intersection": 377,
+            "jaccard": 0.6200657894736842,
+            "union": 608
+          },
+          "inter": {
+            "intersection": 263,
+            "jaccard": 0.6291866028708134,
+            "union": 418
+          },
+          "intra": {
+            "intersection": 114,
+            "jaccard": 0.6,
+            "union": 190
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 1754,
+            "jaccard": 0.5170990566037735,
+            "union": 3392
+          },
+          "inter": {
+            "intersection": 1349,
+            "jaccard": 0.5046763935652825,
+            "union": 2673
+          },
+          "intra": {
+            "intersection": 405,
+            "jaccard": 0.5632823365785814,
+            "union": 719
+          }
+        }
+      },
+      "dreci/vanilla_llm": {
+        "fn": {
+          "all": {
+            "intersection": 395,
+            "jaccard": 0.5493741307371349,
+            "union": 719
+          },
+          "inter": {
+            "intersection": 286,
+            "jaccard": 0.5766129032258065,
+            "union": 496
+          },
+          "intra": {
+            "intersection": 109,
+            "jaccard": 0.48878923766816146,
+            "union": 223
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 999,
+            "jaccard": 0.3361372812920592,
+            "union": 2972
+          },
+          "inter": {
+            "intersection": 692,
+            "jaccard": 0.30511463844797176,
+            "union": 2268
+          },
+          "intra": {
+            "intersection": 307,
+            "jaccard": 0.43607954545454547,
+            "union": 704
+          }
+        }
+      },
+      "ilif/cot_llm": {
+        "fn": {
+          "all": {
+            "intersection": 369,
+            "jaccard": 0.36176470588235293,
+            "union": 1020
+          },
+          "inter": {
+            "intersection": 270,
+            "jaccard": 0.391304347826087,
+            "union": 690
+          },
+          "intra": {
+            "intersection": 99,
+            "jaccard": 0.3,
+            "union": 330
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 257,
+            "jaccard": 0.07601301390121266,
+            "union": 3381
+          },
+          "inter": {
+            "intersection": 187,
+            "jaccard": 0.06902916205241787,
+            "union": 2709
+          },
+          "intra": {
+            "intersection": 70,
+            "jaccard": 0.10416666666666667,
+            "union": 672
+          }
+        }
+      },
+      "ilif/dreci": {
+        "fn": {
+          "all": {
+            "intersection": 440,
+            "jaccard": 0.42884990253411304,
+            "union": 1026
+          },
+          "inter": {
+            "intersection": 316,
+            "jaccard": 0.4533715925394548,
+            "union": 697
+          },
+          "intra": {
+            "intersection": 124,
+            "jaccard": 0.3768996960486322,
+            "union": 329
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 212,
+            "jaccard": 0.07320441988950276,
+            "union": 2896
+          },
+          "inter": {
+            "intersection": 151,
+            "jaccard": 0.06573791902481498,
+            "union": 2297
+          },
+          "intra": {
+            "intersection": 61,
+            "jaccard": 0.1018363939899833,
+            "union": 599
+          }
+        }
+      },
       "ilif/roberta_base": {
         "fn": {
           "all": {
@@ -1338,11 +2035,198 @@
           }
         }
       },
-      "ilif/vanilla_llm": "chưa có",
-      "roberta_base/cot_llm": "chưa có",
-      "roberta_base/dreci": "chưa có",
-      "roberta_base/vanilla_llm": "chưa có",
-      "vanilla_llm/cot_llm": "chưa có"
+      "ilif/vanilla_llm": {
+        "fn": {
+          "all": {
+            "intersection": 487,
+            "jaccard": 0.472356935014549,
+            "union": 1031
+          },
+          "inter": {
+            "intersection": 358,
+            "jaccard": 0.5092460881934566,
+            "union": 703
+          },
+          "intra": {
+            "intersection": 129,
+            "jaccard": 0.3932926829268293,
+            "union": 328
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 176,
+            "jaccard": 0.07695671184958461,
+            "union": 2287
+          },
+          "inter": {
+            "intersection": 124,
+            "jaccard": 0.07251461988304093,
+            "union": 1710
+          },
+          "intra": {
+            "intersection": 52,
+            "jaccard": 0.09012131715771231,
+            "union": 577
+          }
+        }
+      },
+      "roberta_base/cot_llm": {
+        "fn": {
+          "all": {
+            "intersection": 394,
+            "jaccard": 0.38067632850241545,
+            "union": 1035
+          },
+          "inter": {
+            "intersection": 288,
+            "jaccard": 0.3972413793103448,
+            "union": 725
+          },
+          "intra": {
+            "intersection": 106,
+            "jaccard": 0.3419354838709677,
+            "union": 310
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 125,
+            "jaccard": 0.042045072317524385,
+            "union": 2973
+          },
+          "inter": {
+            "intersection": 57,
+            "jaccard": 0.024890829694323144,
+            "union": 2290
+          },
+          "intra": {
+            "intersection": 68,
+            "jaccard": 0.09956076134699854,
+            "union": 683
+          }
+        }
+      },
+      "roberta_base/dreci": {
+        "fn": {
+          "all": {
+            "intersection": 455,
+            "jaccard": 0.4329210275927688,
+            "union": 1051
+          },
+          "inter": {
+            "intersection": 336,
+            "jaccard": 0.4602739726027397,
+            "union": 730
+          },
+          "intra": {
+            "intersection": 119,
+            "jaccard": 0.3707165109034268,
+            "union": 321
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 102,
+            "jaccard": 0.0413625304136253,
+            "union": 2466
+          },
+          "inter": {
+            "intersection": 42,
+            "jaccard": 0.022617124394184167,
+            "union": 1857
+          },
+          "intra": {
+            "intersection": 60,
+            "jaccard": 0.09852216748768473,
+            "union": 609
+          }
+        }
+      },
+      "roberta_base/vanilla_llm": {
+        "fn": {
+          "all": {
+            "intersection": 510,
+            "jaccard": 0.4866412213740458,
+            "union": 1048
+          },
+          "inter": {
+            "intersection": 387,
+            "jaccard": 0.53232462173315,
+            "union": 727
+          },
+          "intra": {
+            "intersection": 123,
+            "jaccard": 0.38317757009345793,
+            "union": 321
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 102,
+            "jaccard": 0.05601317957166392,
+            "union": 1821
+          },
+          "inter": {
+            "intersection": 50,
+            "jaccard": 0.04048582995951417,
+            "union": 1235
+          },
+          "intra": {
+            "intersection": 52,
+            "jaccard": 0.08873720136518772,
+            "union": 586
+          }
+        }
+      },
+      "vanilla_llm/cot_llm": {
+        "fn": {
+          "all": {
+            "intersection": 354,
+            "jaccard": 0.5183016105417276,
+            "union": 683
+          },
+          "inter": {
+            "intersection": 250,
+            "jaccard": 0.5219206680584552,
+            "union": 479
+          },
+          "intra": {
+            "intersection": 104,
+            "jaccard": 0.5098039215686274,
+            "union": 204
+          }
+        },
+        "fp": {
+          "all": {
+            "intersection": 1084,
+            "jaccard": 0.31723734269827336,
+            "union": 3417
+          },
+          "inter": {
+            "intersection": 753,
+            "jaccard": 0.28361581920903955,
+            "union": 2655
+          },
+          "intra": {
+            "intersection": 331,
+            "jaccard": 0.4343832020997375,
+            "union": 762
+          }
+        }
+      }
+    },
+    "paper_wrong_roberta_correct": {
+      "0": {
+        "all": 15,
+        "inter": 8,
+        "intra": 7
+      },
+      "1": {
+        "all": 17,
+        "inter": 14,
+        "intra": 3
+      }
     },
     "patterns": {
       "D✓ I✓ R✓": {
@@ -1456,13 +2340,78 @@
       }
     },
     "trained_only": {
-      "D": "chưa có",
-      "D+I": "chưa có",
-      "D+I+R": "chưa có",
-      "D+R": "chưa có",
-      "I": "chưa có",
-      "I+R": "chưa có",
-      "R": "chưa có"
+      "D": {
+        "0": {
+          "all": 9,
+          "inter": 6,
+          "intra": 3
+        },
+        "1": {
+          "all": 16,
+          "inter": 5,
+          "intra": 11
+        }
+      },
+      "D+I": {
+        "0": {
+          "all": 19,
+          "inter": 11,
+          "intra": 8
+        },
+        "1": {
+          "all": 8,
+          "inter": 2,
+          "intra": 6
+        }
+      },
+      "D+I+R": {
+        "0": {
+          "all": 2005,
+          "inter": 1597,
+          "intra": 408
+        },
+        "1": {
+          "all": 22,
+          "inter": 5,
+          "intra": 17
+        }
+      },
+      "D+R": {
+        "0": {
+          "all": 159,
+          "inter": 127,
+          "intra": 32
+        },
+        "1": {
+          "all": 30,
+          "inter": 9,
+          "intra": 21
+        }
+      },
+      "I": {
+        "0": {
+          "all": 45,
+          "inter": 15,
+          "intra": 30
+        },
+        "1": {
+          "all": 54,
+          "inter": 41,
+          "intra": 13
+        }
+      },
+      "I+R": {
+        "0": {
+          "all": 27,
+          "inter": 13,
+          "intra": 14
+        },
+        "1": {
+          "all": 7,
+          "inter": 3,
+          "intra": 4
+        }
+      }
     }
   }
 }
