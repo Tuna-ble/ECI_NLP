@@ -14,7 +14,7 @@ tỉ số) ghi rõ cách tính.
 
 | Hệ thống | Mô hình nền | Cách chạy trên benchmark | Chọn checkpoint / ngưỡng | Run card |
 |---|---|---|---|---|
-| DiffusECI-base | `roberta-base` | Huấn luyện nhị phân, 35 epoch (5 epoch đầu warm-up encoder), batch 16, `encoder_lr` 3e-6, seed 1741 | F1 dev (topic 37, 41); ngưỡng 0,5 | `runs/diffusECI_fold{1..5}.yaml` |
+| DiffusECI-base | `roberta-base` | Huấn luyện nhị phân, 35 epoch (5 epoch đầu warm-up encoder), batch 16, `encoder_lr` 3e-6, seed 1741 | F1 dev (topic 37, 41); ngưỡng 0,5. Fold 4 dừng sớm sau 16 epoch, dùng checkpoint epoch 10 theo quyết định của TV4 | `runs/diffusECI_fold{1..5}.yaml` |
 | RoBERTa-base | `roberta-base` | Như DiffusECI-base nhưng tắt diffusion (đối chứng ablation) | Như trên | `runs/roberta_base_fold{1..5}.yaml` |
 | iLIF | `bert-base-uncased` | Huấn luyện nhị phân, 30 epoch, batch 1, `lr` 1e-4, `t_lr` 2e-5 | F1 dev (topic 37, 41) | `runs/ilif_fold{1..5}.yaml` |
 | Dr.ECI | DeepSeek-V4.1-Flash-1017 (DeepInfra) | Pipeline nhiều agent: Explorer → Choose → Mediator → Reasoner; cặp bị Choose loại tính `pred = 0` | Không có (zero-shot) | `runs/dreci_llm_subset.yaml` |
@@ -30,7 +30,7 @@ của diffusion trong một seed. Ba mô hình huấn luyện xuất `score` cho
 
 | Hệ thống | Phần cứng | Tổng `train_min` 5 fold (phút) | Đỉnh VRAM (GiB) | Lời gọi API | Token vào / ra | Chi phí (USD) |
 |---|---|---:|---:|---:|---:|---:|
-| DiffusECI-base | Tesla T4 | 3.409,8 | 7,57–8,98 | — | — | — |
+| DiffusECI-base | Tesla T4 | 3.409,8 (fold 4 dừng sớm ở 16 epoch) | 7,57–8,98 | — | — | — |
 | RoBERTa-base | Tesla T4 | 2.988,0 | 7,31–8,74 | — | — | — |
 | iLIF | Tesla T4 | 411,8 | 7,94–7,98 | — | — | — |
 | Dr.ECI | API | không ghi | — | 48.220 | 36,68 M / 7,70 M | 4,76 (đo trực tiếp) |
@@ -88,14 +88,16 @@ Trên 5 fold, DiffusECI-base hơn baseline **+0,30 điểm F1** (40,26 so với 
 hơn 4,96 điểm. DiffusECI thắng ở fold 1–3 và thua ở fold 4–5; trên `llm_subset` mức chênh là +2,37 điểm (23,96 so với
 21,59). Cả hai mới chạy một seed và độ lệch chuẩn giữa các fold (12,70 và 14,14 điểm) lớn hơn nhiều so với mức chênh, nên
 chỉ kết luận được: trong lần chạy này, diffusion đổi một phần precision lấy recall và cho lợi ích F1 nhỏ. Chi phí đi kèm là
-thời gian huấn luyện gấp khoảng 1,14 lần (3.409,8 / 2.988,0 phút) và thêm 42,7 triệu tham số. Phân tích chi tiết ở
+thời gian huấn luyện gấp khoảng 1,31 lần (3.035,8 / 2.314,9 phút, tính trên fold 1, 2, 3, 5, nơi cả hai mô hình chạy đủ
+35 epoch; fold 4 của DiffusECI dừng sớm ở 16 epoch nên không so tổng 5 fold) và thêm 42,7 triệu tham số. Phân tích chi tiết ở
 [DiffusECI](diffusECI.md#3-benchmark-5-fold-trên-esc-v15).
 
 ### 4.2. Intra, Inter và biến thiên giữa các fold
 
 Cả ba mô hình huấn luyện đều có F1 Inter thấp hơn Intra 14–19 điểm trên 5 fold (DiffusECI 50,78 → 34,97; RoBERTa 49,43 →
 34,94; iLIF 48,45 → 29,22). F1 thay đổi mạnh theo fold: cả ba đạt cao nhất ở fold 3–4, nơi tỉ lệ cặp dương inter là 15,2% và
-16,5%, và thấp nhất ở fold 1 (7,2% dương inter). Thứ hạng giữa ba mô hình không ổn định theo fold (RoBERTa-base cao nhất ở
+16,5%, và thấp nhất ở fold 1 (7,2% dương inter). Tuy vậy fold 5 có tỉ lệ dương inter thấp nhất (3,5%) mà F1 của cả ba
+mô hình vẫn cao hơn fold 1, nên F1 không tăng đều theo mật độ cặp dương. Thứ hạng giữa ba mô hình không ổn định theo fold (RoBERTa-base cao nhất ở
 fold 4–5), nên các kết luận so sánh dựa trên số micro 5 fold, không dựa trên một fold. Mỗi fold đổi cả tập topic test, tập
 train và checkpoint, nên chưa tách được ảnh hưởng của mật độ nhãn với độ khó của topic. [Bảng chia dữ liệu](data_protocol.md#3-chia-dữ-liệu)
 
@@ -147,9 +149,11 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](reproduce_dreci.md#5-deepseek-repr
 
 ### 4.6. Tóm tắt
 
-1. Điểm tuyệt đối thấp hơn các paper (63–78% → 20–40%) chủ yếu do giao thức: cả ba paper đã được tái lập gần số công bố
-   theo thiết lập gốc (DiffusECI 63,16% dev, iLIF 62,94%, Dr.ECI 78,97%); benchmark tách topic giữa train và test, và chấm mọi
-   cặp trong tài liệu.
+1. Điểm tuyệt đối thấp hơn các paper (63–78% → 20–40%). Cả ba paper đã được tái lập gần số công bố theo thiết lập gốc
+   (DiffusECI 63,16% dev, iLIF 62,94%, Dr.ECI 78,97%). Khác biệt giao thức (tách topic giữa train và test, chấm mọi cặp
+   trong tài liệu) là nguyên nhân chính được dự đoán. Cùng checkpoint DiffusECI giảm từ 63,16 (dev) xuống 40,41 trên topic
+   37/41, nhưng chưa có đối chứng để tách khỏi độ khó của topic, phiên bản dữ liệu và backbone
+   ([reproduce DiffusECI](reproduce_diffusECI.md), bảng nguyên nhân dòng 1).
 2. Trên cùng giao thức, diffusion cho lợi ích F1 nhỏ (+0,30 điểm, một seed); iLIF thấp hơn hai mô hình RoBERTa, chủ yếu do FP inter.
 3. Trên fold 1, LLM zero-shot hơn mô hình huấn luyện về F1 nhờ recall; mô hình huấn luyện có precision cao hơn khoảng 1,6–2,1 lần. Pipeline
    nhiều agent của Dr.ECI không hơn prompt trực tiếp trên tập mất cân bằng này, trong khi tốn gấp khoảng 9,5 lần.
