@@ -154,12 +154,14 @@ class CrossModelTest(unittest.TestCase):
             self.assertEqual([group[gold]["all"] for group in b["patterns"].values()], [2] * 8)
             self.assertEqual([group[gold]["all"] for group in b["groups"].values()], [1, 2, 1, 6, 6])
             self.assertEqual([group[gold]["all"] for group in b["trained_only"].values()],
-                             [1, 1, 0, 1, 1, 1, 1])
+                             [1, 1, 1, 1, 1, 1])
+            self.assertNotIn("R", b["trained_only"])
             self.assertEqual(b["groups"]["paper_wrong"][gold], dict(all=2, intra=2, inter=0))
             self.assertEqual(b["paper_wrong_roberta_correct"][gold], dict(all=1, intra=1, inter=0))
             self.assertEqual(b["dreci_correct_vanilla_cot_wrong"][gold]["all"], 8)
         markdown = cm.format_markdown(report)
         self.assertRegex(markdown, r"\| Cả 3 mô hình paper cùng sai \|[^\n]*\n\| ↳ trong đó R đúng \|")
+        self.assertNotIn("↳ Chỉ R |", markdown)
         records, _, _ = cm.load_scored(str(self.manifest), str(self.predictions))
         priority = records[cm.SUBSET][(cm.SUBSET, "g1-0010", "e1", "e2")]
         self.assertEqual(cm.classify_subset(priority), ("paper_wrong", None))

@@ -37,7 +37,8 @@ B_GROUPS = {
     "trained_only": "Chỉ mô hình huấn luyện đúng",
     "other": "Khác",
 }
-TRAINED_CASES = ("D", "I", "R", "D+I", "D+R", "I+R", "D+I+R")
+# "R" alone is absent: with D, I and Dr.ECI all wrong the pair is already in "paper_wrong".
+TRAINED_CASES = ("D", "I", "D+I", "D+R", "I+R", "D+I+R")
 AGENTS_ROW = "Dr.ECI đúng, cả Vanilla lẫn CoT đều sai"
 EXAMPLE_NAMES = {
     "all_wrong_fn": "Cả 3 cùng sai (FN), Bảng A",
@@ -496,7 +497,9 @@ def format_markdown(report):
     subset_rows.append((AGENTS_ROW, b["dreci_correct_vanilla_cot_wrong"]))
     lines += format_partition("Bảng B · Phân nhóm với Dr.ECI", subset_rows, b["totals"])
     lines += ["Thứ tự ưu tiên là Tất cả đúng → Cả 3 mô hình paper cùng sai (D, I và Dr.ECI) → "
-              "Chỉ LLM đúng → Chỉ mô hình huấn luyện đúng → Khác. Mỗi cặp vào nhóm đầu tiên thỏa điều kiện.", "",
+              "Chỉ LLM đúng → Chỉ mô hình huấn luyện đúng → Khác. Mỗi cặp vào nhóm đầu tiên thỏa điều kiện. "
+              "Vì vậy nhóm con \"Chỉ R\" không xuất hiện: các cặp chỉ RoBERTa-base đúng nằm ở dòng "
+              "\"↳ trong đó R đúng\".", "",
               "## 2. Cận trên oracle", "",
               "Oracle dự đoán dương khi ít nhất một mô hình trong tập dự đoán dương. P, R và F1 tính theo %.", ""]
 
