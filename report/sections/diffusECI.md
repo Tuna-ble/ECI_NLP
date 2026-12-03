@@ -36,7 +36,7 @@ Nhóm tự viết adapter đọc manifest, bộ chuyển dự đoán sang JSONL,
 
 Trên năm fold, F1 của DiffusECI giảm từ **50,78%** ở cặp cùng câu xuống **28,43%** ở cặp cách từ sáu câu. Baseline có cùng xu hướng, từ **49,43%** xuống **28,74%**. Recall của DiffusECI trên các cặp dương có nguồn XML là **48,52%**, so với **35,79%** ở nguồn `.tab`. Với baseline, hai mức là **42,65%** và **31,83%**. Các lát cắt mô tả kết quả theo nhóm. Cửa sổ ngữ cảnh quanh trigger có thể bỏ qua thông tin nối hai câu xa và là một giả thuyết cần kiểm tra riêng. [Notebook lát cắt](../../analysis/error_analysis.ipynb) · [Bảng lát cắt](reproduce_diffusECI.md#31-benchmark-diffuseci-base-5-fold-trên-manifest-v10-cập-nhật-2026-11-27)
 
-Mẫu gán nhãn gồm **15 FP và 15 FN** của DiffusECI trên `llm_subset`. Có **25** mẫu cả hai mô hình cùng sai và **5** mẫu chỉ DiffusECI sai. Baseline cũng bỏ sót cả **15 FN** trong mẫu. Các mã xuất hiện nhiều nhất là **COREF (10)**, **IMPLICIT (7)**, **INDIRECT (6)** và **OTHER (6)**. Một mẫu có thể nhận nhiều mã. Các số này mô tả mẫu đã chọn, với FP và FN được lấy cân bằng. [CSV gán nhãn](../../analysis/annotations/diffusECI.csv)
+Mẫu gán nhãn gồm **15 FP và 15 FN** của DiffusECI trên `llm_subset`. Có **25** mẫu cả hai mô hình cùng sai và **5** mẫu chỉ DiffusECI sai. Baseline cũng bỏ sót cả **15 FN** trong mẫu. Các mã xuất hiện nhiều nhất là **COREF (11)**, **IMPLICIT (7)**, **INDIRECT (6)** và **OTHER (5)**. Một mẫu có thể nhận nhiều mã. Các số này mô tả mẫu đã chọn, với FP và FN được lấy cân bằng. [CSV gán nhãn](../../analysis/annotations/diffusECI.csv)
 
 | Cặp sự kiện | Nhãn lỗi và diễn giải |
 |---|---|
@@ -44,4 +44,4 @@ Mẫu gán nhãn gồm **15 FP và 15 FN** của DiffusECI trên `llm_subset`. C
 | `1_19ecbplus e16–e28`, *stir–attacking* | **TEMPORAL, chỉ DiffusECI FP.** Hai câu nhắc vụ rời Morningside năm 2013 và cáo buộc tại Betty Ford năm 2010. |
 | `3_10ecbplus e16–e27`, *escaped–ran* | **COREF, cả hai FN.** XML nối toàn bộ vụ vượt ngục với hành động rời đi nằm trong vụ đó. |
 | `1_10ecbplus e4–e7`, *arrest–checked into* | **IMPLICIT, cả hai FN.** Nguy cơ bị bắt là một phần bối cảnh pháp lý giúp suy ra động cơ nhập viện. |
-| `5_1ecbplus e20–e37`, *job–gone* | **DIST, LONG_DOC, COREF, cả hai FN.** Hai trigger cách 37 câu. Câu về lời mời Cheeks và câu tóm tắt việc O’Brien rời chức cùng thuộc chuỗi thay huấn luyện viên. |
+| `5_1ecbplus e20–e37`, *job–gone* | **DIST, LONG_DOC, COREF, cả hai FN.** Hai trigger cách 37 câu. *Gone* đồng tham chiếu với *fire O’Brien* ở câu 17, nơi XML nối *fire* với *job*, nên nhãn `.tab` mở rộng quan hệ qua chuỗi này. |
