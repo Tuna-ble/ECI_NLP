@@ -641,7 +641,83 @@
     }
   },
   "llm_subset": {
-    "cot_llm": null,
+    "cot_llm": {
+      "dataset": "ESC v1.5",
+      "folds": [
+        1
+      ],
+      "manifest_version": "1.0",
+      "micro": {
+        "all": {
+          "f1": 29.57,
+          "fn": 454,
+          "fp": 2838,
+          "n_gold": 1145,
+          "n_pairs": 12685,
+          "p": 19.58,
+          "r": 60.35,
+          "tp": 691
+        },
+        "inter": {
+          "f1": 26.14,
+          "fn": 314,
+          "fp": 2235,
+          "n_gold": 765,
+          "n_pairs": 10689,
+          "p": 16.79,
+          "r": 58.95,
+          "tp": 451
+        },
+        "intra": {
+          "f1": 39.25,
+          "fn": 140,
+          "fp": 603,
+          "n_gold": 380,
+          "n_pairs": 1996,
+          "p": 28.47,
+          "r": 63.16,
+          "tp": 240
+        }
+      },
+      "model": "cot_llm",
+      "n_missing_total": 0,
+      "per_fold": {
+        "llm_subset": {
+          "all": {
+            "f1": 29.57,
+            "fn": 454,
+            "fp": 2838,
+            "n_gold": 1145,
+            "n_pairs": 12685,
+            "p": 19.58,
+            "r": 60.35,
+            "tp": 691
+          },
+          "inter": {
+            "f1": 26.14,
+            "fn": 314,
+            "fp": 2235,
+            "n_gold": 765,
+            "n_pairs": 10689,
+            "p": 16.79,
+            "r": 58.95,
+            "tp": 451
+          },
+          "intra": {
+            "f1": 39.25,
+            "fn": 140,
+            "fp": 603,
+            "n_gold": 380,
+            "n_pairs": 1996,
+            "p": 28.47,
+            "r": 63.16,
+            "tp": 240
+          },
+          "n_missing": 0
+        }
+      },
+      "split": "llm_subset"
+    },
     "diffusECI": {
       "dataset": "ESC v1.5",
       "folds": [
@@ -719,7 +795,83 @@
       },
       "split": "llm_subset"
     },
-    "dreci": null,
+    "dreci": {
+      "dataset": "ESC v1.5",
+      "folds": [
+        1
+      ],
+      "manifest_version": "1.0",
+      "micro": {
+        "all": {
+          "f1": 30.19,
+          "fn": 531,
+          "fp": 2308,
+          "n_gold": 1145,
+          "n_pairs": 12685,
+          "p": 21.01,
+          "r": 53.62,
+          "tp": 614
+        },
+        "inter": {
+          "f1": 26.98,
+          "fn": 367,
+          "fp": 1787,
+          "n_gold": 765,
+          "n_pairs": 10689,
+          "p": 18.22,
+          "r": 52.03,
+          "tp": 398
+        },
+        "intra": {
+          "f1": 38.68,
+          "fn": 164,
+          "fp": 521,
+          "n_gold": 380,
+          "n_pairs": 1996,
+          "p": 29.31,
+          "r": 56.84,
+          "tp": 216
+        }
+      },
+      "model": "dreci",
+      "n_missing_total": 0,
+      "per_fold": {
+        "llm_subset": {
+          "all": {
+            "f1": 30.19,
+            "fn": 531,
+            "fp": 2308,
+            "n_gold": 1145,
+            "n_pairs": 12685,
+            "p": 21.01,
+            "r": 53.62,
+            "tp": 614
+          },
+          "inter": {
+            "f1": 26.98,
+            "fn": 367,
+            "fp": 1787,
+            "n_gold": 765,
+            "n_pairs": 10689,
+            "p": 18.22,
+            "r": 52.03,
+            "tp": 398
+          },
+          "intra": {
+            "f1": 38.68,
+            "fn": 164,
+            "fp": 521,
+            "n_gold": 380,
+            "n_pairs": 1996,
+            "p": 29.31,
+            "r": 56.84,
+            "tp": 216
+          },
+          "n_missing": 0
+        }
+      },
+      "split": "llm_subset"
+    },
     "ilif": {
       "dataset": "ESC v1.5",
       "folds": [
@@ -874,7 +1026,83 @@
       },
       "split": "llm_subset"
     },
-    "vanilla_llm": null
+    "vanilla_llm": {
+      "dataset": "ESC v1.5",
+      "folds": [
+        1
+      ],
+      "manifest_version": "1.0",
+      "micro": {
+        "all": {
+          "f1": 33.35,
+          "fn": 583,
+          "fp": 1663,
+          "n_gold": 1145,
+          "n_pairs": 12685,
+          "p": 25.26,
+          "r": 49.08,
+          "tp": 562
+        },
+        "inter": {
+          "f1": 30.59,
+          "fn": 415,
+          "fp": 1173,
+          "n_gold": 765,
+          "n_pairs": 10689,
+          "p": 22.98,
+          "r": 45.75,
+          "tp": 350
+        },
+        "intra": {
+          "f1": 39.19,
+          "fn": 168,
+          "fp": 490,
+          "n_gold": 380,
+          "n_pairs": 1996,
+          "p": 30.2,
+          "r": 55.79,
+          "tp": 212
+        }
+      },
+      "model": "vanilla_llm",
+      "n_missing_total": 0,
+      "per_fold": {
+        "llm_subset": {
+          "all": {
+            "f1": 33.35,
+            "fn": 583,
+            "fp": 1663,
+            "n_gold": 1145,
+            "n_pairs": 12685,
+            "p": 25.26,
+            "r": 49.08,
+            "tp": 562
+          },
+          "inter": {
+            "f1": 30.59,
+            "fn": 415,
+            "fp": 1173,
+            "n_gold": 765,
+            "n_pairs": 10689,
+            "p": 22.98,
+            "r": 45.75,
+            "tp": 350
+          },
+          "intra": {
+            "f1": 39.19,
+            "fn": 168,
+            "fp": 490,
+            "n_gold": 380,
+            "n_pairs": 1996,
+            "p": 30.2,
+            "r": 55.79,
+            "tp": 212
+          },
+          "n_missing": 0
+        }
+      },
+      "split": "llm_subset"
+    }
   },
   "missing": {
     "errors": {},
@@ -884,18 +1112,12 @@
       "roberta_base": []
     },
     "llm_subset": {
-      "cot_llm": [
-        "llm_subset"
-      ],
+      "cot_llm": [],
       "diffusECI": [],
-      "dreci": [
-        "llm_subset"
-      ],
+      "dreci": [],
       "ilif": [],
       "roberta_base": [],
-      "vanilla_llm": [
-        "llm_subset"
-      ]
+      "vanilla_llm": []
     }
   }
 }
