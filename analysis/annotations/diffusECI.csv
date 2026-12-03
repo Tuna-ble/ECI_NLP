@@ -1,5 +1,5 @@
 doc_id,e1,e2,pair_type,sent_dist,gold,pred,error_types,explanation,annotator
-1_11ecbplus,e13,e14,intra,0,0,1,OTHER,Hai trigger tạo thành một cụm chỉ cùng cuộc xô xát với nhân viên tại Betty Ford. RoBERTa-base dự đoán đúng nhãn âm.,TV1
+1_11ecbplus,e13,e14,intra,0,0,1,COREF,"Got into và altercation cùng chỉ cuộc xô xát với nhân viên tại Betty Ford, nên đây là hai nhắc đến của một sự kiện chứ không phải quan hệ nhân quả. RoBERTa-base dự đoán đúng nhãn âm.",TV1
 1_1ecbplus,e28,e32,intra,0,0,1,LABEL_NOISE,"Cụm plea deal bắt nguồn từ vụ án. XML chỉ nối case với deal, nên cặp chọn trigger plea có khả năng bị thiếu nhãn. RoBERTa-base cũng dự đoán dương.",TV1
 1_21ecbplus,e2,e6,intra,0,0,1,INDIRECT,"Lohan nhập viện để tuân thủ bản án, còn vụ án lái xe là bối cảnh pháp lý của bản án. RoBERTa-base dự đoán đúng nhãn âm.",TV1
 1_3ecbplus,e13,e16,intra,0,0,1,OTHER,"Sự bất mãn giải thích việc đổi cơ sở trị liệu, còn thời gian điều trị còn lại do tòa ấn định. RoBERTa-base dự đoán đúng nhãn âm.",TV1
@@ -12,7 +12,7 @@ doc_id,e1,e2,pair_type,sent_dist,gold,pred,error_types,explanation,annotator
 1_8ecbplus,e7,e11,inter,1,0,1,OTHER,"Attorney chỉ việc Lohan thuê lại Shawn Holley, còn người phát biểu tại phiên điều trần là Mark Heller. RoBERTa-base cũng dự đoán dương.",TV1
 3_11ecbplus,e12,e33,inter,3,0,1,COREF,Fallout và consequences cùng mô tả hậu quả kỷ luật của vụ vượt ngục ở hai đoạn. RoBERTa-base cũng dự đoán dương.,TV1
 3_11ecbplus,e15,e31,inter,3,0,1,COREF,Hai lần nhắc termination mô tả cùng đợt xử lý nhân viên sau vụ vượt ngục. RoBERTa-base cũng dự đoán dương.,TV1
-3_11ecbplus,e27,e41,inter,2,0,1,TEMPORAL,"Hungry mô tả tình trạng lúc Comeaux bị phát hiện sau nhiều ngày, còn escaped trong câu sau nhắc lại ngày ông ta trốn. RoBERTa-base cũng dự đoán dương.",TV1
+3_11ecbplus,e27,e41,inter,2,0,1,TEMPORAL,"Hungry mô tả tình trạng lúc Comeaux bị phát hiện sau nhiều ngày, còn escaped trong câu sau nhắc lại ngày ông ta trốn. Văn bản không nêu việc trốn gây ra tình trạng đói nên không coi gold âm là sai. RoBERTa-base cũng dự đoán dương.",TV1
 3_1ecbplus,e3,e35,inter,9,0,1,COREF;DIST,Runs ở tiêu đề và escape ở cuối bài cùng chỉ vụ vượt ngục. Việc phong tỏa là hậu quả được nêu ở câu cuối. RoBERTa-base cũng dự đoán dương.,TV1
 1_14ecbplus,e2,e3,inter,3,1,0,IMPLICIT;COREF,"XML nối Knows với Checks Into trong tiêu đề. Checked into ở câu 4 đồng tham chiếu Checks Into nên nhãn .tab mở rộng quan hệ sang cặp này, còn mô hình không nối được qua chuỗi đồng tham chiếu. RoBERTa-base cũng bỏ sót.",TV1
 3_10ecbplus,e16,e27,inter,2,1,0,COREF,"Escaped gọi toàn bộ vụ vượt ngục, còn ran away kể lại hành động rời đi trong vụ đó. XML nối sự kiện bao trùm với hành động con, và RoBERTa-base cũng bỏ sót.",TV1
@@ -20,8 +20,8 @@ doc_id,e1,e2,pair_type,sent_dist,gold,pred,error_types,explanation,annotator
 3_8ecbplus,e9,e20,inter,1,1,0,COREF;INDIRECT,"Walking away ở câu 4 là bước cuối của vụ vượt ngục, còn defensive ở câu 3 là thế bị động của TDCJ khi vụ trốn bị chất vấn. Nhãn .tab nối hai sự kiện qua vụ trốn được nhắc ở cả hai câu, nên mô hình phải suy qua sự kiện trung gian. RoBERTa-base cũng bỏ sót.",TV1
 3_8ecbplus,e22,e27,inter,1,1,0,COREF,"Escaped kể toàn bộ vụ trốn, còn fleeing on foot mô tả cách rời hiện trường trong vụ đó. XML nối sự kiện bao trùm với hành động con, và RoBERTa-base cũng bỏ sót.",TV1
 3_9ecbplus,e6,e11,inter,2,1,0,INDIRECT,"Bản án dẫn tới việc Comeaux bị giam và được vận chuyển, tạo bối cảnh cho vụ trốn. XML nối vụ trốn với bản án dù văn bản kể quan hệ qua các bước trung gian. RoBERTa-base cũng bỏ sót.",TV1
-5_1ecbplus,e1,e25,inter,17,1,0,DIST;LONG_DOC;COREF,Returns ở tiêu đề và decision ở câu 18 cách 17 câu. Các câu 3 và 17 nối việc Cheeks trở lại với quyết định sa thải O’Brien qua vai trò người thay thế. RoBERTa-base cũng bỏ sót.,TV1
-5_1ecbplus,e20,e37,inter,37,1,0,DIST;LONG_DOC;COREF,"Job chỉ vị trí King hỏi Cheeks ở câu 17, còn gone tóm tắt việc O’Brien rời chức ở câu 54. Chính câu 17 nói rõ King quyết định sa thải O’Brien rồi mới hỏi Cheeks. RoBERTa-base cũng bỏ sót.",TV1
+5_1ecbplus,e1,e25,inter,17,1,0,DIST;LONG_DOC;COREF,"Returns ở tiêu đề được nhắc lại bằng bringing in Cheeks ở câu 3, còn decision ở câu 18 cùng chuỗi với decided to fire O’Brien ở câu 4 và 17. Nhãn .tab mở rộng quan hệ qua hai chuỗi đồng tham chiếu này qua 17 câu. RoBERTa-base cũng bỏ sót.",TV1
+5_1ecbplus,e20,e37,inter,37,1,0,DIST;LONG_DOC;COREF,"Gone ở câu 54 đồng tham chiếu với fire O’Brien ở câu 17, và XML nối fire với job trong câu 17. Nhãn .tab mở rộng quan hệ sang job–gone qua 37 câu. RoBERTa-base cũng bỏ sót.",TV1
 1_10ecbplus,e4,e7,intra,0,1,0,IMPLICIT,Câu nêu nguy cơ bị bắt vì vi phạm quản chế trước khi Lohan nhập viện để chấp hành yêu cầu của tòa. Quan hệ động cơ được suy từ hoàn cảnh. RoBERTa-base cũng bỏ sót.,TV1
 1_4ecbplus,e17,e18,intra,0,1,0,IMPLICIT,Việc đến Morningside là điều kiện để Lohan ở lại đó vài phút. Câu đặt hai hành động cạnh nhau và không dùng từ nối nhân quả. RoBERTa-base cũng bỏ sót.,TV1
 1_8ecbplus,e23,e24,intra,0,1,0,IMPLICIT,Việc nhập viện là sự kiện được xác nhận trong mệnh đề sau confirmation. Quan hệ giữa sự kiện và lần xác nhận được thể hiện qua cấu trúc tường thuật. RoBERTa-base cũng bỏ sót.,TV1
