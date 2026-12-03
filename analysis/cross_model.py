@@ -37,7 +37,8 @@ B_GROUPS = {
     "trained_only": "Chỉ mô hình huấn luyện đúng",
     "other": "Khác",
 }
-TRAINED_CASES = ("D", "I", "R", "D+I", "D+R", "I+R", "D+I+R")
+# "R" alone is absent: with D, I and Dr.ECI all wrong the pair is already in "paper_wrong".
+TRAINED_CASES = ("D", "I", "D+I", "D+R", "I+R", "D+I+R")
 AGENTS_ROW = "Dr.ECI đúng, cả Vanilla lẫn CoT đều sai"
 EXAMPLE_NAMES = {
     "all_wrong_fn": "Cả 3 cùng sai (FN), Bảng A",
@@ -240,9 +241,11 @@ def check_patterns(counts, checked, splits):
 
 def oracle_and_models(records, status, models):
     # type: (Records, Dict[str, str], Tuple[str, ...]) -> Dict[str, Any]
-    """Score both oracle unions and their individual model comparisons."""
+    """Score individual models and the oracle unions for this table."""
     selections = {m: (m,) for m in models}
-    selections.update(trained_union=TRAINED, main_union=MAIN_MODELS)
+    selections["trained_union"] = TRAINED
+    if models == MAIN_MODELS:
+        selections["main_union"] = MAIN_MODELS
     return {label: unavailable(status, selected) or scored(records.values(), selected)
             for label, selected in selections.items()}
 
@@ -381,10 +384,13 @@ def build_report(manifest_dir, pred_root, annotation_dir):
     if issue_b:
         groups_b = {}
         trained_cases = dict.fromkeys(TRAINED_CASES, issue_b)
+        paper_wrong_roberta_correct = issue_b
     else:
         groups_b = partition(records_b, B_GROUPS, lambda row: classify_subset(row)[0])
         trained_cases = count_groups(partition(groups_b["trained_only"], TRAINED_CASES,
                                                lambda row: classify_subset(row)[1] or ""))
+        paper_wrong_roberta_correct = strata(
+            row for row in groups_b["paper_wrong"].values() if row["pred"]["roberta_base"] == row["gold"])
     agents = unavailable(status_b, LLMS) or strata(
         row for row in records_b.values()
         if row["pred"]["dreci"] == row["gold"]
@@ -409,7 +415,7 @@ def build_report(manifest_dir, pred_root, annotation_dir):
             "folds": folds,
             "totals": issue_a or strata(records_a.values()),
             "patterns": counts_a,
-            "oracle": oracle_and_models(records_a, status_a, MAIN_MODELS),
+            "oracle": oracle_and_models(records_a, status_a, TRAINED),
             "overlap": overlap(records_a, status_a, TRAINED),
         },
         "table_b": {
@@ -417,6 +423,7 @@ def build_report(manifest_dir, pred_root, annotation_dir):
             "totals": strata(records_b.values()) if "ok" in status_b.values() else MISSING,
             "patterns": counts_b,
             "groups": dict.fromkeys(B_GROUPS, issue_b) if issue_b else count_groups(groups_b),
+            "paper_wrong_roberta_correct": paper_wrong_roberta_correct,
             "trained_only": trained_cases,
             "dreci_correct_vanilla_cot_wrong": agents,
             "oracle": oracle_and_models(records_b, status_b, MAIN_MODELS),
@@ -481,6 +488,8 @@ def format_markdown(report):
     subset_rows = []
     for name, title in B_GROUPS.items():
         subset_rows.append((title, b["groups"][name]))
+        if name == "paper_wrong":
+            subset_rows.append(("↳ trong đó R đúng", b["paper_wrong_roberta_correct"]))
         if name == "trained_only":
             for case in TRAINED_CASES:
                 subset_rows.append(("↳ " + ("Chỉ " if len(case) == 1 else "") + case, b["trained_only"][case]))
@@ -488,7 +497,9 @@ def format_markdown(report):
     subset_rows.append((AGENTS_ROW, b["dreci_correct_vanilla_cot_wrong"]))
     lines += format_partition("Bảng B · Phân nhóm với Dr.ECI", subset_rows, b["totals"])
     lines += ["Thứ tự ưu tiên là Tất cả đúng → Cả 3 mô hình paper cùng sai (D, I và Dr.ECI) → "
-              "Chỉ LLM đúng → Chỉ mô hình huấn luyện đúng → Khác. Mỗi cặp vào nhóm đầu tiên thỏa điều kiện.", "",
+              "Chỉ LLM đúng → Chỉ mô hình huấn luyện đúng → Khác. Mỗi cặp vào nhóm đầu tiên thỏa điều kiện. "
+              "Vì vậy nhóm con \"Chỉ R\" không xuất hiện: các cặp chỉ RoBERTa-base đúng nằm ở dòng "
+              "\"↳ trong đó R đúng\".", "",
               "## 2. Cận trên oracle", "",
               "Oracle dự đoán dương khi ít nhất một mô hình trong tập dự đoán dương. P, R và F1 tính theo %.", ""]
 
@@ -525,7 +536,8 @@ def format_markdown(report):
         lines += markdown_table(["Cặp mô hình"] + ["%s · %s" % (k, s) for k in ("FN", "FP") for s in ev.GROUPS],
                                 rows)
 
-    lines += ["## 4. Ví dụ", "", "Mẫu dùng seed 42 và ưu tiên cặp có trong CSV gán nhãn.", ""]
+    lines += ["## 4. Ví dụ", "", "Mẫu dùng seed 42 và ưu tiên cặp có trong CSV gán nhãn. CSV gán nhãn lấy mẫu trên "
+              "llm_subset, tức các tài liệu test của fold 1, nên ví dụ Bảng A đều thuộc fold 1.", ""]
     fields = ("split", "doc_id", "e1", "e2", "pair_type", "sent_dist", "gold")
     for group, examples in report["examples"].items():
         lines += ["### " + EXAMPLE_NAMES[group], ""]
