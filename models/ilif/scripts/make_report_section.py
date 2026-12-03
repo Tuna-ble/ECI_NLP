@@ -71,7 +71,7 @@ def generate(root):
         raise ValueError('Unknown error taxonomy code')
     def key(r):
         return tuple(r[k] for k in ('doc_id', 'e1', 'e2'))
-    predictions = {key(r): r for r in map(json.loads, (root / 'predictions/ilif/llm_subset.jsonl').open())}
+    predictions = {key(r): r for r in map(json.loads, (root / 'predictions/ilif/llm_subset.jsonl').open(encoding='utf-8'))}
     for row in annotations:
         p = predictions[key(row)]
         if any(str(p[k]) != row[k] for k in ('pair_type', 'sent_dist', 'gold', 'pred')) or row['gold'] == row['pred']:
@@ -94,7 +94,8 @@ def generate(root):
         for distance, m in slices['sent_dist'].items()])
     output['errors'] += '\n\n' + table(['Nguồn cặp dương, 5 fold', 'Số gold', 'Recall (%)'], [
         [name, m['n_gold'], '{:.2f}'.format(m['r'])] for name, m in slices['source'].items()])
-    docs = {d['doc_id']: d for d in map(json.loads, (root / 'data/manifest/documents.jsonl').open())}
+    docs = {d['doc_id']: d for d in map(json.loads, (root / 'data/manifest/documents.jsonl').open(encoding='utf-8'))}
+    # Manifest word tokens give a conservative lower bound on subwords; the guard may reject borderline documents.
     for row in annotations:
         if ('LONG_DOC' in row['error_types'].split(';')
                 and sum(len(s) for s in docs[row['doc_id']]['sentences']) <= 512):

@@ -9,6 +9,9 @@
   trong make_report_section, gồm LONG_DOC chỉ khi tài liệu > 512 token.
 - AI hỗ trợ đối chiếu lại 30 dòng và ngữ cảnh; ngày 03/12, TV2 xác nhận
   đã tự đọc đủ 30 dòng sau sửa và chịu trách nhiệm nội dung gán nhãn.
+- Theo review #55: bỏ lời chờ review ở các ca đã chốt, nhấn chuỗi đồng
+  tham chiếu Knows ↔ knows everyone, đọc JSONL bằng UTF-8 rõ ràng và ghi
+  giới hạn đếm token từ của guard LONG_DOC; sinh lại ví dụ báo cáo.
 
 ## W5-TV2-03 — mục báo cáo iLIF, 03/12/2026
 

@@ -4,8 +4,7 @@ Owner: TV2. Số liệu trong các khối đánh dấu được sinh bằng
 `python3 -m models.ilif.scripts.make_report_section`; nguồn là predictions,
 run card và evidence đã kiểm chứng trong repo. Phần gán taxonomy có AI hỗ trợ;
 ngày 03/12/2026, TV2 xác nhận đã tự đọc đủ 30 dòng và chịu trách nhiệm nội dung.
-Bản sửa theo góp ý #48 chờ TV4 review; không dùng nhận định từ văn bản làm
-bằng chứng về trạng thái bên trong mô hình.
+Không dùng nhận định từ văn bản làm bằng chứng về trạng thái bên trong mô hình.
 
 ## 1. Phương pháp: nhận diện và cập nhật đồ thị sự kiện lặp
 
@@ -157,7 +156,7 @@ Nguồn XML/tab chỉ có trên cặp dương nên dùng recall, không diễn g
 <!-- generated:examples:start -->
 - `3_10ecbplus` `e29/e30` (sentence / assault; gold=0, pred=1; INDIRECT): Manifest nối trực tiếp sentence–conviction; assault là hành vi dẫn tới việc kết tội. Mô hình nối tắt sentence–assault thành quan hệ trực tiếp, không xem đây là lỗi nhãn gold.
 
-- `1_14ecbplus` `e2/e9` ('Knows / going back; gold=1, pred=0; COREF): “Knows” ở tiêu đề và “knows everyone” ở thân bài cùng nêu lý do muốn quay lại Betty Ford, nhưng going back cách tiêu đề 5 câu. Mô hình bỏ sót quan hệ nguyên nhân khi cần nối nhắc đến giữa tiêu đề và thân bài.
+- `1_14ecbplus` `e2/e9` ('Knows / going back; gold=1, pred=0; COREF): “Knows” ở tiêu đề đồng tham chiếu với “knows everyone” ở thân bài, nơi “because she knows everyone there” nêu trực tiếp lý do going back. Nhãn tab mở rộng qua chuỗi Knows ↔ knows everyone; mô hình bỏ sót liên kết đồng tham chiếu này.
 
 - `5_1ecbplus` `e2/e38` (shown door / in; gold=1, pred=0; DIST;LONG_DOC;COREF): Shown door ở tiêu đề chỉ việc O’Brien bị sa thải; 54 câu sau, “Cheeks is in” xác nhận người thay thế. Mô hình bỏ sót quan hệ thay thế trong tài liệu 59 câu với cách diễn đạt khác nhau.
 
