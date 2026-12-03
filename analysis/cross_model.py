@@ -533,7 +533,8 @@ def format_markdown(report):
         lines += markdown_table(["Cặp mô hình"] + ["%s · %s" % (k, s) for k in ("FN", "FP") for s in ev.GROUPS],
                                 rows)
 
-    lines += ["## 4. Ví dụ", "", "Mẫu dùng seed 42 và ưu tiên cặp có trong CSV gán nhãn.", ""]
+    lines += ["## 4. Ví dụ", "", "Mẫu dùng seed 42 và ưu tiên cặp có trong CSV gán nhãn. CSV gán nhãn lấy mẫu trên "
+              "llm_subset, tức các tài liệu test của fold 1, nên ví dụ Bảng A đều thuộc fold 1.", ""]
     fields = ("split", "doc_id", "e1", "e2", "pair_type", "sent_dist", "gold")
     for group, examples in report["examples"].items():
         lines += ["### " + EXAMPLE_NAMES[group], ""]
