@@ -155,7 +155,11 @@ class CrossModelTest(unittest.TestCase):
             self.assertEqual([group[gold]["all"] for group in b["groups"].values()], [1, 2, 1, 6, 6])
             self.assertEqual([group[gold]["all"] for group in b["trained_only"].values()],
                              [1, 1, 0, 1, 1, 1, 1])
+            self.assertEqual(b["groups"]["paper_wrong"][gold], dict(all=2, intra=2, inter=0))
+            self.assertEqual(b["paper_wrong_roberta_correct"][gold], dict(all=1, intra=1, inter=0))
             self.assertEqual(b["dreci_correct_vanilla_cot_wrong"][gold]["all"], 8)
+        markdown = cm.format_markdown(report)
+        self.assertRegex(markdown, r"\| Cả 3 mô hình paper cùng sai \|[^\n]*\n\| ↳ trong đó R đúng \|")
         records, _, _ = cm.load_scored(str(self.manifest), str(self.predictions))
         priority = records[cm.SUBSET][(cm.SUBSET, "g1-0010", "e1", "e2")]
         self.assertEqual(cm.classify_subset(priority), ("paper_wrong", None))
@@ -168,7 +172,8 @@ class CrossModelTest(unittest.TestCase):
         self.assertEqual(b["oracle"]["main_union"]["all"],
                          dict(tp=15, fp=15, fn=1, p=50.0, r=93.75, f1=65.22))
         self.assertEqual(a["oracle"]["trained_union"]["all"]["tp"], 18)
-        self.assertEqual(a["oracle"]["main_union"], cm.MISSING)
+        self.assertEqual(tuple(a["oracle"]), cm.TRAINED + ("trained_union",))
+        self.assertIn("dreci", b["oracle"])
         self.assertEqual(len(a["overlap"]), 3)
         self.assertEqual(len(b["overlap"]), 15)
         for kind in ("fn", "fp"):
@@ -196,6 +201,7 @@ class CrossModelTest(unittest.TestCase):
         self.assertEqual(report["availability"]["fold4"]["ilif"], cm.MISSING)
         self.assertEqual(report["table_a"]["folds"], [1, 3, 5])
         self.assertEqual(report["table_b"]["groups"]["trained_only"], cm.MISSING)
+        self.assertEqual(report["table_b"]["paper_wrong_roberta_correct"], cm.MISSING)
         self.assertEqual(report["table_b"]["dreci_correct_vanilla_cot_wrong"], cm.MISSING)
         self.assertEqual(report["table_b"]["overlap"]["dreci/vanilla_llm"], cm.MISSING)
         self.assertEqual(report["table_b"]["patterns"][cm.PATTERN_NAMES[0]]["1"]["all"], 2)
