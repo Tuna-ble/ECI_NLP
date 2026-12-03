@@ -1,5 +1,16 @@
 # Phần gốc và phần tự viết — TV2
 
+## W5-TV2-03 — mục báo cáo iLIF, 03/12/2026
+
+- `report/sections/ilif.md`: phương pháp, reproduce hai thiết lập, benchmark,
+  tài nguyên và phân tích lỗi; phụ thuộc CSV gán nhãn W5-TV2-01.
+- `scripts/make_report_section.py` (tự viết, AI hỗ trợ): sinh các khối số liệu
+  từ scorer/evaluator, run card, lát cắt và CSV; `--check` phát hiện bảng cũ.
+  Giữ văn bản diễn giải ngoài các khối sinh tự động. Không thêm phụ thuộc.
+- Đối chiếu lại score/checksum của cả mười run reproduce và predictions
+  benchmark; không sửa `upstream/`, không chạy GPU/API mới. Taxonomy và giả
+  thuyết lỗi vẫn cần TV2/TV4 review, không coi là trace nội bộ mô hình.
+
 ## PR review và thu thập kết quả — 25/11/2026
 
 - PR #30: test thiếu nguyên tài liệu kiểm đúng thông báo lỗi; đưa math lên đầu module, không đổi phép tính score. Review TV4 đã xác nhận scorer reproduce khớp merge_labels.py; giữ số gốc và frozen-gold đối chiếu riêng.
