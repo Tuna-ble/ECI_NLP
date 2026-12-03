@@ -1,5 +1,15 @@
 # Phần gốc và phần tự viết — TV2
 
+## W5-TV2-01 — thống nhất taxonomy theo TV4, 03/12/2026
+
+- Sửa CSV theo comment bổ sung #48: DIST chỉ khi sent_dist >= 6,
+  TEMPORAL chỉ cho FP, change–gone dùng chuỗi fire ↔ gone (COREF),
+  starring–musicals giữ LABEL_NOISE;COREF theo kết luận TV4; giữ gold/pred.
+- Sinh lại thống kê và ví dụ trong mục iLIF từ CSV; thêm guard tương ứng
+  trong make_report_section, gồm LONG_DOC chỉ khi tài liệu > 512 token.
+- AI hỗ trợ đối chiếu lại 30 dòng và ngữ cảnh; ngày 03/12, TV2 xác nhận
+  đã tự đọc đủ 30 dòng sau sửa và chịu trách nhiệm nội dung gán nhãn.
+
 ## W5-TV2-03 — mục báo cáo iLIF, 03/12/2026
 
 - `report/sections/ilif.md`: phương pháp, reproduce hai thiết lập, benchmark,

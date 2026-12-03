@@ -76,6 +76,11 @@ def generate(root):
         p = predictions[key(row)]
         if any(str(p[k]) != row[k] for k in ('pair_type', 'sent_dist', 'gold', 'pred')) or row['gold'] == row['pred']:
             raise ValueError('Annotation disagrees with predictions')
+        labels = row['error_types'].split(';')
+        if 'DIST' in labels and int(row['sent_dist']) < 6:
+            raise ValueError('DIST requires sent_dist >= 6')
+        if 'TEMPORAL' in labels and (row['gold'], row['pred']) != ('0', '1'):
+            raise ValueError('TEMPORAL is restricted to false positives')
     fp = sum(r['gold'] == '0' and r['pred'] == '1' for r in annotations)
     intra = sum(r['pair_type'] == 'intra' for r in annotations)
     if fp != 15 or intra != 15:
@@ -90,6 +95,10 @@ def generate(root):
     output['errors'] += '\n\n' + table(['Nguồn cặp dương, 5 fold', 'Số gold', 'Recall (%)'], [
         [name, m['n_gold'], '{:.2f}'.format(m['r'])] for name, m in slices['source'].items()])
     docs = {d['doc_id']: d for d in map(json.loads, (root / 'data/manifest/documents.jsonl').open())}
+    for row in annotations:
+        if ('LONG_DOC' in row['error_types'].split(';')
+                and sum(len(s) for s in docs[row['doc_id']]['sentences']) <= 512):
+            raise ValueError('LONG_DOC requires more than 512 document tokens')
     chosen = [('3_10ecbplus', 'e29', 'e30'), ('1_14ecbplus', 'e2', 'e9'),
               ('5_1ecbplus', 'e2', 'e38'), ('1_10ecbplus', 'e20', 'e22'), ('4_5ecbplus', 'e6', 'e7')]
     by_key = {key(r): r for r in annotations}
