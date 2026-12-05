@@ -40,9 +40,7 @@ CHAPTERS = (
     Part("report/sections/ilif.md", "iLIF", ""),
     Part("report/sections/dreci.md", "Dr.ECI và các baseline LLM", ""),
     Part("report/sections/experiments.md", "Thực nghiệm", ""),
-    Part("report/sections/error_analysis.md", "Phân tích lỗi tổng hợp và so sánh chéo",
-         "Mục này nằm ở W5-TV4-02 (PR #58), chưa merge vào main. Chạy lại `python -m analysis.build_report` sau khi "
-         "PR merge."),
+    Part("report/sections/error_analysis.md", "Phân tích lỗi tổng hợp và so sánh chéo", ""),
 )
 APPENDICES = (
     Part("report/sections/reproduce_diffusECI.md", "Reproduce DiffusECI", ""),
