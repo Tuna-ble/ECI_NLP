@@ -1,7 +1,7 @@
 # Thực nghiệm
 
 Mục này so sánh sáu hệ thống trên cùng một giao thức: ba mô hình huấn luyện (DiffusECI-base, RoBERTa-base, iLIF) chạy
-đủ 5 fold của manifest v1.0 trên ESC v1.5, và ba hệ thống LLM zero-shot (Dr.ECI, Vanilla LLM, CoT LLM) chạy trên
+đủ 5 fold của manifest v1.0 trên ESC v1.5, và ba hệ thống LLM không huấn luyện (Dr.ECI, Vanilla LLM, CoT LLM) chạy trên
 `llm_subset`, tức toàn bộ test fold 1. Dữ liệu, cách chia và độ đo ở [Dữ liệu và giao thức](data_protocol.md). Chi tiết
 từng mô hình ở [DiffusECI](diffusECI.md), [iLIF](ilif.md) và [Reproduce Dr.ECI](reproduce_dreci.md).
 
@@ -19,7 +19,7 @@ tỉ số) ghi rõ cách tính.
 | iLIF | `bert-base-uncased` | Huấn luyện nhị phân, 30 epoch, batch 1, `lr` 1e-4, `t_lr` 2e-5 | F1 dev (topic 37, 41) | `runs/ilif_fold{1..5}.yaml` |
 | Dr.ECI | DeepSeek-V4.1-Flash-1017 (DeepInfra) | Pipeline nhiều agent: Explorer → Choose → Mediator → Reasoner; cặp bị Choose loại tính `pred = 0` | Không có (zero-shot) | `runs/dreci_llm_subset.yaml` |
 | Vanilla LLM | Như Dr.ECI | Một lời gọi hỏi trực tiếp mỗi cặp | Không có | `runs/vanilla_llm_subset.yaml` |
-| CoT LLM | Như Dr.ECI | One-shot chain-of-thought, hai lời gọi mỗi cặp | Không có | `runs/cot_llm_subset.yaml` |
+| CoT LLM | Như Dr.ECI | Chain-of-thought với 8 ví dụ minh họa (upstream gọi là one-shot), hai lời gọi mỗi cặp | Không có | `runs/cot_llm_subset.yaml` |
 
 Ba hệ thống LLM dùng chung một model ID, gọi qua cache của nhóm với `temperature = 0` (quy tắc chung của nhóm, `docs/ai_rules.md`). DiffusECI-base và
 RoBERTa-base giữ chung backbone, dữ liệu, cửa sổ ngữ cảnh và siêu tham số, nên chênh lệch giữa hai dòng này là tác động
@@ -127,7 +127,7 @@ theo nhiều FP.
 
 **Không khái quát kết quả này cho toàn ESC v1.5.** Fold 1 là fold thấp nhất của cả ba mô hình huấn luyện: thấp hơn micro 5 fold
 của chính chúng 16,30 (DiffusECI-base), 18,37 (RoBERTa-base) và 14,94 điểm (iLIF). Ở fold 3–4, các mô hình này đạt 45,67–57,10%.
-LLM zero-shot không học từ train nên không bị ảnh hưởng bởi việc topic test chưa từng xuất hiện như mô hình huấn luyện. Muốn
+LLM không học từ train nên không bị ảnh hưởng bởi việc topic test chưa từng xuất hiện như mô hình huấn luyện. Muốn
 biết LLM có hơn trên toàn tập hay không cần chạy LLM trên các fold khác, việc này nằm ngoài ngân sách và lịch của Mốc 1.
 
 ### 4.5. Dr.ECI, Vanilla và CoT
@@ -155,7 +155,7 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](reproduce_dreci.md#5-deepseek-repr
    37/41, nhưng chưa có đối chứng để tách khỏi độ khó của topic, phiên bản dữ liệu và backbone
    ([reproduce DiffusECI](reproduce_diffusECI.md), bảng nguyên nhân dòng 1).
 2. Trên cùng giao thức, diffusion cho lợi ích F1 nhỏ (+0,30 điểm, một seed); iLIF thấp hơn hai mô hình RoBERTa, chủ yếu do FP inter.
-3. Trên fold 1, LLM zero-shot hơn mô hình huấn luyện về F1 nhờ recall; mô hình huấn luyện có precision cao hơn khoảng 1,6–2,1 lần. Pipeline
+3. Trên fold 1, LLM hơn mô hình huấn luyện về F1 nhờ recall; mô hình huấn luyện có precision cao hơn khoảng 1,6–2,1 lần. Pipeline
    nhiều agent của Dr.ECI không hơn prompt trực tiếp trên tập mất cân bằng này, trong khi tốn gấp khoảng 9,5 lần.
 
 ## 5. Hạn chế
@@ -166,8 +166,8 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](reproduce_dreci.md#5-deepseek-repr
   không đại diện cho mức chênh giữa LLM và mô hình huấn luyện. Nếu làm lại với cùng ngân sách, nên lấy mẫu tài liệu đều từ 5 fold.
 - **Run card LLM** không ghi thời gian chạy và `repo_commit`; chi phí Vanilla/CoT là phân bổ ước tính. Vanilla có 269 dòng
   ban đầu không phân tích được câu trả lời, đã xử lý lại từ cache (65 thành `pred = 1`, 204 thành `pred = 0`); CoT có 4 dòng
-  (đều `pred = 0`). Phiên bản prompt Vanilla/CoT thực chạy (có đánh dấu sự kiện trong ngữ cảnh hay không) chờ TV3 xác nhận
-  trong mục Dr.ECI.
+  (đều `pred = 0`). Prompt Vanilla/CoT thực chạy có đánh dấu hai sự kiện trong ngữ cảnh
+  ([Dr.ECI mục 2](dreci.md#2-thiết-lập-thực-nghiệm), theo xác nhận của TV3 và mã runner).
 - **Số reproduce (ESC v0.9) và benchmark (ESC v1.5) không đặt cạnh nhau để xếp hạng**: khác phiên bản dữ liệu, cách chia,
   tiền xử lý và cách tổng hợp F1 ([Dữ liệu và giao thức](data_protocol.md#7-giới-hạn)).
 
