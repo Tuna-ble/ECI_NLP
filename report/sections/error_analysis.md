@@ -88,8 +88,9 @@ Tỷ lệ = số cặp mang mã / số cặp của cột; tổng một cột vư
 1. **FN của cả ba mô hình có chung nguyên nhân: đồng tham chiếu và quan hệ ngầm.** `COREF` là mã nhiều nhất ở cả ba mô hình
    (27/90 cặp), trong đó 22 cặp là FN và 25 cặp là inter. `IMPLICIT` có 18 cặp, tất cả là FN, 14 cặp là intra. Trong 15 FN
    của mỗi mô hình, `COREF` chiếm 7 (D), 8 (I), 7 (Dr.ECI) và `IMPLICIT` chiếm 7, 6, 5. Như vậy các cặp bị bỏ sót chủ yếu là
-   cặp có nhãn nhờ nối qua mention đồng tham chiếu, hoặc cặp cùng câu không có từ nối nhân quả; điều này khớp với recall
-   `tab` thấp ở mục 1.1.
+   cặp có nhãn nhờ nối qua mention đồng tham chiếu (cặp `.tab`, hoặc cặp XML nối sự kiện bao trùm với sự kiện con), hoặc cặp
+   cùng câu không có từ nối nhân quả. Với DiffusECI-base và RoBERTa-base, điều này khớp với recall `tab` thấp ở mục 1.1; với
+   iLIF và Dr.ECI, recall `tab` và `xml` chênh nhau ít.
 2. **FP khác nhau theo họ mô hình.** FP của DiffusECI-base có `COREF` 4 (hai trigger cùng chỉ một sự kiện, ví dụ cụm động từ
    nhẹ + danh từ). FP của iLIF có `INDIRECT` 7/15: mô hình nối tắt hai sự kiện đi qua một sự kiện trung gian. Điều này phù
    hợp với giả thuyết lan truyền qua đồ thị, nhưng không có vết dự đoán từng vòng nên không ai gán `ITER_PROP`
@@ -197,6 +198,10 @@ Nguồn: cột `explanation` của [diffusECI.csv](../../analysis/annotations/di
 - Năm ca FP của Dr.ECI đều nằm trong mẫu hình D✓ I✓ R✓: ba mô hình huấn luyện đồng ý với gold âm. Có hai cách giải thích,
   chưa tách được: (a) LLM dùng khái niệm nhân quả chung, còn mô hình huấn luyện học theo cách gán nhãn của ESC; (b) người
   gán nhãn Dr.ECI chấp nhận `LABEL_NOISE` dễ hơn hai người còn lại. Nhóm chưa có bước gán nhãn chéo để đo độ đồng thuận.
+- Ca của DiffusECI-base (*plea – case*) là phản ví dụ nhỏ cho cách giải thích (a): cả D lẫn R đều đoán dương, tức mô hình
+  huấn luyện không đồng ý với gold âm. Ca này và ca Dr.ECI `1_1ecbplus` e30–e31 nằm trong cùng một câu (*a plea deal
+  stemming from her June 2012 car accident case*) và được hai người gán nhãn độc lập cùng đánh `LABEL_NOISE`: một điểm
+  đồng thuận, dù chưa phải gán nhãn chéo.
 - Theo giao ước, gold không được sửa. Mọi số trong báo cáo vẫn tính trên gold gốc; các ca này chỉ là nghi vấn và được nêu
   trong phần hạn chế.
 
@@ -213,8 +218,21 @@ mô hình huấn luyện; cách xử lý cụ thể do người lead mô hình l
 2. **Rủi ro lớn nhất là mất các TP riêng của Dr.ECI.** 416 TP của Dr.ECI (67,75%) là cặp mà cả ba mô hình huấn luyện đoán âm
    ở ngưỡng 0,5, phần lớn là inter, nơi recall của mô hình huấn luyện chỉ khoảng 8–16%. Nếu các cặp này rơi vào vùng âm chắc
    chắn, mô hình lai mất chúng và recall bị kéo về gần mức của mô hình huấn luyện. Ngưỡng dưới của vùng không chắc chắn
-   phải thấp hơn nhiều so với 0,5; nên xem phân bố `score` của loại cặp này trên dev và cân nhắc chọn ngưỡng riêng cho intra
-   và inter.
+   phải thấp hơn nhiều so với 0,5: ở fold 1, trung vị `score` của cặp inter dương của DiffusECI-base chỉ 0,022.
+
+   **Chọn ngưỡng `score` tuyệt đối trên dev không giải quyết được rủi ro này**, ít nhất với DiffusECI-base (đã kiểm ở
+   [reproduce DiffusECI mục 3.1](reproduce_diffusECI.md#31-benchmark-diffuseci-base-5-fold-trên-manifest-v10-cập-nhật-2026-11-27),
+   điểm 4). Ngưỡng chọn trên dev (topic 37, 41) áp sang test làm micro F1 5 fold giảm từ 40,26 xuống 38,79; chọn ngưỡng riêng
+   cho Intra và Inter được 40,12, vẫn thấp hơn ngưỡng 0,5. Riêng fold 1 (chính là `llm_subset`), checkpoint này không bị dồn
+   `score` trên dev (trung vị `score` cặp inter dương 0,129) nhưng bị dồn trên test (0,022); ngưỡng chọn trên dev là 0,62 và
+   F1 fold 1 giảm từ 23,96 xuống 18,17. Một vùng không chắc chắn chọn trên dev theo cách này sẽ quá cao so với phân bố
+   `score` trên `llm_subset`, nên phần lớn 416 TP riêng của Dr.ECI vẫn rơi vào vùng âm chắc chắn. Mục 3.1 nêu giả thuyết
+   (chưa kiểm) là độ hiệu chỉnh `score` thay đổi theo topic trong khi khả năng xếp hạng ổn định (AUC Inter trên test
+   0,80–0,85 ở cả 5 fold).
+
+   Hướng thay thế để người lead mô hình lai cân nhắc, **chưa kiểm**: xác định vùng không chắc chắn theo thứ hạng `score`
+   trong từng tài liệu (vd. gửi cho LLM top-k% cặp của mỗi tài liệu) thay vì ngưỡng tuyệt đối, hoặc dùng vùng rộng và chấp
+   nhận tốn thêm lời gọi. Các kết quả trên mới kiểm cho DiffusECI-base, chưa kiểm cho iLIF.
 3. **Mô hình lai không sửa được FN chung của hai họ.** Ở ngưỡng 0,5, có 394 cặp dương mà D, I và Dr.ECI cùng sai, và gộp OR
    cả bốn hệ thống cũng chỉ đạt recall 67,07%. Các FN do `COREF` và `IMPLICIT` mà cả hai họ cùng mắc vẫn còn nguyên.
 4. **Một phần lợi ích của bộ lọc có thể đến từ việc khớp quy ước gán nhãn.** Năm ca `LABEL_NOISE` FP của Dr.ECI sẽ bị loại vì
