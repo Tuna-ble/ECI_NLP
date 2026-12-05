@@ -202,18 +202,21 @@ Nguồn: cột `explanation` của [diffusECI.csv](../../analysis/annotations/di
 
 ### 4.2. Hàm ý cho mô hình lai (Phương án A)
 
-Mô hình lai theo `phan_cong.docx` mục 7.3 dùng `score` của DiffusECI-base/iLIF để lọc cặp trước khi gọi Dr.ECI, ngưỡng chọn
-trên dev ([Thực nghiệm mục 6](experiments.md#6-tiến-độ-và-đề-xuất-phương-án-mốc-2)). Cặp bị lọc nhận `pred = 0`, nên dự đoán
-dương của mô hình lai là tập con dự đoán dương của Dr.ECI. Kết quả trên cho thấy:
+Theo `phan_cong.docx` mục 7.3, mô hình lai dùng `score` của iLIF/DiffusECI-base để lọc cặp ứng viên và **chỉ gọi Dr.ECI
+cho cặp có `score` trong vùng không chắc chắn**; ngưỡng chọn trên dev, kết quả báo F1 và chi phí trước/sau trên `llm_subset`
+([Thực nghiệm mục 6](experiments.md#6-tiến-độ-và-đề-xuất-phương-án-mốc-2)). Nhóm hiểu là cặp ngoài vùng này lấy dự đoán của
+mô hình huấn luyện; cách xử lý cụ thể do người lead mô hình lai chốt. Kết quả trên cho thấy:
 
-1. **Bộ lọc có chỗ để cải thiện precision.** Phần lớn FP của Dr.ECI bị cả ba mô hình huấn luyện đoán đúng là âm (2.005 /
-   2.308), và FP của hai họ gần như không trùng (Jaccard ≤ 7,32%).
-2. **Rủi ro lớn nhất là mất các TP riêng của Dr.ECI.** 416 TP của Dr.ECI là cặp mà cả ba mô hình huấn luyện đoán âm ở ngưỡng
-   0,5, phần lớn là inter, nơi recall của mô hình huấn luyện chỉ khoảng 8–16%. Lọc theo quyết định 0/1 của mô hình huấn luyện
-   sẽ kéo recall về gần mức của chúng. Ngưỡng lọc phải thấp hơn nhiều so với 0,5 và nên chọn riêng cho intra và inter trên
-   dev; cần xem phân bố `score` của các cặp này trước khi chốt.
-3. **Bộ lọc không sửa được FN.** Vì chỉ giữ lại một phần dự đoán dương của Dr.ECI, recall của mô hình lai không vượt
-   53,62% (recall của Dr.ECI). Các FN do `COREF` và `IMPLICIT` mà cả hai họ cùng mắc vẫn còn nguyên.
+1. **Có chỗ để giảm FP và số lời gọi cùng lúc.** Phần lớn FP của Dr.ECI bị cả ba mô hình huấn luyện đoán đúng là âm (2.005 /
+   2.308), và FP của hai họ gần như không trùng (Jaccard ≤ 7,32%). Nếu các cặp này rơi vào vùng âm chắc chắn, chúng không
+   được gửi cho Dr.ECI: FP giảm và số lời gọi giảm theo, vì 91% cặp của `llm_subset` là âm.
+2. **Rủi ro lớn nhất là mất các TP riêng của Dr.ECI.** 416 TP của Dr.ECI (67,75%) là cặp mà cả ba mô hình huấn luyện đoán âm
+   ở ngưỡng 0,5, phần lớn là inter, nơi recall của mô hình huấn luyện chỉ khoảng 8–16%. Nếu các cặp này rơi vào vùng âm chắc
+   chắn, mô hình lai mất chúng và recall bị kéo về gần mức của mô hình huấn luyện. Ngưỡng dưới của vùng không chắc chắn
+   phải thấp hơn nhiều so với 0,5; nên xem phân bố `score` của loại cặp này trên dev và cân nhắc chọn ngưỡng riêng cho intra
+   và inter.
+3. **Mô hình lai không sửa được FN chung của hai họ.** Ở ngưỡng 0,5, có 394 cặp dương mà D, I và Dr.ECI cùng sai, và gộp OR
+   cả bốn hệ thống cũng chỉ đạt recall 67,07%. Các FN do `COREF` và `IMPLICIT` mà cả hai họ cùng mắc vẫn còn nguyên.
 4. **Một phần lợi ích của bộ lọc có thể đến từ việc khớp quy ước gán nhãn.** Năm ca `LABEL_NOISE` FP của Dr.ECI sẽ bị loại vì
    mô hình huấn luyện đồng ý với gold. Khi báo cáo mức tăng F1 của mô hình lai, cần nói rõ mức tăng đo trên gold ESC, không
    chứng minh suy luận nhân quả tốt hơn.
