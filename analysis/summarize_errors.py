@@ -5,7 +5,7 @@
 
 Reads analysis/annotations/<model_id>.csv (columns of docs/contracts.md section 7) and validates every row: exact
 header, no blank column, pair_type intra|inter, gold/pred 0|1 with gold != pred (an annotated row is an error),
-integer sent_dist >= 0, no duplicate pair, and error_types made of the 9 codes of section 7 separated by ';' (no
+integer sent_dist >= 0, no duplicate pair (in either event order), and error_types made of the 9 codes of section 7 separated by ';' (no
 unknown, empty or repeated code). All problems are reported together as <file>:<line>: <message> and the script exits
 with status 1 without writing a table.
 
@@ -111,7 +111,7 @@ def load_annotations(path):
     shown = display_path(path)
     problems = []  # type: List[str]
     rows = []  # type: List[Row]
-    seen = {}  # type: Dict[Tuple[str, str, str], int]
+    seen = {}  # type: Dict[Tuple[str, Tuple[str, ...]], int]
     with open(path, encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
         header = tuple(reader.fieldnames or ())
@@ -120,11 +120,12 @@ def load_annotations(path):
         for row in reader:
             line = reader.line_num
             parsed, row_problems = check_row(row)
-            key = tuple((row.get(field) or "").strip() for field in ("doc_id", "e1", "e2"))
-            if all(key) and key in seen:
-                row_problems.append("duplicate pair %s (first at line %d)" % ("/".join(key), seen[key]))
-            elif all(key):
-                seen[key] = line  # type: ignore  # key has exactly 3 items
+            doc_id, e1, e2 = ((row.get(field) or "").strip() for field in ("doc_id", "e1", "e2"))
+            key = (doc_id, tuple(sorted((e1, e2))))  # unordered: e2/e1 is the same pair as e1/e2
+            if doc_id and e1 and e2 and key in seen:
+                row_problems.append("duplicate pair %s/%s/%s (first at line %d)" % (doc_id, e1, e2, seen[key]))
+            elif doc_id and e1 and e2:
+                seen[key] = line
             problems += ["%s:%d: %s" % (shown, line, message) for message in row_problems]
             if parsed is not None and not row_problems:
                 rows.append(parsed)

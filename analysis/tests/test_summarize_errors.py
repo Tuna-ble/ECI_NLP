@@ -88,6 +88,10 @@ class SummarizeErrorsTest(unittest.TestCase):
     def test_duplicate_pair_rejected(self):
         self.assert_invalid([line(), line(codes="OTHER")], "dreci.csv:3: duplicate pair d1/e1/e2 (first at line 2)")
 
+    def test_reversed_duplicate_pair_rejected(self):
+        self.assert_invalid([line(), line(e1="e2", e2="e1", codes="OTHER")],
+                            "dreci.csv:3: duplicate pair d1/e2/e1 (first at line 2)")
+
     def test_empty_file_rejected(self):
         self.assert_invalid([], "no annotation rows")
 
