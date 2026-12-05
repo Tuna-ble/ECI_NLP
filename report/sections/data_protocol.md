@@ -1,7 +1,6 @@
 # Dữ liệu và giao thức đánh giá
 
-> Trạng thái: **nháp** (W3-TV4-02, 24/11/2026; cập nhật 27/11/2026 theo reproduce iLIF `exist/` và #38). Chủ sở hữu: TV4. Mọi số trong mục này sinh từ script, lệnh tái tạo ở
-> mục 8. Chi tiết đầy đủ và lịch sử quyết định: `data/README.md`, `data/checks/report.md`, `docs/contracts.md`.
+> Mọi số trong mục này sinh từ script, lệnh tái tạo ở mục 8. Chi tiết đầy đủ và lịch sử quyết định: `data/README.md`, `data/checks/report.md`, `docs/contracts.md`.
 
 ## 1. Hai phiên bản EventStoryLine và vai trò của từng bản
 
