@@ -43,5 +43,7 @@ notes: >-
   0.371) equals DiffusECI fold 3 (Kaggle log of the fold 3+4 run): same seed, and DiffusECI does not use diffusion
   during encoder warm-up. Dev F1 plateaus at 0.36-0.40 after epoch 1. The fold 3 test split is small and dense
   (44 documents, 6,848 pairs, 17.3% positive vs 5.0% in fold 5), which explains the much higher F1 than folds 1, 2
-  and 5; recall is higher than precision (P 46.41 / R 50.89). DiffusECI fold 3 comparison: TODO(verify) after the
-  DiffusECI fold 3 session 2 finishes.
+  and 5; recall is higher than precision (P 46.41 / R 50.89). DiffusECI fold 3 comparison (runs/diffusECI_fold3.yaml,
+  test %): DiffusECI-base all 45.22 / 53.17 / 48.87, intra F1 54.27, inter F1 46.14; the baseline is 0.32 F1 points
+  lower on all, 0.76 on intra and 0.14 on inter, with higher precision (46.41 vs 45.22) and lower recall (50.89 vs
+  53.17). Both runs select the epoch 6 checkpoint (dev F1 0.3957 here, 0.4497 for DiffusECI-base).

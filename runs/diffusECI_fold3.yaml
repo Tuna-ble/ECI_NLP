@@ -9,7 +9,7 @@ upstream_commit: 0330e2851eb56198be5af49843b7906561ba75a3
 repo_commit: a8cc94e           # both sessions (a8cc94eb145fa99005a307a750dddaf6fd004f5d in run_meta.txt)
 fold: 3
 seed: 1741                     # train_noprogress.txt and pairs_test.jsonl.summary.json
-hardware: {gpu: "Tesla T4 15360 MiB (machine has 2 x T4; session 1 on GPU 0 with fold 4 on GPU 1; session 2 alone on GPU 0, Lightning devices=[0])", ram_gb: null, platform: "Kaggle"}   # TODO(verify) total host RAM; peak host RAM used 8,646 MiB (ram_mem_s1.csv:748, both runs)
+hardware: {gpu: "Tesla T4 15360 MiB (machine has 2 x T4; session 1 on GPU 0 with fold 4 on GPU 1; session 2 alone on GPU 0, Lightning devices=[0])", ram_gb: null, platform: "Kaggle"}   # total host RAM not recorded (run_meta.txt has only peaks); peak host RAM used 8,646 MiB (ram_mem_s1.csv:748, both runs)
 time: {train_min: 853.0, infer_min: 6.24}   # 578.9 + 274.1 min from start/end in run_meta.txt (wall_time_min fields 578 and 274); includes dev validation and upstream test. Inference from summary (6.39 min incl. loading).
 # Counted from a roberta-base DiffusIEModel: encoder 124645632 + diffusion 39159552 + projection 3540480 + predictor 1181954.
 params: {total: 168527618, trainable: 168527618} # runs/diffusECI_w2_base_timing.yaml

@@ -44,5 +44,9 @@ notes: >-
   during encoder warm-up. The early epochs have low dev recall (0.13-0.24 in epochs 2-4), but unlike DiffusECI fold 4
   (upstream early stop at epoch 15, dev F1 < 0.1) the baseline never falls below 0.1 and runs all 35 epochs; dev F1
   plateaus at 0.35-0.38 after epoch 8. The fold 4 test split is small and dense (47 documents, 5,483 pairs, 18.8%
-  positive vs 5.0% in fold 5), which explains the much higher F1 than folds 1, 2 and 5. DiffusECI fold 4 comparison:
-  TODO(verify) after the DiffusECI fold 4 prediction on the epoch 10 checkpoint finishes.
+  positive vs 5.0% in fold 5), which explains the much higher F1 than folds 1, 2 and 5. DiffusECI fold 4 comparison
+  (runs/diffusECI_fold4.yaml, test %): DiffusECI-base stopped early at epoch 15 (exit 4) and was evaluated on its best
+  checkpoint, epoch 10 (dev F1 0.3716): all 50.72 / 61.36 / 55.54, intra F1 63.69, inter F1 52.28. The baseline, which
+  ran all 35 epochs, is 1.56 F1 points higher on all, 0.62 on intra and 1.76 on inter, with higher precision (59.09 vs
+  50.72) and lower recall (55.24 vs 61.36). Because the two runs trained for a different number of epochs, this fold
+  is not a clean comparison of the diffusion module.
