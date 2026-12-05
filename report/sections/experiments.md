@@ -162,7 +162,7 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](reproduce_dreci.md#5-deepseek-repr
 
 - **Một seed** cho mỗi mô hình huấn luyện; chưa kiểm định ý nghĩa thống kê của chênh lệch giữa các mô hình.
 - **`llm_subset` chỉ là fold 1**, cũng là fold khó nhất với mô hình huấn luyện. Fold 1 được chốt ngày 20/11 trước khi có kết
-  quả, có tỉ lệ dương (9,03%) gần toàn tập (9,66%) và giữ đúng thứ hạng của ba mô hình huấn luyện so với micro 5 fold, nhưng
+  quả, có tỉ lệ dương (9,03%) gần tỉ lệ của 20 topic chia fold (9,66%) và giữ đúng thứ hạng của ba mô hình huấn luyện so với micro 5 fold, nhưng
   không đại diện cho mức chênh giữa LLM và mô hình huấn luyện. Nếu làm lại với cùng ngân sách, nên lấy mẫu tài liệu đều từ 5 fold.
 - **Run card LLM** không ghi thời gian chạy và `repo_commit`; chi phí Vanilla/CoT là phân bổ ước tính. Vanilla có 269 dòng
   ban đầu không phân tích được câu trả lời, đã xử lý lại từ cache (65 thành `pred = 1`, 204 thành `pred = 0`); CoT có 4 dòng
