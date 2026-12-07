@@ -32,7 +32,7 @@ và **CoT LLM** (chain-of-thought); ba hệ thống LLM dùng chung một model 
 | Thời gian huấn luyện, số tham số, phần cứng | [Thực nghiệm mục 2](experiments.md#2-phần-cứng-thời-gian-và-chi-phí), mục Tài nguyên của từng mô hình, [bảng tài nguyên](../tables/resources.md) |
 | Phân tích lỗi và giải thích vì sao từng phương pháp sai | Mục Phân tích lỗi của từng mô hình và [Phân tích lỗi tổng hợp](error_analysis.md) |
 | Ghi rõ nguồn và phần nhóm tự viết/sửa | Mục 5 ở dưới |
-| Điểm cộng (demo hoặc cải tiến nhỏ) | Mốc 2; đề xuất phương án ở [Thực nghiệm mục 6](experiments.md#6-tiến-độ-và-đề-xuất-phương-án-mốc-2) |
+| Điểm cộng (demo hoặc cải tiến nhỏ) | Ngoài phạm vi đợt nộp này — nhóm chốt tập trung hoàn thiện Mốc 1, không triển khai Mốc 2 ([Thực nghiệm mục 6](experiments.md#6-trạng-thái-mốc-1-và-quyết-định-phạm-vi)) |
 
 ## 4. Tóm tắt kết quả reproduce (ESC v0.9)
 

@@ -50,7 +50,7 @@ và **CoT LLM** (chain-of-thought); ba hệ thống LLM dùng chung một model 
 | Thời gian huấn luyện, số tham số, phần cứng | [Thực nghiệm mục 2](#62-phần-cứng-thời-gian-và-chi-phí), mục Tài nguyên của từng mô hình, [bảng tài nguyên](#phụ-lục-d-tài-nguyên--w3-tv2-08-đợt-2-bản-đủ-phạm-vi-g2-03122026) |
 | Phân tích lỗi và giải thích vì sao từng phương pháp sai | Mục Phân tích lỗi của từng mô hình và [Phân tích lỗi tổng hợp](#7-phân-tích-lỗi-tổng-hợp-và-so-sánh-chéo) |
 | Ghi rõ nguồn và phần nhóm tự viết/sửa | Mục 5 ở dưới |
-| Điểm cộng (demo hoặc cải tiến nhỏ) | Mốc 2; đề xuất phương án ở [Thực nghiệm mục 6](#66-tiến-độ-và-đề-xuất-phương-án-mốc-2) |
+| Điểm cộng (demo hoặc cải tiến nhỏ) | Ngoài phạm vi đợt nộp này — nhóm chốt tập trung hoàn thiện Mốc 1, không triển khai Mốc 2 ([Thực nghiệm mục 6](#66-trạng-thái-mốc-1-và-quyết-định-phạm-vi)) |
 
 ### 1.4. Tóm tắt kết quả reproduce (ESC v0.9)
 
@@ -746,37 +746,23 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](#c5-deepseek-reproduction--zhang-2
 - **Số reproduce (ESC v0.9) và benchmark (ESC v1.5) không đặt cạnh nhau để xếp hạng**: khác phiên bản dữ liệu, cách chia,
   tiền xử lý và cách tổng hợp F1 ([Dữ liệu và giao thức](#27-giới-hạn)).
 
-### 6.6. Tiến độ và đề xuất phương án Mốc 2
+### 6.6. Trạng thái Mốc 1 và quyết định phạm vi
 
-Theo `phan_cong.docx` mục 7.1, phương án Mốc 2 chọn theo thời điểm Mốc 1 xong: **A** (demo đầy đủ + mô
-hình lai) nếu xong sớm một tuần, **B** (demo đầy đủ) nếu đúng hạn, **C** (demo tối thiểu) nếu trễ. Sprint 4 đặt điều kiện
-chọn A: dự đoán LLM merge kịp 02/12 và nháp Mốc 1 đạt từ 90% vào CN 06/12.
+Toàn bộ thí nghiệm và phân tích của **Mốc 1 (phần bắt buộc)** đã hoàn tất trên nhánh chính và được ghép thành bản nháp đầy đủ:
 
-**Trạng thái ngày 03/12 (G2):**
-
-| Hạng mục Mốc 1 | Trạng thái |
+| Hạng mục Mốc 1 | Trạng thái (07/12/2026) |
 |---|---|
-| Dự đoán + run card 6 hệ thống, bảng chính, biểu đồ (G2) | Xong (#43 merge 02/12, #45 merge 03/12) |
-| Mục Dữ liệu & giao thức, DiffusECI, iLIF, reproduce 3 paper | Đã merge |
-| Thực nghiệm (mục này) | PR này |
-| Bảng tài nguyên bản đủ | #49 đang review |
-| Gán nhãn lỗi 3 mô hình | DiffusECI xong; iLIF cần PR bổ sung theo chuẩn chung; Dr.ECI (#47) đang sửa |
-| Bảng lỗi chéo đợt 2, notebook lỗi | #53, chờ 3 file gán nhãn |
-| Mục Dr.ECI, giải thích chênh lệch reproduce | #46 đang mở; `dreci.md` chưa có |
-| Bảng taxonomy lỗi, mục phân tích lỗi chung, ghép nháp | Chưa bắt đầu (TV4, hạn CN 06/12) |
+| Dự đoán + run card 6 hệ thống, bảng chính, biểu đồ (G2) | Xong (#32, #33, #35, #38, #43, #45 đã merge) |
+| Bảng tài nguyên bản đủ (36 run card, `--check` exit 0) | Xong (#49 đã merge) |
+| Reproduce 3 paper trên ESC v0.9 và giải thích chênh lệch | Xong (#27, #28, #37, #39, #46 đã merge) |
+| Gán nhãn lỗi 3 × 30 mẫu theo chuẩn chung, bảng chéo lỗi, notebook | Xong (#47, #51, #53, #55, #56 đã merge) |
+| Bảng taxonomy lỗi và mục phân tích lỗi tổng hợp | Xong (#58 đã merge) |
+| Các mục báo cáo (`data_protocol`, `diffusECI`, `ilif`, `dreci`, `experiments`, `error_analysis`) | Đã merge (#42, #50, #52, #54, #57, #58) |
+| Giới thiệu (`introduction.md`), script ghép báo cáo và nháp Mốc 1 (`milestone1_draft.md`) | Đang review tại PR #59 |
 
-**Đề xuất: chuẩn bị theo phương án A, chốt tại buổi review CN 06/12.** Điều kiện về dự đoán LLM đã đạt. Kết quả ở mục 4.4 cho
-thấy hai họ mô hình bổ trợ nhau (mô hình huấn luyện precision cao, LLM recall cao), đúng giả định của mô hình lai ở
-`phan_cong.docx` mục 7.3. Các điều kiện kỹ thuật đã có:
+**Quyết định phạm vi (TV4 chốt ngày 07/12/2026):** nhóm **không triển khai Mốc 2** (demo và mô hình lai), mà tập trung toàn bộ nguồn lực còn lại vào hoàn thiện chất lượng Mốc 1 và hồ sơ nộp bài cuối kỳ (G3 ngày 13/12 và G5 ngày 27/12): chuẩn hóa trình bày/thuật ngữ và dấu thập phân giữa các chương, đọc chéo và phản biện nội bộ, bổ sung chương Kết luận và danh mục tài liệu tham khảo, kiểm chứng lại toàn bộ số liệu từ `predictions/` và `SOURCE.md`/`CHANGES.md`, đồng thời chuẩn bị slide thuyết trình.
 
-- DiffusECI-base và iLIF có `score` cho mọi cặp trên `llm_subset`; dự đoán dev của DiffusECI-base (5 fold) và iLIF nằm trong
-  `runs/evidence/`, đủ để chọn ngưỡng lọc trên dev chứ không chọn trên test.
-- Ngân sách API còn 37,95 USD (45 − 7,05). Chạy LLM trên toàn bộ dev (8.947 cặp) theo đơn giá trung bình mỗi cặp của lần
-  chạy `llm_subset` ước tính khoảng 0,35 USD với Vanilla và 3,36 USD với Dr.ECI.
-
-Câu hỏi cho buổi review: (1) nháp Mốc 1 có đạt 90% không (nếu không, chọn B); (2) mô hình lai gọi Dr.ECI như kế hoạch, hay
-thêm nhánh Vanilla vì Vanilla có F1 cao hơn với chi phí khoảng 1/9,5; (3) người lead mô hình lai (TV3 theo phân công) còn
-đủ thời gian sau khi hoàn thành phần Dr.ECI của Mốc 1 hay không.
+Các nhận định về khả năng kết hợp mô hình huấn luyện và LLM (dựa trên `score` đã lưu trong `runs/evidence/` và ngân sách API còn lại 37,95 USD) được giữ lại ở mức thảo luận hướng phát triển tiếp theo trong [Phân tích lỗi mục 4.2](#742-hàm-ý-cho-hướng-kết-hợp-mô-hình-lai-thảo-luận), không triển khai mã nguồn trong đợt nộp này.
 
 ### 6.7. Tái tạo
 
@@ -792,8 +778,8 @@ python -m analysis.make_resource_table --out report/tables/resources.md
 
 Mục này gộp phân tích lỗi của từng mô hình ([DiffusECI](#35-phân-tích-lỗi),
 [iLIF](#45-phân-tích-lỗi-khoảng-cách-đồng-tham-chiếu-và-giới-hạn-iter_prop), [Dr.ECI](#55-phân-tích-lỗi))
-để trả lời hai câu hỏi: mỗi họ mô hình sai ở đâu, và lỗi của chúng chồng lên nhau hay bổ trợ nhau. Kết luận ở mục 4
-dùng cho thiết kế mô hình lai của Mốc 2.
+để trả lời hai câu hỏi: mỗi họ mô hình sai ở đâu, và lỗi của chúng chồng lên nhau hay bổ trợ nhau. Mục 4 tổng hợp các ca
+nghi vấn nhãn và thảo luận hàm ý cho hướng kết hợp mô hình lai (ngoài phạm vi triển khai đợt nộp này).
 
 Mọi con số chép từ ba bảng sinh bằng script: [slices_llm_subset.md](tables/slices_llm_subset.md) (`analysis.slices`),
 [error_taxonomy.md](tables/error_taxonomy.md) (`analysis.summarize_errors`) và
@@ -995,12 +981,13 @@ Nguồn: cột `explanation` của [diffusECI.csv](../analysis/annotations/diffu
 - Theo giao ước, gold không được sửa. Mọi số trong báo cáo vẫn tính trên gold gốc; các ca này chỉ là nghi vấn và được nêu
   trong phần hạn chế.
 
-#### 7.4.2. Hàm ý cho mô hình lai (Phương án A)
+#### 7.4.2. Hàm ý cho hướng kết hợp mô hình lai (thảo luận)
 
-Theo `phan_cong.docx` mục 7.3, mô hình lai dùng `score` của iLIF/DiffusECI-base để lọc cặp ứng viên và **chỉ gọi Dr.ECI
-cho cặp có `score` trong vùng không chắc chắn**; ngưỡng chọn trên dev, kết quả báo F1 và chi phí trước/sau trên `llm_subset`
-([Thực nghiệm mục 6](#66-tiến-độ-và-đề-xuất-phương-án-mốc-2)). Nhóm hiểu là cặp ngoài vùng này lấy dự đoán của
-mô hình huấn luyện; cách xử lý cụ thể do người lead mô hình lai chốt. Kết quả trên cho thấy:
+Nhóm chốt không triển khai mô hình lai (Mốc 2) trong đợt nộp này để tập trung hoàn thiện Mốc 1
+([Thực nghiệm mục 6](#66-trạng-thái-mốc-1-và-quyết-định-phạm-vi)). Tuy nhiên, nếu phát triển một hệ thống lai
+theo ý tưởng dùng `score` của iLIF/DiffusECI-base để lọc cặp ứng viên và **chỉ gọi LLM cho cặp có `score` trong vùng không
+chắc chắn** (ngưỡng chọn trên dev; cặp ngoài vùng lấy dự đoán của mô hình huấn luyện), kết quả phân tích lỗi ở trên cho thấy
+năm hàm ý kỹ thuật:
 
 1. **Có chỗ để giảm FP và số lời gọi cùng lúc.** Phần lớn FP của Dr.ECI bị cả ba mô hình huấn luyện đoán đúng là âm (2.005 /
    2.308), và FP của hai họ gần như không trùng (Jaccard ≤ 7,32%). Nếu các cặp này rơi vào vùng âm chắc chắn, chúng không
@@ -1020,7 +1007,7 @@ mô hình huấn luyện; cách xử lý cụ thể do người lead mô hình l
    (chưa kiểm) là độ hiệu chỉnh `score` thay đổi theo topic trong khi khả năng xếp hạng ổn định (AUC Inter trên test
    0,80–0,85 ở cả 5 fold).
 
-   Hướng thay thế để người lead mô hình lai cân nhắc, **chưa kiểm**: xác định vùng không chắc chắn theo thứ hạng `score`
+   Hướng thay thế cho công việc tiếp theo, **chưa kiểm**: xác định vùng không chắc chắn theo thứ hạng `score`
    trong từng tài liệu (vd. gửi cho LLM top-k% cặp của mỗi tài liệu) thay vì ngưỡng tuyệt đối, hoặc dùng vùng rộng và chấp
    nhận tốn thêm lời gọi. Các kết quả trên mới kiểm cho DiffusECI-base, chưa kiểm cho iLIF.
 3. **Mô hình lai không sửa được FN chung của hai họ.** Ở ngưỡng 0,5, có 394 cặp dương mà D, I và Dr.ECI cùng sai, và gộp OR
