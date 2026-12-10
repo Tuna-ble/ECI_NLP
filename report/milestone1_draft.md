@@ -11,7 +11,7 @@
 - [5. Dr.ECI và các baseline LLM](#5-dreci-và-các-baseline-llm)
 - [6. Thực nghiệm](#6-thực-nghiệm)
 - [7. Phân tích lỗi tổng hợp và so sánh chéo](#7-phân-tích-lỗi-tổng-hợp-và-so-sánh-chéo)
-- [Phụ lục A. Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)](#phụ-lục-a-reproduce-diffuseci-trên-esc-v09-nháp-w2-tv1-03)
+- [Phụ lục A. Reproduce DiffusECI trên ESC v0.9](#phụ-lục-a-reproduce-diffuseci-trên-esc-v09)
 - [Phụ lục B. Reproduce iLIF trên ESC v0.9 — W2-TV2-04, W3-TV2-07/06](#phụ-lục-b-reproduce-ilif-trên-esc-v09--w2-tv2-04-w3-tv2-0706)
 - [Phụ lục C. Reproduction Dr.ECI (zero-shot)](#phụ-lục-c-reproduction-dreci-zero-shot)
 - [Phụ lục D. Tài nguyên — W3-TV2-08 đợt 2, bản đủ phạm vi G2 (03/12/2026)](#phụ-lục-d-tài-nguyên--w3-tv2-08-đợt-2-bản-đủ-phạm-vi-g2-03122026)
@@ -728,7 +728,7 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](#c5-deepseek-reproduction--zhang-2
    (DiffusECI 63,16% dev, iLIF 62,94%, Dr.ECI 78,97%). Khác biệt giao thức (tách topic giữa train và test, chấm mọi cặp
    trong tài liệu) là nguyên nhân chính được dự đoán. Cùng checkpoint DiffusECI giảm từ 63,16 (dev) xuống 40,41 trên topic
    37/41, nhưng chưa có đối chứng để tách khỏi độ khó của topic, phiên bản dữ liệu và backbone
-   ([reproduce DiffusECI](#phụ-lục-a-reproduce-diffuseci-trên-esc-v09-nháp-w2-tv1-03), bảng nguyên nhân dòng 1).
+   ([reproduce DiffusECI](#phụ-lục-a-reproduce-diffuseci-trên-esc-v09), bảng nguyên nhân dòng 1).
 2. Trên cùng giao thức, diffusion cho lợi ích F1 nhỏ (+0,30 điểm, một seed); iLIF thấp hơn hai mô hình RoBERTa, chủ yếu do FP inter.
 3. Trên fold 1, LLM hơn mô hình huấn luyện về F1 nhờ recall; mô hình huấn luyện có precision cao hơn khoảng 1,6–2,1 lần. Pipeline
    nhiều agent của Dr.ECI không hơn prompt trực tiếp trên tập mất cân bằng này, trong khi tốn gấp khoảng 9,5 lần.
@@ -1042,9 +1042,8 @@ python -m analysis.summarize_errors --out report/tables/error_taxonomy.md
 python -m analysis.cross_model                             # cross_errors.md, cross_errors.json
 ```
 
-## Phụ lục A. Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
+## Phụ lục A. Reproduce DiffusECI trên ESC v0.9
 
-> Trạng thái: **bản đủ để review** (cập nhật 2026-11-23). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev và F1 test cho Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Mục 3.0 (W3-TV1-04) tóm tắt các nguồn chênh lệch kèm trạng thái kiểm chứng. Cập nhật 2026-11-27, mục 3.1 đã có kết quả benchmark đủ 5 fold cho DiffusECI-base và RoBERTa-base.
 > Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
 
 ### A.1. Thiết lập
@@ -1104,7 +1103,7 @@ Ghi chú:
 
 Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; **[giả thuyết]** chưa kiểm chứng.
 
-#### A.3.0. Tóm tắt (W3-TV1-04, 2026-11-23)
+#### A.3.0. Tóm tắt
 
 Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và trích dẫn mã ở đó. "Đã kiểm" nghĩa là đã xác nhận trong mã, dữ liệu hoặc lần chạy của nhóm. Số liệu chỉ lấy từ run card và file đã merge (`runs/diffusECI_repro_fold1.yaml`, `runs/evidence/diffusECI_repro_fold1/`, `report/sections/reproduce_ilif.md`). F1 tính theo %. Ảnh hưởng là so với số công bố, hoặc giữa các số của nhóm khi có ghi rõ.
 
@@ -1250,17 +1249,6 @@ Trong các trường hợp được TV4 rà soát trên `llm_subset` (PR #36), c
 
 Nhóm chưa đánh giá qua nhiều seed, chưa chạy dự đoán dev cho RoBERTa-base (checkpoint nằm trên tài khoản Kaggle khác) và chưa thực hiện thí nghiệm đối chứng về cách chia dữ liệu.
 
-### A.4. Việc còn lại
-- [x] Hoàn thành benchmark 5 fold của DiffusECI-base và RoBERTa-base trên manifest v1.0 (mục 3.1, run card fold 1–5 của hai mô hình, PR #35 và #38).
-- [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
-- [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
-- [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
-- [x] Chạy `predict_pairs.py` trên test của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter (2026-11-17, notebook `TASK = 'predict'`, `scripts/predict_fold.sh`, nhánh `tv1/w3-predict-notebook`).
-- [x] Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter (2026-11-19, TV4 chạy trên Kaggle).
-- [x] Chấm lại bằng `eval/eval.py` chung (2026-11-27): file reproduce phủ topic 37/41 chứ không phải `test_docs` của một fold manifest, nên chấm qua `models/diffusECI/scripts/score_repro.py` (PR #16, W3-TV1-01). Test (`--expect dev_topics`) và dev (`--expect dev_md5:0373a1c920`) đều qua `validate_predictions` với 0 lỗi; P/R/F1 trùng từng chữ số với số trong mục 2, nên không đổi số nào.
-- [x] Bảng tóm tắt nguồn chênh lệch kèm trạng thái kiểm chứng (mục 3.0, W3-TV1-04).
-- [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
-
 ## Phụ lục B. Reproduce iLIF trên ESC v0.9 — W2-TV2-04, W3-TV2-07/06
 
 Cập nhật 27/11/2026 — W3-TV2-06: **Existence 2 lớp và Direction 3 lớp đều đủ 5 fold × 30 epoch**, checkpoint chọn theo dev. Owner TV2, reviewer TV1. Kết quả và phân tích chọn epoch sinh từ evidence đã kiểm chứng ở mục 3; bằng chứng fold 1 lịch sử được giữ nguyên.
@@ -1368,7 +1356,7 @@ Môi trường bổ sung: Python 3.10.12, torch 1.13.1+cpu, transformers 4.30.2,
 
 [Raw dev predictions](../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.jsonl), [score và cấu hình](../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.score.json), [audit bổ sung](../runs/evidence/ilif_repro_fold1/dev_epoch22_cpu.audit.json); lệnh tái tạo có trong README evidence.
 
-Quan sát cho G1: existence all trên dev tách topic thấp hơn test KFold tài liệu khoảng **13.44 điểm F1** ở phép đo này. DiffusECI có hướng chia ngược lại: dev KFold khoảng 63.25% theo metric upstream, test topic 37/41 khoảng 40.41% existence ([báo cáo DiffusECI, nguồn 1](#phụ-lục-a-reproduce-diffuseci-trên-esc-v09-nháp-w2-tv1-03)). Hai run gợi ý cần kiểm soát topic leakage khi chốt split benchmark; chúng không phải ablation có kiểm soát. Khác dữ liệu/nhãn, độ đo và môi trường không cho phép quy toàn bộ chênh lệch cho split hoặc xếp hạng hai mô hình từ các số này.
+Quan sát cho G1: existence all trên dev tách topic thấp hơn test KFold tài liệu khoảng **13.44 điểm F1** ở phép đo này. DiffusECI có hướng chia ngược lại: dev KFold khoảng 63.25% theo metric upstream, test topic 37/41 khoảng 40.41% existence ([báo cáo DiffusECI, nguồn 1](#phụ-lục-a-reproduce-diffuseci-trên-esc-v09)). Hai run gợi ý cần kiểm soát topic leakage khi chốt split benchmark; chúng không phải ablation có kiểm soát. Khác dữ liệu/nhãn, độ đo và môi trường không cho phép quy toàn bộ chênh lệch cho split hoặc xếp hạng hai mô hình từ các số này.
 
 Gộp độc lập `gold_bin=int(gold!=0)`, `pred_bin=int(pred!=0)`. Với lớp nhân quả, P=TP/(TP+FP), R=TP/(TP+FN), F1=2TP/(2TP+FP+FN); mẫu số 0 trả 0. Ví dụ gold=1,pred=2 là TP existence, còn `transfor3to2` đổi pred thành 0 và tạo FN. Cả hai số phải tính từ cùng raw predictions, không suy existence từ log P/R/F1 tổng hợp. Xem [EXISTENCE.md](../models/ilif/EXISTENCE.md).
 

@@ -1,6 +1,5 @@
-# Reproduce DiffusECI trên ESC v0.9 (nháp, W2-TV1-03)
+# Reproduce DiffusECI trên ESC v0.9
 
-> Trạng thái: **bản đủ để review** (cập nhật 2026-11-23). Train fold 0 xong (4 phiên Kaggle); đã có F1 dev và F1 test cho Intra / Inter / Intra+Inter từ dự đoán từng cặp, và chi phí. Mục 3.0 (W3-TV1-04) tóm tắt các nguồn chênh lệch kèm trạng thái kiểm chứng. Cập nhật 2026-11-27, mục 3.1 đã có kết quả benchmark đủ 5 fold cho DiffusECI-base và RoBERTa-base.
 > Mọi tham chiếu `file:dòng` tính trong `models/diffusECI/upstream/` (commit gốc `0330e28`), trừ khi ghi khác.
 
 ## 1. Thiết lập
@@ -60,7 +59,7 @@ Ghi chú:
 
 Ký hiệu: **[bằng chứng]** đã xác nhận trong mã hoặc dữ liệu; **[giả thuyết]** chưa kiểm chứng.
 
-### 3.0 Tóm tắt (W3-TV1-04, 2026-11-23)
+### 3.0 Tóm tắt
 
 Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và trích dẫn mã ở đó. "Đã kiểm" nghĩa là đã xác nhận trong mã, dữ liệu hoặc lần chạy của nhóm. Số liệu chỉ lấy từ run card và file đã merge (`runs/diffusECI_repro_fold1.yaml`, `runs/evidence/diffusECI_repro_fold1/`, `report/sections/reproduce_ilif.md`). F1 tính theo %. Ảnh hưởng là so với số công bố, hoặc giữa các số của nhóm khi có ghi rõ.
 
@@ -205,14 +204,3 @@ Trong các trường hợp được TV4 rà soát trên `llm_subset` (PR #36), c
 5. [giả thuyết] Độ hiệu chỉnh của `score` thay đổi theo **topic**, còn thứ hạng trong một topic thì ổn định (AUC Inter trên dev 0,86–0,90, trên test 0,80–0,85). Điều này khớp với giả thuyết 2 và 4 ở trên: chênh lệch giữa các fold chủ yếu đến từ việc topic test khác topic dev, và không sửa được bằng một ngưỡng chung chọn trên dev. Cách kiểm cần thí nghiệm đối chứng, ví dụ chia dev theo nhiều topic hơn hoặc hiệu chỉnh `score` theo từng tài liệu; nhóm chưa làm.
 
 Nhóm chưa đánh giá qua nhiều seed, chưa chạy dự đoán dev cho RoBERTa-base (checkpoint nằm trên tài khoản Kaggle khác) và chưa thực hiện thí nghiệm đối chứng về cách chia dữ liệu.
-
-## 4. Việc còn lại
-- [x] Hoàn thành benchmark 5 fold của DiffusECI-base và RoBERTa-base trên manifest v1.0 (mục 3.1, run card fold 1–5 của hai mô hình, PR #35 và #38).
-- [x] TV4 xác nhận chọn v0.9 cho reproduce (NOTES.md mục 11.6).
-- [x] Script xuất dự đoán từng cặp (kèm `pair_type`): `models/diffusECI/scripts/predict_pairs.py` (PR #5).
-- [x] Điền F1 test và phiên 4 từ `train.log` (`RESULT IN FOLD 0`) và `runs/diffusECI_repro_fold1.yaml`.
-- [x] Chạy `predict_pairs.py` trên test của fold 0 bằng checkpoint tốt nhất, điền Intra / Inter (2026-11-17, notebook `TASK = 'predict'`, `scripts/predict_fold.sh`, nhánh `tv1/w3-predict-notebook`).
-- [x] Dự đoán từng cặp trên dev của fold 0 (`SPLITS = 'dev'`) để có F1 dev Intra / Inter (2026-11-19, TV4 chạy trên Kaggle).
-- [x] Chấm lại bằng `eval/eval.py` chung (2026-11-27): file reproduce phủ topic 37/41 chứ không phải `test_docs` của một fold manifest, nên chấm qua `models/diffusECI/scripts/score_repro.py` (PR #16, W3-TV1-01). Test (`--expect dev_topics`) và dev (`--expect dev_md5:0373a1c920`) đều qua `validate_predictions` với 0 lỗi; P/R/F1 trùng từng chữ số với số trong mục 2, nên không đổi số nào.
-- [x] Bảng tóm tắt nguồn chênh lệch kèm trạng thái kiểm chứng (mục 3.0, W3-TV1-04).
-- [x] Đối chiếu backbone, siêu tham số, phần cứng và phiên bản ESC với PDF paper (AAAI-24, tr. 18760–18768): paper ghi base / v0.9, mã dùng large / v1.5 (nguồn 9, 11).
