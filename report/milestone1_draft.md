@@ -1065,18 +1065,18 @@ python -m analysis.cross_model                             # cross_errors.md, cr
 
 | Cấu hình | Paper (lần chạy riêng) | `params.log` | Nhóm — fold 0, dev | Nhóm — fold 0, test (37/41) | Chênh lệch |
 |---|---:|---:|---:|---:|---:|
-| Intra | 71.4 | 71.41 (`:23`) | **66.35** (P 66.88, R 65.82) | **40.80** (P 48.03, R 35.47) | −5.1 (dev) / **−30.6** (test) |
-| Inter | 60.9 | 60.79 (`:14`) | **61.64** (P 58.27, R 65.43) | **40.28** (P 35.21, R 47.04) | +0.7 (dev) / **−20.6** (test) |
-| Intra+Inter | 63.5 | 63.57 (`:32`) | **63.16** (P 60.93, R 65.56); 63.25* trong log train | **40.41** (P 37.82, R 43.38) | −0.3 (dev) / **−23.1** (test) |
+| Intra | 71,4 | 71,41 (`:23`) | **66,35** (P 66,88, R 65,82) | **40,80** (P 48,03, R 35,47) | −5,1 (dev) / **−30,6** (test) |
+| Inter | 60,9 | 60,79 (`:14`) | **61,64** (P 58,27, R 65,43) | **40,28** (P 35,21, R 47,04) | +0,7 (dev) / **−20,6** (test) |
+| Intra+Inter | 63,5 | 63,57 (`:32`) | **63,16** (P 60,93, R 65,56); 63,25* trong log train | **40,41** (P 37,82, R 43,38) | −0,3 (dev) / **−23,1** (test) |
 
-P / R của paper (Table 1): Intra 65.3 / 78.3, Inter 61.9 / 59.9, Intra+Inter 63.0 / 64.1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39.3 / 45.5 / 42.2. Trên benchmark v1.5, nhóm chạy DiffusECI và baseline RoBERTa cùng dùng base, nên so sánh đó là bật/tắt diffusion (nguồn 11).
+P / R của paper (Table 1): Intra 65,3 / 78,3, Inter 61,9 / 59,9, Intra+Inter 63,0 / 64,1. Ablation "RoBERTa" (bỏ diffusion, Table 3, Intra+Inter): 39,3 / 45,5 / 42,2. Trên benchmark v1.5, nhóm chạy DiffusECI và baseline RoBERTa cùng dùng base, nên so sánh đó là bật/tắt diffusion (nguồn 11).
 
 Cột test: dự đoán từng cặp của checkpoint tốt nhất (epoch 17/35) trên topic 37/41, không smoothing, đơn vị là cặp sự kiện không thứ tự (9.514 cặp: 1.348 intra, 8.166 inter; 544 cặp dương). Chạy bằng `scripts/predict_fold.sh` (notebook mục 7, Kaggle T4, suy luận 9,8 phút), chấm bằng `eval/eval.py` chung qua `models/diffusECI/scripts/score_repro.py` (`--manifest data/checks/manifest_v0.9 --expect dev_topics`): `validate_predictions` báo 0 lỗi, 0 cảnh báo trên 9.514 dòng của 25 tài liệu, và P/R/F1 trùng từng chữ số với `scripts/score_contract.py` dùng trước đó. File: `runs/evidence/diffusECI_repro_fold1/` (`diffusECI_repro_test.jsonl` theo giao ước mục 4, `.eval.json`, `.score.json`, `.summary.json`).
 - **Kiểm chứng:** tính lại theo độ đo của repo (+1 smoothing) trên cùng dự đoán ra 0,4051282051282052, **trùng từng chữ số** với dòng `RESULT IN FOLD 0` của `main.py` lúc train. Như vậy `predict_pairs.py` tái lập đúng bước test của mã gốc. `dev_md5` trùng lần train (`0373a1c920`).
 - **Nhãn gold:** dùng nhãn của repo (`--gold input`); trên cả 9.514 cặp, nhãn này trùng nhãn manifest v0.2 (`data/checks/manifest_v0.9`).
 - Ở topic 37/41 không có cặp nào mã gốc tạo theo hai chiều, nên mẫu của repo và cặp không thứ tự là một.
 
-\* Số repo tự in (+1 smoothing, nguồn 5). Dev: epoch tốt nhất 17/35; epoch 18–34 không tốt hơn. Cùng độ đo đó, test là 40.51 (P 37.92, R 43.49).
+\* Số repo tự in (+1 smoothing, nguồn 5). Dev: epoch tốt nhất 17/35; epoch 18–34 không tốt hơn. Cùng độ đo đó, test là 40,51 (P 37,92, R 43,49).
 
 Cột dev: dự đoán từng cặp của cùng checkpoint (epoch 17) trên 47 tài liệu dev của fold 0 (KFold theo tài liệu, không trùng tài liệu nào với test). 10.876 mẫu của repo gộp thành 10.864 cặp (12 cặp mã gốc tạo theo hai chiều); 935 cặp dương; nhãn gold trùng manifest v0.2 trên mọi cặp. Chạy bằng notebook `TASK = 'predict'`, `SPLITS = 'dev'` trên Kaggle T4 (TV4, 19/11), suy luận 10,3 phút. Tính lại theo độ đo repo (+1 smoothing) trên dự đoán này được 62,97, so với 63,25 trong log train: lệch 0,28 điểm, do DDIM lấy mẫu từ `torch.rand` nên dự đoán phụ thuộc trạng thái RNG (nguồn 13). File: `runs/evidence/diffusECI_repro_fold1/diffusECI_repro_dev.*`, `pairs_dev.jsonl.summary.json`.
 
@@ -1090,10 +1090,10 @@ Ghi chú:
 
 | Phiên (Kaggle) | Người chạy | Epoch | Thời gian | Đỉnh VRAM | Đỉnh RAM | F1 dev tốt nhất đến lúc đó |
 |---|---|---|---:|---:|---:|---:|
-| 1 | TV1 | 0–9 | 589 phút | 14.687 MiB | 10,0 GB | 60.9 (epoch 4) |
-| 2 | TV1 | 10–17 | 533 phút | 14.877 MiB | 19,7 GB | 63.25 (epoch 17) |
-| 3 | TV1 | 18–26 | 545 phút | 14.877 MiB | 19,5 GB | 63.25 (không cải thiện) |
-| 4 | TV4 | 27–34 + test | 506 phút | 14.877 MiB | 19,5 GB | 63.25 (không cải thiện) |
+| 1 | TV1 | 0–9 | 589 phút | 14.687 MiB | 10,0 GB | 60,9 (epoch 4) |
+| 2 | TV1 | 10–17 | 533 phút | 14.877 MiB | 19,7 GB | 63,25 (epoch 17) |
+| 3 | TV1 | 18–26 | 545 phút | 14.877 MiB | 19,5 GB | 63,25 (không cải thiện) |
+| 4 | TV4 | 27–34 + test | 506 phút | 14.877 MiB | 19,5 GB | 63,25 (không cải thiện) |
 | **Tổng** | | 35 epoch + test | **2.173 phút (36,2 giờ)** | | | |
 
 - Một epoch (6.281 bước, batch 8 × tích luỹ 2) mất khoảng 62–65 phút trên T4, gồm cả đánh giá dev (DDIM 100 bước). Cả fold khoảng 36–38 giờ GPU, tức 4 phiên Kaggle 12 giờ. Hạn mức GPU Kaggle là 30 giờ/tuần/tài khoản, nên phải dùng hai tài khoản.
@@ -1161,7 +1161,7 @@ Mỗi dòng ứng với nguồn cùng số (1–13) bên dưới, chi tiết và
    `data_preparer.py:131` và `data_reader.py:154-155` cứng đường dẫn `annotated_data/v1.5/` và `.tab` của v1.5. Số công bố trùng `params.log` (nguồn 1), mà log đó do chính mã này sinh ra, nên nhiều khả năng số công bố được đo trên v1.5 [giả thuyết]. Ngược lại, paper ghi rõ "ESL (version 0.9) comprises 258 annotated documents spanning 22 topics", và thống kê cặp nhân quả trong paper (1.770 / 3.855) khớp v0.9 (mã cho 1.764 / 3.841 cặp không thứ tự trên v0.9; 2.090 / 4.206 trên v1.5). Số cặp ứng viên thì không khớp: paper ghi 7.805 cặp cùng câu và 46.521 cặp khác câu, mã tạo 10.347 / 60.232 (mọi cặp sự kiện trong tài liệu, `data/checks/diffusECI_pairs_fold1.jsonl`). Nhiều khả năng paper chép thống kê từ công trình trước, nên đây chưa phải bằng chứng về dữ liệu tác giả thực sự dùng. Nhóm reproduce trên v0.9 theo tài liệu; DiffusECI trên v1.5 có trong benchmark manifest. So hai kết quả này sẽ cho thấy phiên bản dữ liệu ảnh hưởng bao nhiêu (lưu ý hai bên còn khác cách chia dữ liệu).
 
 10. **Intra và Inter lấy từ lần chạy Intra+Inter.** [bằng chứng]
-   Lần chạy `--intra` của mã dùng bộ siêu tham số riêng (`params.log:19-26`: 50 epoch, adaLN-Zero, depth 4) và tập mẫu riêng: có 655 cặp dương khác câu, không có cặp âm khác câu (NOTES.md mục 11.3). Lần chạy `--inter` cũng vậy (`params.log:10-17`, `num_labels=3`). Lọc theo `pair_type` từ lần chạy Intra+Inter cho mô hình học trên cả hai loại cặp cùng lúc, với một bộ siêu tham số. Vì vậy số Intra/Inter của nhóm không so trực tiếp được với 71.4 / 60.9.
+   Lần chạy `--intra` của mã dùng bộ siêu tham số riêng (`params.log:19-26`: 50 epoch, adaLN-Zero, depth 4) và tập mẫu riêng: có 655 cặp dương khác câu, không có cặp âm khác câu (NOTES.md mục 11.3). Lần chạy `--inter` cũng vậy (`params.log:10-17`, `num_labels=3`). Lọc theo `pair_type` từ lần chạy Intra+Inter cho mô hình học trên cả hai loại cặp cùng lúc, với một bộ siêu tham số. Vì vậy số Intra/Inter của nhóm không so trực tiếp được với 71,4 / 60,9.
 
 11. **Mô tả trong paper khác mã và `params.log`.** [bằng chứng]
    | | Paper (mục Hyperparameters) | Mã / `params.log` (Intra+Inter) |
