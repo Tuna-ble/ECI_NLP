@@ -171,37 +171,23 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](reproduce_dreci.md#5-deepseek-repr
 - **Số reproduce (ESC v0.9) và benchmark (ESC v1.5) không đặt cạnh nhau để xếp hạng**: khác phiên bản dữ liệu, cách chia,
   tiền xử lý và cách tổng hợp F1 ([Dữ liệu và giao thức](data_protocol.md#7-giới-hạn)).
 
-## 6. Tiến độ và đề xuất phương án Mốc 2
+## 6. Trạng thái Mốc 1 và quyết định phạm vi
 
-Theo `phan_cong.docx` mục 7.1, phương án Mốc 2 chọn theo thời điểm Mốc 1 xong: **A** (demo đầy đủ + mô
-hình lai) nếu xong sớm một tuần, **B** (demo đầy đủ) nếu đúng hạn, **C** (demo tối thiểu) nếu trễ. Sprint 4 đặt điều kiện
-chọn A: dự đoán LLM merge kịp 02/12 và nháp Mốc 1 đạt từ 90% vào CN 06/12.
+Toàn bộ thí nghiệm và phân tích của **Mốc 1 (phần bắt buộc)** đã hoàn tất trên nhánh chính và được ghép thành bản nháp đầy đủ:
 
-**Trạng thái ngày 03/12 (G2):**
-
-| Hạng mục Mốc 1 | Trạng thái |
+| Hạng mục Mốc 1 | Trạng thái (07/12/2026) |
 |---|---|
-| Dự đoán + run card 6 hệ thống, bảng chính, biểu đồ (G2) | Xong (#43 merge 02/12, #45 merge 03/12) |
-| Mục Dữ liệu & giao thức, DiffusECI, iLIF, reproduce 3 paper | Đã merge |
-| Thực nghiệm (mục này) | PR này |
-| Bảng tài nguyên bản đủ | #49 đang review |
-| Gán nhãn lỗi 3 mô hình | DiffusECI xong; iLIF cần PR bổ sung theo chuẩn chung; Dr.ECI (#47) đang sửa |
-| Bảng lỗi chéo đợt 2, notebook lỗi | #53, chờ 3 file gán nhãn |
-| Mục Dr.ECI, giải thích chênh lệch reproduce | #46 đang mở; `dreci.md` chưa có |
-| Bảng taxonomy lỗi, mục phân tích lỗi chung, ghép nháp | Chưa bắt đầu (TV4, hạn CN 06/12) |
+| Dự đoán + run card 6 hệ thống, bảng chính, biểu đồ (G2) | Xong (#32, #33, #35, #38, #43, #45 đã merge) |
+| Bảng tài nguyên bản đủ (36 run card, `--check` exit 0) | Xong (#49 đã merge) |
+| Reproduce 3 paper trên ESC v0.9 và giải thích chênh lệch | Xong (#27, #28, #37, #39, #46 đã merge) |
+| Gán nhãn lỗi 3 × 30 mẫu theo chuẩn chung, bảng chéo lỗi, notebook | Xong (#47, #51, #53, #55, #56 đã merge) |
+| Bảng taxonomy lỗi và mục phân tích lỗi tổng hợp | Xong (#58 đã merge) |
+| Các mục báo cáo (`data_protocol`, `diffusECI`, `ilif`, `dreci`, `experiments`, `error_analysis`) | Đã merge (#42, #50, #52, #54, #57, #58) |
+| Giới thiệu (`introduction.md`), script ghép báo cáo và nháp Mốc 1 (`milestone1_draft.md`) | Đang review tại PR #59 |
 
-**Đề xuất: chuẩn bị theo phương án A, chốt tại buổi review CN 06/12.** Điều kiện về dự đoán LLM đã đạt. Kết quả ở mục 4.4 cho
-thấy hai họ mô hình bổ trợ nhau (mô hình huấn luyện precision cao, LLM recall cao), đúng giả định của mô hình lai ở
-`phan_cong.docx` mục 7.3. Các điều kiện kỹ thuật đã có:
+**Quyết định phạm vi (TV4 chốt ngày 07/12/2026):** nhóm **không triển khai Mốc 2** (demo và mô hình lai), mà tập trung toàn bộ nguồn lực còn lại vào hoàn thiện chất lượng Mốc 1 và hồ sơ nộp bài cuối kỳ (G3 ngày 13/12 và G5 ngày 27/12): chuẩn hóa trình bày/thuật ngữ và dấu thập phân giữa các chương, đọc chéo và phản biện nội bộ, bổ sung chương Kết luận và danh mục tài liệu tham khảo, kiểm chứng lại toàn bộ số liệu từ `predictions/` và `SOURCE.md`/`CHANGES.md`, đồng thời chuẩn bị slide thuyết trình.
 
-- DiffusECI-base và iLIF có `score` cho mọi cặp trên `llm_subset`; dự đoán dev của DiffusECI-base (5 fold) và iLIF nằm trong
-  `runs/evidence/`, đủ để chọn ngưỡng lọc trên dev chứ không chọn trên test.
-- Ngân sách API còn 37,95 USD (45 − 7,05). Chạy LLM trên toàn bộ dev (8.947 cặp) theo đơn giá trung bình mỗi cặp của lần
-  chạy `llm_subset` ước tính khoảng 0,35 USD với Vanilla và 3,36 USD với Dr.ECI.
-
-Câu hỏi cho buổi review: (1) nháp Mốc 1 có đạt 90% không (nếu không, chọn B); (2) mô hình lai gọi Dr.ECI như kế hoạch, hay
-thêm nhánh Vanilla vì Vanilla có F1 cao hơn với chi phí khoảng 1/9,5; (3) người lead mô hình lai (TV3 theo phân công) còn
-đủ thời gian sau khi hoàn thành phần Dr.ECI của Mốc 1 hay không.
+Các nhận định về khả năng kết hợp mô hình huấn luyện và LLM (dựa trên `score` đã lưu trong `runs/evidence/` và ngân sách API còn lại 37,95 USD) được giữ lại ở mức thảo luận hướng phát triển tiếp theo trong [Phân tích lỗi mục 4.2](error_analysis.md#42-hàm-ý-cho-hướng-kết-hợp-mô-hình-lai-thảo-luận), không triển khai mã nguồn trong đợt nộp này.
 
 ## 7. Tái tạo
 

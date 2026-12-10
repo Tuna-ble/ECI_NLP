@@ -2,8 +2,8 @@
 
 Mục này gộp phân tích lỗi của từng mô hình ([DiffusECI](diffusECI.md#5-phân-tích-lỗi),
 [iLIF](ilif.md#5-phân-tích-lỗi-khoảng-cách-đồng-tham-chiếu-và-giới-hạn-iter_prop), [Dr.ECI](dreci.md#5-phân-tích-lỗi))
-để trả lời hai câu hỏi: mỗi họ mô hình sai ở đâu, và lỗi của chúng chồng lên nhau hay bổ trợ nhau. Kết luận ở mục 4
-dùng cho thiết kế mô hình lai của Mốc 2.
+để trả lời hai câu hỏi: mỗi họ mô hình sai ở đâu, và lỗi của chúng chồng lên nhau hay bổ trợ nhau. Mục 4 tổng hợp các ca
+nghi vấn nhãn và thảo luận hàm ý cho hướng kết hợp mô hình lai (ngoài phạm vi triển khai đợt nộp này).
 
 Mọi con số chép từ ba bảng sinh bằng script: [slices_llm_subset.md](../tables/slices_llm_subset.md) (`analysis.slices`),
 [error_taxonomy.md](../tables/error_taxonomy.md) (`analysis.summarize_errors`) và
@@ -205,12 +205,13 @@ Nguồn: cột `explanation` của [diffusECI.csv](../../analysis/annotations/di
 - Theo giao ước, gold không được sửa. Mọi số trong báo cáo vẫn tính trên gold gốc; các ca này chỉ là nghi vấn và được nêu
   trong phần hạn chế.
 
-### 4.2. Hàm ý cho mô hình lai (Phương án A)
+### 4.2. Hàm ý cho hướng kết hợp mô hình lai (thảo luận)
 
-Theo `phan_cong.docx` mục 7.3, mô hình lai dùng `score` của iLIF/DiffusECI-base để lọc cặp ứng viên và **chỉ gọi Dr.ECI
-cho cặp có `score` trong vùng không chắc chắn**; ngưỡng chọn trên dev, kết quả báo F1 và chi phí trước/sau trên `llm_subset`
-([Thực nghiệm mục 6](experiments.md#6-tiến-độ-và-đề-xuất-phương-án-mốc-2)). Nhóm hiểu là cặp ngoài vùng này lấy dự đoán của
-mô hình huấn luyện; cách xử lý cụ thể do người lead mô hình lai chốt. Kết quả trên cho thấy:
+Nhóm chốt không triển khai mô hình lai (Mốc 2) trong đợt nộp này để tập trung hoàn thiện Mốc 1
+([Thực nghiệm mục 6](experiments.md#6-trạng-thái-mốc-1-và-quyết-định-phạm-vi)). Tuy nhiên, nếu phát triển một hệ thống lai
+theo ý tưởng dùng `score` của iLIF/DiffusECI-base để lọc cặp ứng viên và **chỉ gọi LLM cho cặp có `score` trong vùng không
+chắc chắn** (ngưỡng chọn trên dev; cặp ngoài vùng lấy dự đoán của mô hình huấn luyện), kết quả phân tích lỗi ở trên cho thấy
+năm hàm ý kỹ thuật:
 
 1. **Có chỗ để giảm FP và số lời gọi cùng lúc.** Phần lớn FP của Dr.ECI bị cả ba mô hình huấn luyện đoán đúng là âm (2.005 /
    2.308), và FP của hai họ gần như không trùng (Jaccard ≤ 7,32%). Nếu các cặp này rơi vào vùng âm chắc chắn, chúng không
@@ -230,7 +231,7 @@ mô hình huấn luyện; cách xử lý cụ thể do người lead mô hình l
    (chưa kiểm) là độ hiệu chỉnh `score` thay đổi theo topic trong khi khả năng xếp hạng ổn định (AUC Inter trên test
    0,80–0,85 ở cả 5 fold).
 
-   Hướng thay thế để người lead mô hình lai cân nhắc, **chưa kiểm**: xác định vùng không chắc chắn theo thứ hạng `score`
+   Hướng thay thế cho công việc tiếp theo, **chưa kiểm**: xác định vùng không chắc chắn theo thứ hạng `score`
    trong từng tài liệu (vd. gửi cho LLM top-k% cặp của mỗi tài liệu) thay vì ngưỡng tuyệt đối, hoặc dùng vùng rộng và chấp
    nhận tốn thêm lời gọi. Các kết quả trên mới kiểm cho DiffusECI-base, chưa kiểm cho iLIF.
 3. **Mô hình lai không sửa được FN chung của hai họ.** Ở ngưỡng 0,5, có 394 cặp dương mà D, I và Dr.ECI cùng sai, và gộp OR
