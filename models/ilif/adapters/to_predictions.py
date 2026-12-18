@@ -60,7 +60,7 @@ def author_mapping(directory, manifest):
     return mapping, expected
 
 
-def convert(rows, manifest, fold, mapping, expected_docs, gold='manifest', expected_raw=None):
+def convert(rows, manifest, fold, mapping, expected_docs, gold='manifest', expected_raw=None, *, model_id='ilif'):
     documents = set(expected_docs)
     if not rows or len(documents) != len(expected_docs):
         raise ValueError('Nonempty predictions and unique expected documents required')
@@ -70,7 +70,7 @@ def convert(rows, manifest, fold, mapping, expected_docs, gold='manifest', expec
         raise ValueError('Expected split has no manifest pairs')
     result, disagreements = {}, 0
     for row in rows:
-        if row.get('model') != 'ilif' or row.get('fold') != fold:
+        if row.get('model') != model_id or row.get('fold') != fold:
             raise ValueError('Mixed model/fold in raw predictions')
         if any(type(row[k]) is not int or row[k] not in (0, 1, 2) for k in ('gold', 'pred')):
             raise ValueError('Raw gold/pred must be integer classes 0/1/2')
@@ -99,7 +99,7 @@ def convert(rows, manifest, fold, mapping, expected_docs, gold='manifest', expec
             score = 1 - probs[0]
         result[key] = dict(doc_id=pair['doc_id'], e1=e1, e2=e2, pair_type=pair['pair_type'],
                            sent_dist=pair['sent_dist'], gold=pair['label'] if gold == 'manifest' else input_gold,
-                           pred=int(row['pred'] != 0), score=score, model='ilif', fold=fold)
+                           pred=int(row['pred'] != 0), score=score, model=model_id, fold=fold)
     if set(result) != set(pairs):
         raise ValueError('Incomplete expected split: {} pairs missing'.format(len(set(pairs) - set(result))))
     if gold == 'manifest' and disagreements:

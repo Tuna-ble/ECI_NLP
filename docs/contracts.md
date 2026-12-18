@@ -65,7 +65,9 @@ predictions/<model_id>/llm_subset.jsonl
 
 ## 5. Model ID
 
-`diffusECI` · `ilif` · `dreci` · `roberta_base` · `vanilla_llm` · `cot_llm` · `hybrid`. Không thêm/đổi tên khi chưa qua TV4.
+`diffusECI` · `ilif` · `dreci` · `roberta_base` · `vanilla_llm` · `cot_llm` · `hybrid` · `ilif_roberta`. Không thêm/đổi tên khi chưa qua TV4.
+
+`ilif_roberta` là iLIF dùng encoder `roberta-base`, chỉ dành cho thí nghiệm ablation backbone, bổ sung ngày 18/12/2026.
 
 ## 6. Run card
 

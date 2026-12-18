@@ -1,5 +1,7 @@
 # Phần gốc và phần tự viết — TV2
 
+- 18/12/2026 — TV4 thêm `run_backbone.py`, `kaggle_backbone.ipynb` và mở rộng hai adapter manifest để thử iLIF với `roberta-base`, giữ nguyên upstream và runner BERT.
+
 ## W5-TV2-01 — thống nhất taxonomy theo TV4, 03/12/2026
 
 - Sửa CSV theo comment bổ sung #48: DIST chỉ khi sent_dist >= 6,

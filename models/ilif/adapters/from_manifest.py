@@ -14,18 +14,26 @@ from models.ilif.adapters.to_predictions import read_jsonl
 from models.ilif.scripts.inspect_pickles import Feature
 
 
-def build_document(doc, pairs, tokenizer, max_length=105):
+def uses_prefix_space(tokenizer):
+    return type(tokenizer).__name__.startswith(('RobertaTokenizer', 'GPT2Tokenizer'))
+
+
+def build_document(doc, pairs, tokenizer, max_length=105, prefix_space=None):
     import torch
+    if prefix_space is None:
+        prefix_space = uses_prefix_space(tokenizer)
+    prefix = ' ' if prefix_space else ''
+    encoding = 'BPE' if prefix_space else 'WordPiece'
     ids, masks, boundaries = [], [], []
     for tokens in doc['sentences']:
         pieces, bounds = [], [1]
         for token in tokens:
-            encoded = tokenizer.encode(token, add_special_tokens=False)
+            encoded = tokenizer.encode(prefix + token, add_special_tokens=False)
             pieces.extend(encoded)
             bounds.append(len(pieces) + 1)
-        full = tokenizer.encode(' '.join(tokens), add_special_tokens=False)
+        full = tokenizer.encode(prefix + ' '.join(tokens), add_special_tokens=False)
         if pieces != full:
-            raise ValueError('Per-token and sentence WordPiece disagree in ' + doc['doc_id'])
+            raise ValueError('Per-token and sentence {} disagree in {}'.format(encoding, doc['doc_id']))
         text_ids = [tokenizer.cls_token_id] + pieces[:max_length - 2] + [tokenizer.sep_token_id]
         mask = [1] * len(text_ids)
         ids.append(text_ids + [tokenizer.pad_token_id] * (max_length - len(text_ids)))
@@ -38,8 +46,8 @@ def build_document(doc, pairs, tokenizer, max_length=105):
             raise ValueError('Invalid manifest span: ' + str(event))
         start, stop = boundaries[sid][a], boundaries[sid][b + 1]
         if start >= stop or stop > max_length - 1:
-            raise ValueError('Event exceeds 105-token sentence input: {} {} WordPiece [{}, {})'.format(
-                doc['doc_id'], event['event_id'], start, stop))
+            raise ValueError('Event exceeds {}-token sentence input: {} {} {} [{}, {})'.format(
+                max_length, doc['doc_id'], event['event_id'], encoding, start, stop))
         nodes.append([sid, [start, stop]])
         event_ids.append(event['event_id'])
     index = {event: i for i, event in enumerate(event_ids)}
@@ -67,7 +75,9 @@ def build_document(doc, pairs, tokenizer, max_length=105):
     return feature, dict(doc_id=doc['doc_id'], events=event_ids)
 
 
-def build(manifest, output, tokenizer):
+def build(manifest, output, tokenizer, prefix_space=None):
+    if prefix_space is None:
+        prefix_space = uses_prefix_space(tokenizer)
     manifest, output = Path(manifest), Path(output)
     if output.exists() and any(output.iterdir()):
         raise ValueError('Use an empty output directory')
@@ -83,7 +93,7 @@ def build(manifest, output, tokenizer):
         by_doc[pair['doc_id']].append(pair)
     features, mapping = [], {}
     for doc in documents:
-        feature, entry = build_document(doc, by_doc[doc['doc_id']], tokenizer)
+        feature, entry = build_document(doc, by_doc[doc['doc_id']], tokenizer, prefix_space=prefix_space)
         features.append(feature)
         mapping[doc['doc_id']] = entry
     splits = json.loads((manifest / 'splits.json').read_text())
@@ -110,6 +120,8 @@ def build(manifest, output, tokenizer):
                      event_map_sha256=hashlib.sha256((output / 'event_map.json').read_bytes()).hexdigest(),
                      tokenizer=tokenizer.name_or_path, vocab_sha256=hashlib.sha256(json.dumps(tokenizer.get_vocab(), sort_keys=True).encode()).hexdigest(),
                      max_length=105, labels={'NONE': 0, 'causal': 1}, documents=len(features), pairs=len(pairs))
+    if prefix_space:
+        provenance['prefix_space'] = True
     (output / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
     return provenance
 
@@ -120,8 +132,11 @@ def main():
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--tokenizer', default='bert-base-uncased')
     args = parser.parse_args()
-    from transformers import BertTokenizer
-    print(json.dumps(build(args.manifest, args.output_dir, BertTokenizer.from_pretrained(args.tokenizer)), indent=2))
+    if args.tokenizer.startswith('bert-'):
+        from transformers import BertTokenizer as Tokenizer
+    else:
+        from transformers import AutoTokenizer as Tokenizer
+    print(json.dumps(build(args.manifest, args.output_dir, Tokenizer.from_pretrained(args.tokenizer)), indent=2))
 
 
 if __name__ == '__main__':

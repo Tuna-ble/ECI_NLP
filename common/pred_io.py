@@ -12,7 +12,7 @@ import os
 import re
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
-MODEL_IDS = ("diffusECI", "ilif", "dreci", "roberta_base", "vanilla_llm", "cot_llm", "hybrid")
+MODEL_IDS = ("diffusECI", "ilif", "dreci", "roberta_base", "vanilla_llm", "cot_llm", "hybrid", "ilif_roberta")
 LLM_SUBSET_ONLY_MODELS = ("dreci", "vanilla_llm", "cot_llm")  # these models have only llm_subset.jsonl
 PREDICTION_FIELDS = ("doc_id", "e1", "e2", "pair_type", "sent_dist", "gold", "pred", "score", "model", "fold")
 PAIR_TYPES = ("intra", "inter")
