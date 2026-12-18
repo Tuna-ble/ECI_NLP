@@ -682,8 +682,25 @@ iLIF kém RoBERTa-base 5,53 điểm F1 micro (34,43 so với 39,96), chủ yếu
 fold 1, iLIF có 661 FP inter so với 112 của RoBERTa-base và 118 của DiffusECI-base; recall inter vì thế cao nhất trong ba
 mô hình huấn luyện (15,56%), nhưng precision tổng chỉ còn 20,79%. Ở Intra, nơi lan truyền liên câu ít tác động, iLIF vẫn thấp
 hơn RoBERTa-base trên fold 1 (29,84 so với 32,91), nhưng cao hơn về precision Intra 5 fold (53,62% so với 52,23%). Hai giả
-thuyết chưa được kiểm chứng riêng: (1) backbone khác (`bert-base-uncased` so với `roberta-base`); (2) cạnh sai trong đồ thị
-lặp ảnh hưởng tới các cặp chung sự kiện. Dự đoán cuối không đủ để chứng minh (2) — xem [iLIF mục 5](#45-phân-tích-lỗi-khoảng-cách-đồng-tham-chiếu-và-giới-hạn-iter_prop).
+thuyết: (1) backbone khác (`bert-base-uncased` so với `roberta-base`); (2) cạnh sai trong đồ thị lặp ảnh hưởng tới các cặp
+chung sự kiện. Dự đoán cuối không đủ để chứng minh (2) — xem [iLIF mục 5](#45-phân-tích-lỗi-khoảng-cách-đồng-tham-chiếu-và-giới-hạn-iter_prop).
+
+**Kiểm chứng giả thuyết (1): iLIF với encoder `roberta-base`.** Nhóm huấn luyện lại iLIF trên cùng manifest, 5 fold, dev,
+seed 209, 30 epoch và siêu tham số của iLIF (`t_lr` 2e-5), chỉ thay encoder và tokenizer (model ID `ilif_roberta`,
+`runs/ilif_roberta_fold{1..5}.yaml`). Khoảng tin cậy 95% dưới đây là bootstrap ghép cặp theo tài liệu (233 tài liệu test,
+2.000 lần); nó đo biến thiên do mẫu test, không đo biến thiên giữa các seed.
+
+- Đổi encoder tăng F1 micro của iLIF từ 34,43 lên 36,63 (+2,20 [0,61; 3,82]; tăng ở 3/5 fold). F1 dev của epoch được chọn
+  cao hơn ở cả 5 fold. Bước này giải thích 39,76% khoảng cách giữa iLIF và RoBERTa-base (tính trên F1 chưa làm tròn).
+- Phần còn lại là khác biệt phương pháp trên cùng `roberta-base`: RoBERTa-base hơn iLIF-RoBERTa 3,33 điểm [1,06; 5,40],
+  DiffusECI-base hơn 3,63 [1,72; 5,58]. Khác biệt nằm ở Inter: Intra của iLIF-RoBERTa (49,96) ngang RoBERTa-base (49,43;
+  hiệu −0,53 [−2,58; 1,53]), còn Inter thấp hơn 3,14 điểm [0,36; 5,76], precision Inter 26,34% so với 40,12%.
+- Số FP inter trên 5 fold gần như không đổi khi thay encoder (iLIF 3.990, iLIF-RoBERTa 4.186), so với 1.724 của RoBERTa-base
+  và 2.497 của DiffusECI-base. Xu hướng báo dương nhiều ở cặp liên câu thuộc về iLIF chứ không thuộc về encoder; thí nghiệm
+  này không tách được thành phần nào của iLIF gây ra nó (đồ thị lặp, focal loss, batch một tài liệu).
+
+Trên fold 1 riêng lẻ, iLIF-RoBERTa thấp hơn iLIF (18,46 so với 19,49), nên kết luận chỉ dựa trên micro 5 fold.
+[backbone_ablation.md](tables/backbone_ablation.md)
 
 #### 6.4.4. Mô hình huấn luyện so với LLM trên `llm_subset`
 
@@ -729,13 +746,16 @@ trong tài liệu. [Reproduce Dr.ECI mục 5](#c5-deepseek-reproduction--zhang-2
    trong tài liệu) là nguyên nhân chính được dự đoán. Cùng checkpoint DiffusECI giảm từ 63,16 (dev) xuống 40,41 trên topic
    37/41, nhưng chưa có đối chứng để tách khỏi độ khó của topic, phiên bản dữ liệu và backbone
    ([reproduce DiffusECI](#phụ-lục-a-reproduce-diffuseci-trên-esc-v09-nháp-w2-tv1-03), bảng nguyên nhân dòng 1).
-2. Trên cùng giao thức, diffusion cho lợi ích F1 nhỏ (+0,30 điểm, một seed); iLIF thấp hơn hai mô hình RoBERTa, chủ yếu do FP inter.
+2. Trên cùng giao thức và cùng encoder `roberta-base`, diffusion cho lợi ích F1 nhỏ (+0,30 điểm [−0,93; 1,50], một seed).
+   iLIF thấp hơn RoBERTa-base khoảng 5,5 điểm; đổi iLIF sang `roberta-base` thu hẹp được 2,20 điểm (khoảng 40%), phần còn
+   lại (3,33 điểm) là do phương pháp và nằm ở FP inter.
 3. Trên fold 1, LLM hơn mô hình huấn luyện về F1 nhờ recall; mô hình huấn luyện có precision cao hơn khoảng 1,6–2,1 lần. Pipeline
    nhiều agent của Dr.ECI không hơn prompt trực tiếp trên tập mất cân bằng này, trong khi tốn gấp khoảng 9,5 lần.
 
 ### 6.5. Hạn chế
 
-- **Một seed** cho mỗi mô hình huấn luyện; chưa kiểm định ý nghĩa thống kê của chênh lệch giữa các mô hình.
+- **Một seed** cho mỗi mô hình huấn luyện. Chênh lệch ở mục 4.3 có khoảng tin cậy bootstrap theo tài liệu, nhưng khoảng này
+  không bao gồm biến thiên giữa các seed. `ilif_roberta` giữ `t_lr` 2e-5 của iLIF, không dò lại siêu tham số cho `roberta-base`.
 - **`llm_subset` chỉ là fold 1**, cũng là fold khó nhất với mô hình huấn luyện. Fold 1 được chốt ngày 20/11 trước khi có kết
   quả, có tỉ lệ dương (9,03%) gần tỉ lệ của 20 topic chia fold (9,66%) và giữ đúng thứ hạng của ba mô hình huấn luyện so với micro 5 fold, nhưng
   không đại diện cho mức chênh giữa LLM và mô hình huấn luyện. Nếu làm lại với cùng ngân sách, nên lấy mẫu tài liệu đều từ 5 fold.
@@ -772,6 +792,7 @@ for m in diffusECI roberta_base ilif dreci vanilla_llm cot_llm; do
   python -m analysis.slices --pred predictions/$m --subset llm_subset; echo
 done                                                      # slices_llm_subset.md
 python -m analysis.make_resource_table --out report/tables/resources.md
+python -m analysis.backbone_ablation --n-boot 2000 --seed 42   # backbone_ablation.md/.json (mục 4.3)
 ```
 
 ## 7. Phân tích lỗi tổng hợp và so sánh chéo
